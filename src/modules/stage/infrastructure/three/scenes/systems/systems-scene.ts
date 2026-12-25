@@ -1,24 +1,28 @@
 import * as THREE from "three";
 
-import { clamp, damping, easeBetween, lerp, smootherstep } from "@/shared/kernel/interpolation";
+import { clamp, damping, easeBetween, lerp, progressIn } from "@/shared/kernel/interpolation";
 import { seededRandom } from "@/shared/kernel/random";
 
+import { cameraPath, openLens } from "../../camera-path";
 import type { SceneBuilder } from "../../scene-view";
-import { createMessageTraffic, insideMonolith } from "./message-traffic";
+import { createMessageTraffic } from "./message-traffic";
+import { CATALOG, FAULTY_MODULE, ORDERS, orderRoute, TIMES } from "./order-route";
 import { systemsLayout } from "./systems-layout";
 import {
   addBlocks,
   addMessageRing,
   addMonolithTray,
+  addOrder,
   addPearls,
+  addPhones,
   addStudio,
   type Block,
 } from "./systems-set";
 
 const MODULES = 4;
-const MORPH_SECONDS = 1.7;
-/** Mensajes que caben en el canal del monolito. */
-const MONOLITH_MESSAGES = 14;
+/** El servicio que falla solo al final, para que se vea su fila de mensajes. */
+const FAULTY_SERVICE = 4;
+const SECONDS_BETWEEN_TAPS = 1.8;
 const COLORS = {
   body: new THREE.Color("#dfe2e4"),
   off: new THREE.Color("#24262a"),
@@ -26,59 +30,77 @@ const COLORS = {
   broken: new THREE.Color("#ff3b20"),
 };
 
-const SHOTS = {
-  landscape: {
-    monolith: { position: [-3.4, 6.6, 7.6], target: [0, 0.2, 0] },
-    services: { position: [-1.6, 17.2, 13.6], target: [0, 0, 0] },
-    fov: 28,
-  },
-  upright: {
-    monolith: { position: [-2.5, 11.9, 10.4], target: [0, 0.2, 0] },
-    services: { position: [0, 31.5, 21.7], target: [0, 0, 0] },
-    fov: 30,
-  },
-} as const;
+/** La cámara va detrás del pedido, se aleja para mostrar el daño y sube cuando todo se separa. */
+const TRAVEL = {
+  landscape: cameraPath([
+    [0, [-7.6, 6.4, 6.6], [-5, 0, 0.5], 28],
+    [0.09, [-7, 6, 6.6], [-4.7, 0, 0.5], 28],
+    [0.23, [-3.6, 5.8, 7.4], [-0.8, 0.5, 0.3], 28],
+    [0.33, [-3, 5.6, 7.2], [-0.8, 0.5, 0.2], 28],
+    [0.38, [-2.6, 5.8, 6.4], [-0.8, 0.6, -0.4], 28],
+    [0.46, [-2, 5.8, 6.8], [-0.6, 0.6, -0.1], 28],
+    [0.6, [3, 6.4, 6.6], [5, 0, 0.5], 28],
+    [0.64, [3.2, 6.6, 6.8], [5, 0, 0.5], 28],
+    [0.72, [-4.4, 11.8, 14.8], [-2.5, 0, 0.3], 28],
+    [0.79, [-4, 12, 15], [-2.3, 0, 0.3], 28],
+    [0.9, [-1.6, 17.2, 13.6], [0, 0, 0], 28],
+    [1, [0.4, 17, 13.4], [0, 0, 0], 28],
+  ]),
+  upright: cameraPath([
+    [0, [-6.8, 10.4, 8], [-5.2, 0, 0.5], 30],
+    [0.09, [-6.6, 10.2, 8], [-5, 0, 0.5], 30],
+    [0.23, [-2.1, 11.4, 10.8], [-0.2, 0.4, 0.2], 30],
+    [0.38, [-1.6, 11.2, 10.4], [-0.1, 0.4, -0.2], 30],
+    [0.46, [-1, 11.2, 10.4], [0, 0.4, 0], 30],
+    [0.6, [3.8, 10.6, 8], [5.2, 0, 0.5], 30],
+    [0.64, [4, 10.6, 8], [5.2, 0, 0.5], 30],
+    [0.72, [-2.2, 16, 15], [-0.1, 0, 0.2], 30],
+    [0.79, [-1.8, 16, 15], [0, 0, 0.2], 30],
+    [0.9, [0, 31.5, 21.7], [0, 0, 0], 30],
+    [1, [1.4, 31.3, 21.5], [0, 0, 0], 30],
+  ]),
+};
+
+/** Un golpe corto que empieza en `at`: así se nota que el pedido llegó a una pieza. */
+const thump = (progress: number, at: number): number =>
+  progressIn(progress, at - 0.004, at + 0.004) * (1 - progressIn(progress, at + 0.004, at + 0.03));
 
 /**
- * Dos formas de armar un sistema. La tienda es un solo programa con cuatro módulos; la aseguradora
- * son nueve servicios que se avisan por Kafka. Al dañar una pieza se ve hasta dónde llega el daño.
+ * El viaje de un pedido. La tienda es un solo programa con cuatro módulos: el pedido pasa por ellos y
+ * llega al dueño. Después falla una parte y se detiene todo. La aseguradora son nueve servicios
+ * separados: falla uno y los demás siguen.
  */
-export const buildSystems: SceneBuilder = (context) => {
-  const { scene, camera, finish, upright, compact, still, labels } = context;
-  const random = seededRandom(5);
-  const parts = labels.parts.services.length;
+export const buildSystems: SceneBuilder = async (context) => {
+  const { scene, finish, upright, compact, still, labels, loadTexture } = context;
+  const { systems } = labels;
+  const parts = systems.services.length;
   const layout = systemsLayout(parts, upright);
+  const storePage = await loadTexture("images/store-phone.jpg");
 
   addStudio(context);
-  const blocks = addBlocks(scene, labels.parts, compact);
+  const blocks = addBlocks(scene, systems, compact);
   const tray = addMonolithTray(scene);
+  const phones = addPhones(scene, storePage, systems.chat);
+  const order = addOrder(scene);
+  const route = orderRoute(layout);
   const ring = addMessageRing(scene, layout, parts);
-  const traffic = createMessageTraffic(layout, { parts, size: upright ? 34 : 46, random });
+  const traffic = createMessageTraffic(layout, {
+    parts,
+    size: upright ? 34 : 46,
+    random: seededRandom(5),
+  });
   const pearls = addPearls(scene, traffic.size);
 
-  let kind: "monolith" | "services" = "monolith";
-  let broken: ReadonlySet<number> = new Set();
-  /** 0 es el monolito, 1 son los servicios. */
-  let morph = 0;
-  let power = 1;
-  let clock = 0;
   const damage = new Float32Array(parts);
   const pearlSize = new Float32Array(traffic.size);
-  const channelClock = new Float32Array(traffic.size);
-
-  const raycaster = new THREE.Raycaster();
-  const cursor = new THREE.Vector2();
-  function partAt(pointer: { x: number; y: number }): number {
-    raycaster.setFromCamera(cursor.set(pointer.x, pointer.y), camera);
-    const reachable = blocks.slice(0, kind === "monolith" ? MODULES : parts);
-    const [hit] = raycaster.intersectObjects(reachable.map((block) => block.body));
-    return typeof hit?.object.userData["part"] === "number" ? hit.object.userData["part"] : -1;
-  }
+  let seconds = 0;
+  let power = 1;
+  let distance = 12;
 
   /** Los módulos se separan hasta su lugar en el anillo; los demás servicios llegan desde arriba. */
-  function placeBlock({ group }: Block, part: number, hovered: boolean): void {
+  function placeBlock({ group }: Block, part: number, split: number, hit: number): void {
     const delay = part * 0.035;
-    const travel = easeBetween(morph, 0.08 + delay, 0.62 + delay);
+    const travel = easeBetween(split, 0.08 + delay, 0.62 + delay);
     if (part < MODULES) {
       const jump = Math.sin(travel * Math.PI);
       group.position.lerpVectors(layout.shelf(part), layout.seat(part), travel);
@@ -86,25 +108,26 @@ export const buildSystems: SceneBuilder = (context) => {
       group.rotation.y = jump * 0.35;
     } else {
       group.position.copy(layout.seat(part));
-      group.position.y += (1 - easeBetween(morph, 0.2 + delay, 0.72 + delay)) * 13;
+      group.position.y += (1 - easeBetween(split, 0.2 + delay, 0.72 + delay)) * 13;
       group.rotation.y = (1 - travel) * 0.6;
-      group.visible = morph > 0.02;
+      group.visible = split > 0.02;
     }
     const hurt = damage[part] ?? 0;
-    group.position.y += (hovered ? 0.07 : 0) - hurt * 0.17;
+    group.position.y -= hurt * 0.17 + hit * 0.06;
     group.rotation.z = hurt * 0.11;
   }
 
-  function paintBlock({ body, lamp, serviceLabel, moduleLabel }: Block, part: number): void {
+  function paintBlock(block: Block, part: number, split: number, hit: number): void {
+    const { body, lamp, serviceLabel, moduleLabel } = block;
     const delay = part * 0.035;
-    const travel = easeBetween(morph, 0.08 + delay, 0.62 + delay);
+    const travel = easeBetween(split, 0.08 + delay, 0.62 + delay);
     const hurt = damage[part] ?? 0;
     const off = Math.max(hurt, moduleLabel ? (1 - power) * (1 - travel) : 0);
     body.material.color.copy(COLORS.body).lerp(COLORS.off, off * 0.85);
     body.material.envMapIntensity = 1 - off * 0.55;
     lamp.material.emissive.copy(COLORS.working).lerp(COLORS.broken, hurt);
     lamp.material.emissiveIntensity =
-      hurt > 0.5 ? 2.2 + Math.sin(clock * 7) * 1.2 : 2.2 * (1 - off);
+      hurt > 0.5 ? 2.2 + Math.sin(seconds * 7) * 1.2 : 2.2 * (1 - off) + hit * 9;
     serviceLabel.material.opacity = moduleLabel ? clamp(travel * 3 - 1.6) : 1;
     if (moduleLabel) moduleLabel.material.opacity = clamp(1 - travel * 3);
   }
@@ -113,78 +136,89 @@ export const buildSystems: SceneBuilder = (context) => {
   const size = new THREE.Vector3();
   const matrix = new THREE.Matrix4();
   const straight = new THREE.Quaternion();
-  function movePearls(elapsed: number): void {
-    const running = still ? 0 : elapsed;
+  function movePearls(elapsed: number, split: number, broken: ReadonlySet<number>): void {
+    pearls.visible = split > 0.5;
+    if (!pearls.visible) return;
     traffic.begin(broken);
     for (let i = 0; i < traffic.size; i++) {
-      let visible = 0;
-      if (morph > 0.93) visible = traffic.move(i, running, at) ? 1 : 0;
-      else if (morph < 0.05 && i < MONOLITH_MESSAGES) {
-        channelClock[i] = (channelClock[i] ?? 0) + running * power;
-        insideMonolith(i, channelClock[i] ?? 0, at);
-        visible = power;
-      }
-      const shown = lerp(pearlSize[i] ?? 0, visible, damping(10, elapsed));
+      const moving = split > 0.93 && traffic.move(i, still ? 0 : elapsed, at);
+      const shown = lerp(pearlSize[i] ?? 0, moving ? 1 : 0, damping(10, elapsed));
       pearlSize[i] = shown;
       pearls.setMatrixAt(i, matrix.compose(at, straight, size.setScalar(Math.max(shown, 1e-4))));
     }
     pearls.instanceMatrix.needsUpdate = true;
   }
 
-  const { monolith, services, fov } = SHOTS[upright ? "upright" : "landscape"];
-  const position = new THREE.Vector3();
-  const target = new THREE.Vector3();
+  /** Un segundo pedido sale cuando la tienda ya está dañada, y se queda a mitad de camino. */
+  function moveOrder(progress: number, split: number): void {
+    const second = progress > TIMES.delivered + 0.02;
+    const travelled = second
+      ? TIMES.departs + 0.055 * easeBetween(progress, 0.63, 0.68)
+      : Math.max(progress, TIMES.departs);
+    route.place(travelled, order.position);
+    const born = second ? 1 : easeBetween(progress, TIMES.departs - 0.02, TIMES.departs + 0.01);
+    const received = second ? 0 : easeBetween(progress, 0.592, 0.606);
+    order.scale.setScalar(Math.max(born * (1 - received) * (1 - easeBetween(split, 0, 0.2)), 1e-4));
+    order.rotation.y = travelled * 9;
+  }
+
+  const travel = TRAVEL[upright ? "upright" : "landscape"];
+  const NOTHING: ReadonlySet<number> = new Set();
+  const [brokenModule, brokenService] = [new Set([FAULTY_MODULE]), new Set([FAULTY_SERVICE])];
 
   return {
     animated: true,
     sway: 0.8,
 
-    pose() {
-      const k = smootherstep(morph);
-      position.fromArray(monolith.position).lerp(at.fromArray(services.position), k);
-      target.fromArray(monolith.target).lerp(at.fromArray(services.target), k);
-      return { position, target, fov };
+    pose(progress, aspect) {
+      const pose = travel(progress);
+      distance = pose.position.distanceTo(pose.target);
+      return upright ? pose : openLens(pose, aspect);
     },
-    offset: (aspect) => (aspect > 1.15 ? [-0.16, 0] : [0, lerp(0.165, 0.185, smootherstep(morph))]),
+    offset: (aspect) => (aspect > 1.15 ? [-0.16, 0] : [0, 0.175]),
 
-    update({ elapsed, pointer }) {
-      clock += elapsed;
-      finish.focus.value = position.distanceTo(target) * 0.98;
+    update({ progress, elapsed }) {
+      seconds += elapsed;
+      finish.focus.value = distance * 0.98;
       finish.aperture.value = upright ? 0.25 : 0.6;
       finish.vignette.value = 0.3;
       finish.bloom.value = 0.07;
       finish.exposure.value = 1;
       finish.filmic.value = 0;
 
-      const goal = kind === "monolith" ? 0 : 1;
-      const step = still ? 1 : elapsed / MORPH_SECONDS;
-      morph += clamp(goal - morph, -step, step);
-      const stopped = kind === "monolith" && broken.size > 0;
-      power = lerp(power, stopped ? 0 : 1, damping(7, elapsed));
+      const split = progressIn(progress, ...TIMES.splits);
+      const storeFailed = progress > TIMES.fails && split < 0.3;
+      const broken = storeFailed
+        ? brokenModule
+        : progress > TIMES.serviceFails
+          ? brokenService
+          : NOTHING;
+      power = lerp(power, storeFailed ? 0 : 1, damping(7, elapsed));
 
-      const hovered = pointer.inside ? partAt(pointer) : -1;
-      if (pointer.inside) context.setCursor(hovered < 0 ? "" : "pointer");
-
-      const sunk = easeBetween(morph, 0, 0.45);
+      const sunk = easeBetween(split, 0, 0.45);
       tray.position.y = -sunk * 0.9;
       tray.visible = sunk < 0.999;
-      ring.raise(easeBetween(morph, 0.45, 0.95));
+      phones.group.position.y = -sunk * 0.9;
+      phones.group.visible = tray.visible;
+      const waiting = progress < TIMES.departs + 0.02 && !still;
+      phones.update(
+        waiting ? (seconds % SECONDS_BETWEEN_TAPS) / 1 : 0,
+        progress > TIMES.delivered - 0.005,
+      );
+      ring.raise(easeBetween(split, 0.45, 0.95));
+
+      const hits = new Map([
+        [CATALOG, thump(progress, TIMES.catalogAnswers)],
+        [ORDERS, thump(progress, TIMES.ordersReceives) + thump(progress, TIMES.ordersWrites)],
+      ]);
       blocks.forEach((block, part) => {
         damage[part] = lerp(damage[part] ?? 0, broken.has(part) ? 1 : 0, damping(9, elapsed));
-        placeBlock(block, part, part === hovered);
-        paintBlock(block, part);
+        const hit = hits.get(part) ?? 0;
+        placeBlock(block, part, split, hit);
+        paintBlock(block, part, split, hit);
       });
-      movePearls(elapsed);
-    },
-
-    receive(signal) {
-      if (signal.type !== "system") return;
-      kind = signal.kind;
-      broken = new Set(signal.broken);
-    },
-    tap(pointer) {
-      const part = partAt(pointer);
-      if (part >= 0) context.onPartTapped(part);
+      moveOrder(progress, split);
+      movePearls(elapsed, split, broken);
     },
   };
 };

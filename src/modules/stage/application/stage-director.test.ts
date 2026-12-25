@@ -1,10 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { OpenScene, StageEngine, StageSection } from "./ports";
+import type { OpenScene, SceneLabels, StageEngine, StageSection } from "./ports";
 import { createStageDirector } from "./stage-director";
 
 const VIEWPORT = { width: 1200, height: 1000 };
-const LABELS = { greetings: ["HOLA"], thanks: "GRACIAS", parts: { monolith: [], services: [] } };
+const LABELS: SceneLabels = {
+  greetings: ["HOLA"],
+  thanks: "GRACIAS",
+  sales: {
+    ad: [],
+    sponsored: "",
+    product: { name: "", price: "", reasons: [] },
+    buy: "",
+    ordersPerHour: [],
+    hours: [],
+  },
+  systems: { modules: [], services: [], chat: { sender: "", message: [] } },
+};
 
 function setup({ animated = true, still = false, compact = false } = {}) {
   const opened: Record<string, OpenScene> = {};

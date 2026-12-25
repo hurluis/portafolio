@@ -1,6 +1,6 @@
 import type { Vector3 } from "three";
 
-import { clamp, lerp } from "@/shared/kernel/interpolation";
+import { clamp } from "@/shared/kernel/interpolation";
 import type { Random } from "@/shared/kernel/random";
 
 import { shortestTurn, type SystemsLayout } from "./systems-layout";
@@ -125,20 +125,4 @@ export function createMessageTraffic(
       return true;
     },
   };
-}
-
-/** En el monolito los mensajes corren por el canal que queda entre los cuatro módulos. */
-export function insideMonolith(message: number, seconds: number, position: Vector3): void {
-  const route = [
-    [0, 1.9],
-    [0, 0.1],
-    [message % 2 ? 1.5 : -1.5, 0],
-    [0, 0],
-    [0, message % 3 ? -1.5 : 1.5],
-  ] as const;
-  const at = ((seconds * 0.32 + message / 14) % 1) * route.length;
-  const leg = Math.floor(at);
-  const [fromX, fromZ] = route[leg % route.length] ?? route[0];
-  const [toX, toZ] = route[(leg + 1) % route.length] ?? route[0];
-  position.set(lerp(fromX, toX, at - leg), 0.4, lerp(fromZ, toZ, at - leg));
 }

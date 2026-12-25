@@ -1,4 +1,4 @@
-export type { SceneLabels, StageEngine, StageSection } from "./application/ports";
+export type { SalesLabels, SceneLabels, StageEngine, StageSection } from "./application/ports";
 export { createStageDirector, type StageDirector } from "./application/stage-director";
 export type { CaptionRange, SceneName, SceneSignal } from "./domain/scene";
 export { loadThreeEngine } from "./infrastructure/three/load-engine";

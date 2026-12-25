@@ -1,11 +1,35 @@
 import type { SceneName, ScenePointer, SceneSignal, CaptionRange } from "../domain/scene";
 import type { SectionBounds } from "../domain/focus";
 
+/** El anuncio, la página y los pedidos que cuenta la escena de ventas. */
+export interface SalesLabels {
+  /** Frases del anuncio, una después de otra. */
+  readonly ad: readonly string[];
+  readonly sponsored: string;
+  readonly product: {
+    readonly name: string;
+    readonly price: string;
+    readonly reasons: readonly string[];
+  };
+  readonly buy: string;
+  readonly ordersPerHour: readonly number[];
+  /** La primera hora, la del medio y la última. */
+  readonly hours: readonly string[];
+}
+
+/** Las partes de los dos sistemas y el mensaje que recibe el dueño de la tienda. */
+export interface SystemsLabels {
+  readonly modules: readonly string[];
+  readonly services: readonly string[];
+  readonly chat: { readonly sender: string; readonly message: readonly string[] };
+}
+
 /** Textos que las escenas escriben en 3D, ya en el idioma de la página. */
 export interface SceneLabels {
   readonly greetings: readonly string[];
   readonly thanks: string;
-  readonly parts: Readonly<Record<"monolith" | "services", readonly string[]>>;
+  readonly sales: SalesLabels;
+  readonly systems: SystemsLabels;
 }
 
 export interface OpenSceneOptions {

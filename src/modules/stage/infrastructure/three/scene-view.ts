@@ -21,9 +21,6 @@ export interface SceneContext extends OpenSceneOptions {
   /** La persona pidió menos movimiento. */
   readonly still: boolean;
   loadTexture(url: string): Promise<Texture>;
-  /** La persona tocó una pieza de los sistemas. */
-  onPartTapped(part: number): void;
-  setCursor(cursor: string): void;
 }
 
 /** Lo que cada escena devuelve: su cámara y cómo cambia en cada cuadro. */

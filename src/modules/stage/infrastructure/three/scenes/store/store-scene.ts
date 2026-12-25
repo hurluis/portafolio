@@ -5,8 +5,9 @@ import { easeBetween, lerp, progressIn } from "@/shared/kernel/interpolation";
 import { cameraPath } from "../../camera-path";
 import { addDomeLights, studioEnvironment } from "../../lighting";
 import { mirrorFloor } from "../../mirror-floor";
+import { phone, PHONE_SCREEN } from "../../phone";
 import type { SceneBuilder, SceneContext } from "../../scene-view";
-import { laptop, phone } from "./devices";
+import { laptop } from "./devices";
 import { codeLayer, dataLayer, interfaceLayer, testsLayer } from "./layers";
 
 /** Cuándo se cuenta cada capa: interfaz, código, datos y pruebas. */
@@ -16,6 +17,9 @@ const TURNS = [
   { from: 0.63, to: 0.74 },
   { from: 0.76, to: 0.87 },
 ] as const;
+
+/** La captura del celular es más alta que la pantalla: se recorta abajo, sin deformarla. */
+const PHONE_CROP = (PHONE_SCREEN.height / PHONE_SCREEN.width) * (585 / 1140);
 
 const travel = cameraPath([
   [0, [-3.4, 4.6, 8.2], [0, 0.35, 0.1], 26],
@@ -75,7 +79,7 @@ export const buildStore: SceneBuilder = async (context) => {
   addStudio(context);
 
   const computer = laptop(desktop, compact);
-  const smartphone = phone(mobile);
+  const smartphone = phone(mobile, Math.min(PHONE_CROP, 1)).group;
   const layers = [
     interfaceLayer(desktop as THREE.Texture<HTMLImageElement>),
     codeLayer(),

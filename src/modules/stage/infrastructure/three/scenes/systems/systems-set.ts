@@ -1,11 +1,14 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-import type { SceneLabels } from "../../../../application/ports";
+import type { SystemsLabels } from "../../../../application/ports";
 import { castAndReceive, roundedPlate } from "../../geometry";
 import { addDomeLights, studioEnvironment } from "../../lighting";
 import { mirrorFloor } from "../../mirror-floor";
 import type { SceneContext } from "../../scene-view";
-import { labelTexture } from "../../textures";
+import { phone, type Phone } from "../../phone";
+import { canvasTexture, cardboard, labelTexture } from "../../textures";
+import { CABLES, CUSTOMER, OWNER } from "./order-route";
 import { BLOCK_GAP, BLOCK_HEIGHT, BLOCK_SIDE, type SystemsLayout } from "./systems-layout";
 
 type Decal = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
@@ -75,7 +78,7 @@ export function addStudio({ scene, renderer, compact }: SceneContext): void {
 /** Bloques de cerámica esmaltada con su nombre encima y una luz de estado. */
 export function addBlocks(
   scene: THREE.Scene,
-  { monolith, services }: SceneLabels["parts"],
+  { modules, services }: SystemsLabels,
   compact: boolean,
 ): readonly Block[] {
   const shape = roundedPlate(BLOCK_SIDE, BLOCK_SIDE, 0.2, BLOCK_HEIGHT, {
@@ -104,7 +107,7 @@ export function addBlocks(
       return label;
     };
     const serviceLabel = addLabel(service);
-    const moduleName = monolith[part];
+    const moduleName = modules[part];
 
     const lamp = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.035, 0.2, 6, 12).rotateZ(Math.PI / 2),
@@ -123,7 +126,7 @@ export function addBlocks(
   });
 }
 
-/** Bandeja del monolito: todo comparte la misma caja y un solo cable de entrada. */
+/** Bandeja del monolito: todo comparte la misma caja, con un cable que entra y otro que sale. */
 export function addMonolithTray(scene: THREE.Scene): THREE.Group {
   const side = BLOCK_SIDE * 2 + BLOCK_GAP + 0.5;
   const tray = new THREE.Group();
@@ -137,23 +140,102 @@ export function addMonolithTray(scene: THREE.Scene): THREE.Group {
     }),
   );
   base.position.y = 0.15;
+  tray.add(castAndReceive(base));
 
-  const edge = side / 2;
-  const path = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.16, edge - 0.05),
-    new THREE.Vector3(0, 0.12, edge + 0.7),
-    new THREE.Vector3(0.6, 0.1, edge + 2.2),
-    new THREE.Vector3(0.3, 0.1, edge + 5),
-    new THREE.Vector3(1.6, 0.1, edge + 14),
-  ]);
-  const cable = new THREE.Mesh(
-    new THREE.TubeGeometry(path, 80, 0.08, 12),
-    new THREE.MeshPhysicalMaterial({ color: "#e8ecf5", roughness: 0.45, clearcoat: 0.4 }),
-  );
-  cable.castShadow = true;
-  tray.add(castAndReceive(base), cable);
+  const rubber = new THREE.MeshPhysicalMaterial({
+    color: "#e8ecf5",
+    roughness: 0.45,
+    clearcoat: 0.4,
+  });
+  for (const path of Object.values(CABLES)) {
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(path, 60, 0.07, 12), rubber);
+    cable.castShadow = true;
+    tray.add(cable);
+  }
   scene.add(tray);
   return tray;
+}
+
+const PHONE_SCALE = 1.75;
+const CHAT = { width: 720, height: 1546 } as const;
+
+/** La conversación del dueño, vacía o con el pedido ya escrito. */
+const chatTexture = ({ sender, message }: SystemsLabels["chat"], arrived: boolean) =>
+  canvasTexture(CHAT.width, CHAT.height, (canvas, width, height) => {
+    canvas.fillStyle = "#e9e4dc";
+    canvas.fillRect(0, 0, width, height);
+    canvas.fillStyle = "#1c5c4b";
+    canvas.fillRect(0, 0, width, 210);
+    canvas.fillStyle = "#cfe3dc";
+    canvas.beginPath();
+    canvas.arc(108, 136, 44, 0, 7);
+    canvas.fill();
+    canvas.fillStyle = "#ffffff";
+    canvas.textBaseline = "middle";
+    canvas.font = "600 46px Geist, sans-serif";
+    canvas.fillText(sender, 184, 138);
+    if (!arrived) return;
+    canvas.fillStyle = "#ffffff";
+    canvas.beginPath();
+    canvas.roundRect(40, 268, width - 110, 92 + message.length * 72, 34);
+    canvas.fill();
+    canvas.fillStyle = "#1a1c1b";
+    canvas.font = "480 43px Geist, sans-serif";
+    message.forEach((line, i) => canvas.fillText(line, 84, 350 + i * 72));
+  });
+
+export interface Phones {
+  readonly group: THREE.Group;
+  /** `tap`, de 0 a 1, es la onda del toque del cliente; `arrived`, si el dueño ya tiene el pedido. */
+  update(tap: number, arrived: boolean): void;
+}
+
+/** Los dos teléfonos, acostados en la mesa: el del cliente, con la tienda real, y el del dueño. */
+export function addPhones(
+  scene: THREE.Scene,
+  storePage: THREE.Texture,
+  chat: SystemsLabels["chat"],
+): Phones {
+  const [empty, full] = [chatTexture(chat, false), chatTexture(chat, true)];
+  const lay = ({ group }: Phone, at: THREE.Vector3, turn: number) => {
+    group.scale.setScalar(PHONE_SCALE);
+    group.position.copy(at);
+    group.rotation.set(-Math.PI / 2, 0, turn);
+    return group;
+  };
+  const customer = phone(storePage);
+  const owner = phone(empty);
+
+  const ripple = new THREE.Mesh(
+    new THREE.RingGeometry(0.82, 1, 48),
+    new THREE.MeshBasicMaterial({ color: "#1f7a3c", transparent: true, depthWrite: false }),
+  );
+  // El botón de WhatsApp en la captura de la tienda.
+  ripple.position.set(0.281, -0.683, 0.044);
+  customer.group.add(ripple);
+
+  const group = new THREE.Group();
+  group.add(lay(customer, CUSTOMER, 0.12), lay(owner, OWNER, -0.12));
+  scene.add(group);
+  return {
+    group,
+    update(tap, arrived) {
+      ripple.visible = tap > 0 && tap < 1;
+      ripple.scale.setScalar(0.05 + tap * 0.13);
+      ripple.material.opacity = (1 - tap) * 0.9;
+      owner.display.map = arrived ? full : empty;
+    },
+  };
+}
+
+/** El pedido que viaja: una caja como las de la escena de ventas. */
+export function addOrder(scene: THREE.Scene): THREE.Mesh {
+  const box = new THREE.Mesh(
+    new RoundedBoxGeometry(0.46, 0.3, 0.46, 2, 0.02),
+    new THREE.MeshStandardMaterial({ map: cardboard(), roughness: 0.8 }),
+  );
+  scene.add(castAndReceive(box));
+  return box;
 }
 
 /** Anillo de vidrio por donde viajan los avisos, con una entrada para cada servicio. */

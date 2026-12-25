@@ -1,5 +1,6 @@
 import { wall } from "@/content/site";
-import { failureDemo } from "@/content/systems";
+import { sales } from "@/content/commerce";
+import { orderJourney } from "@/content/systems";
 import {
   createStageDirector,
   listenToPointer,
@@ -22,11 +23,28 @@ export interface MountedStage {
 
 function sceneLabels(language: Language): SceneLabels {
   const t = translatorFor(language);
-  const { monolith, services } = failureDemo.systems;
+  const { screen, ordersPerHour, hours } = sales;
+  const { modules, services, chat } = orderJourney;
   return {
     greetings: wall.greetings[language],
     thanks: t(wall.thanks),
-    parts: { monolith: monolith.parts.map(t), services: services.parts.map(t) },
+    sales: {
+      ad: screen.ad[language],
+      sponsored: t(screen.sponsored),
+      product: {
+        name: t(screen.product.name),
+        price: screen.product.price,
+        reasons: screen.product.reasons[language],
+      },
+      buy: t(screen.buy),
+      ordersPerHour,
+      hours: hours[language],
+    },
+    systems: {
+      modules: modules.map(t),
+      services: services.map(t),
+      chat: { sender: t(chat.sender), message: chat.message[language] },
+    },
   };
 }
 
@@ -34,11 +52,7 @@ function sceneLabels(language: Language): SceneLabels {
  * Un solo lienzo detrás de toda la página. El motor llega después que el texto; mientras tanto, y si no
  * hay WebGL, la página muestra sus imágenes.
  */
-export function mountStage(
-  canvas: HTMLCanvasElement,
-  device: Device,
-  onPartTapped: (part: number) => void,
-): MountedStage {
+export function mountStage(canvas: HTMLCanvasElement, device: Device): MountedStage {
   const { compact, still, touch, maxPixelRatio } = device;
   const page = document.documentElement;
   const lost = new AbortController();
@@ -85,7 +99,7 @@ export function mountStage(
       touch,
       lost.signal,
     );
-    loadThreeEngine({ canvas, compact, still, onPartTapped }).then((loaded) => {
+    loadThreeEngine({ canvas, compact, still }).then((loaded) => {
       engine = loaded;
       direct();
       requestAnimationFrame(frame);

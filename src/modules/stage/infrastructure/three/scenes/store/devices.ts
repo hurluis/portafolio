@@ -157,29 +157,3 @@ function addLidParts(
   lid.add(back, badge, bezel, display, glass);
   return image;
 }
-
-export function phone(screenshot: THREE.Texture): THREE.Group {
-  const [width, height] = [0.78, 1.6];
-  const group = new THREE.Group();
-  const body = castAndReceive(
-    new THREE.Mesh(
-      roundedPlate(width, height, 0.12, 0.075, { bevel: 0.022, bevelSegments: 6 }),
-      aluminium("#4a4e51", { roughness: 0.3 }),
-    ),
-  );
-  const face = new THREE.Mesh(
-    roundedPlate(width - 0.03, height - 0.03, 0.108, 0.004, { bevel: 0.001 }),
-    new THREE.MeshPhysicalMaterial({ color: "#040505", roughness: 0.2, clearcoat: 1 }),
-  );
-  face.position.z = 0.038;
-
-  const [screenWidth, screenHeight] = [width - 0.065, height - 0.065];
-  const shape = new THREE.ShapeGeometry(roundedRectShape(screenWidth, screenHeight, 0.092), 12);
-  // La captura es más alta que la pantalla: se recorta abajo, sin deformarla.
-  const visible = Math.min((screenHeight / screenWidth) * (585 / 1140), 1);
-  fitUv(shape, screenWidth, screenHeight, [0, 1 - visible, 1, 1]);
-  const display = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ map: screenshot }));
-  display.position.z = 0.0412;
-  group.add(body, face, display);
-  return group;
-}

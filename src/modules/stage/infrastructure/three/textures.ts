@@ -58,6 +58,21 @@ export function grainTexture(): THREE.DataTexture {
   return grain;
 }
 
+/** Cartón de una caja de envío, con su cinta. */
+export function cardboard(): THREE.CanvasTexture {
+  const random = seededRandom(3);
+  return canvasTexture(256, 256, (canvas, width, height) => {
+    canvas.fillStyle = "#c1905c";
+    canvas.fillRect(0, 0, width, height);
+    for (let i = 0; i < 900; i++) {
+      canvas.fillStyle = random() > 0.5 ? "rgb(255 235 205 / 0.07)" : "rgb(70 40 15 / 0.08)";
+      canvas.fillRect(random() * width, random() * height, 8 + random() * 26, 1);
+    }
+    canvas.fillStyle = "rgb(236 214 178 / 0.85)";
+    canvas.fillRect(width * 0.41, 0, width * 0.18, height);
+  });
+}
+
 export function aluminium(
   color = "#d3d6d9",
   overrides: THREE.MeshPhysicalMaterialParameters = {},

@@ -15,6 +15,7 @@ const BUILDERS: Readonly<Record<SceneName, () => Promise<SceneBuilder>>> = {
   portrait: async () => (await import("./scenes/portrait/portrait-scene")).buildPortrait,
   store: async () => (await import("./scenes/store/store-scene")).buildStore,
   footprint: async () => (await import("./scenes/footprint/footprint-scene")).buildFootprint,
+  sales: async () => (await import("./scenes/sales/sales-scene")).buildSales,
   systems: async () => (await import("./scenes/systems/systems-scene")).buildSystems,
 };
 
@@ -26,7 +27,6 @@ export interface ThreeEngineOptions {
   readonly canvas: HTMLCanvasElement;
   readonly compact: boolean;
   readonly still: boolean;
-  onPartTapped(part: number): void;
 }
 
 /** Adaptador de Three.js para el puerto `StageEngine`. Lanza un error si el equipo no tiene WebGL. */
@@ -81,10 +81,6 @@ export function createThreeEngine(options: ThreeEngineOptions): StageEngine {
           still,
           finish: optics.finish,
           loadTexture,
-          onPartTapped: options.onPartTapped,
-          setCursor: (cursor) => {
-            document.documentElement.style.cursor = cursor;
-          },
         });
         await warmUp(scene, camera);
         return openScene(scene, camera, view);
