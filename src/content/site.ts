@@ -1,0 +1,66 @@
+import { both } from "@/shared/kernel/language";
+
+export const site = {
+  name: "Luis Miguel Giraldo Hurtado",
+  shortName: "Luis Miguel Giraldo",
+  /** Dirección final. Con ella se activan la vista previa al compartir y los datos para buscadores. */
+  url: "" as string,
+  title: both(
+    "Luis Miguel Giraldo Hurtado · Desarrollo web y automatización de pruebas",
+    "Luis Miguel Giraldo Hurtado · Web development and test automation",
+  ),
+  portraitAlt: both(
+    "Retrato de Luis Miguel Giraldo en blanco y negro",
+    "Black and white portrait of Luis Miguel Giraldo",
+  ),
+  menu: [
+    { anchor: "perfil", label: both("Perfil", "Profile") },
+    { anchor: "trabajo", label: both("Trabajo", "Work") },
+    { anchor: "arquitectura", label: both("Arquitectura", "Architecture") },
+    { anchor: "proyectos", label: both("Proyectos", "Projects") },
+    { anchor: "tecnologias", label: both("Tecnologías", "Technologies") },
+    { anchor: "contacto", label: both("Contacto", "Contact") },
+  ],
+  labels: {
+    menu: both("Menú", "Menu"),
+    sections: both("Secciones", "Sections"),
+    contactLinks: both("Contacto directo", "Direct contact"),
+    skip: both("Ir al contenido", "Skip to content"),
+    visitSite: both("Ver sitio", "Visit site"),
+    viewCode: both("Ver código", "View code"),
+    play: both("Reproducir", "Play"),
+    pause: both("Pausar", "Pause"),
+    email: both("Correo", "Email"),
+    backToTop: both("Volver al inicio", "Back to top"),
+    /** Cada nombre va en el idioma al que lleva. */
+    switchTo: { es: "Español", en: "English" },
+    switchHint: { es: "Leer esta página en español", en: "Read this page in English" },
+  },
+} as const;
+
+/** Lo que el muro de discos escribe por su cuenta y lo que contesta al señalar cada botón. */
+export const wall = {
+  greetings: both(["HOLA", "SOY LUIS", "1.400"], ["HELLO", "I AM LUIS", "1,400"]),
+  thanks: both("GRACIAS", "THANKS"),
+  answers: {
+    business: both("TU PÁGINA", "YOUR SITE"),
+    team: both("HABLEMOS", "LET'S TALK"),
+    email: both("ESCRÍBEME", "WRITE ME"),
+  },
+} as const;
+
+export const hero = {
+  lead: both(
+    "Desarrollo páginas y aplicaciones web completas, y automatizo las pruebas que las cuidan.",
+    "I build complete websites and web apps, and I automate the tests that look after them.",
+  ),
+  business: both("Quiero una página", "I need a website"),
+  team: both("Quiero contratarte", "I want to hire you"),
+  discs: {
+    title: both("1.400 discos", "1,400 discs"),
+    text: both(
+      "Representan las más de 1.400 pruebas automáticas que revisan la tienda de un cliente antes de publicar cada cambio.",
+      "They stand for the more than 1,400 automated tests that check a client’s store before every change goes live.",
+    ),
+  },
+} as const;
