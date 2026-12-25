@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { runnerImport, type Plugin } from "vite";
 
 import type { PageParts } from "../src/app/page";
-import type { Language } from "../src/shared/kernel/language";
 import { iconSprite } from "./icon-sprite.ts";
 
 const PAGE_MODULE = join(import.meta.dirname, "../src/app/page/index.ts");
@@ -18,11 +17,11 @@ export function staticPage(): Plugin {
       order: "pre",
       async handler(document, { filename }) {
         if (!filename.endsWith("index.html")) return document;
-        const { module } = await runnerImport<{ renderPage(language: Language): PageParts }>(
-          PAGE_MODULE,
-          { configFile: false, resolve: { tsconfigPaths: true } },
-        );
-        const parts = module.renderPage("es");
+        const { module } = await runnerImport<{ renderPage(): PageParts }>(PAGE_MODULE, {
+          configFile: false,
+          resolve: { tsconfigPaths: true },
+        });
+        const parts = module.renderPage();
         return document
           .replace("<!--head-->", () => parts.head)
           .replace("<!--icons-->", iconSprite)

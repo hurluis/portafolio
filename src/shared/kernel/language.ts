@@ -1,6 +1,15 @@
-export const LANGUAGES = ["es", "en"] as const;
+export const LANGUAGES = ["en", "es"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
+
+/** Con el que abre la página. */
+export const DEFAULT_LANGUAGE: Language = "en";
+
+/** El idioma que pide una dirección (`?lang=es`). Si no pide uno conocido, el de siempre. */
+export const languageFrom = (query: string): Language => {
+  const asked = new URLSearchParams(query).get("lang");
+  return LANGUAGES.find((known) => known === asked) ?? DEFAULT_LANGUAGE;
+};
 
 /** Un valor con sus dos versiones. */
 export interface Localized<T = string> {

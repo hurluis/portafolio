@@ -52,6 +52,15 @@ export const wall = {
   },
 } as const;
 
+/** Las escenas mientras cargan, o sin 3D. Las que tienen texto van en cada idioma. */
+export const posters = {
+  wall: both("images/scene-wall-es.jpg", "images/scene-wall.jpg"),
+  store: "images/scene-store.jpg",
+  footprint: "images/scene-footprint.jpg",
+  sales: both("images/scene-sales-es.jpg", "images/scene-sales.jpg"),
+  systems: both("images/scene-systems-es.jpg", "images/scene-systems.jpg"),
+} as const;
+
 export const hero = {
   lead: both(
     "Desarrollo páginas y aplicaciones web completas, y automatizo las pruebas que las cuidan.",
@@ -92,7 +101,7 @@ export const doors: DoorsContent = {
     {
       title: both("Lo vendo", "I sell it"),
       text: both("Shopify, pauta en redes y videos.", "Shopify, social media ads and videos."),
-      image: "images/door-sell.jpg",
+      image: both("images/door-sell-es.jpg", "images/door-sell.jpg"),
       anchor: "ventas",
     },
   ],

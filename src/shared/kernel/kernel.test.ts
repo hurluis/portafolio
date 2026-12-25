@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { clamp, damping, easeBetween, progressIn, smootherstep } from "./interpolation";
-import { both, otherLanguage, translate, translatorFor } from "./language";
+import { both, languageFrom, otherLanguage, translate, translatorFor } from "./language";
 import { seededRandom } from "./random";
 
 describe("interpolación", () => {
@@ -29,6 +29,15 @@ describe("idiomas", () => {
     expect(translate(both("Hola", "Hello"), "en")).toBe("Hello");
     expect(translate("Kafka", "en")).toBe("Kafka");
     expect(translatorFor("es")(both("Hola", "Hello"))).toBe("Hola");
+  });
+
+  it("abre en inglés, salvo que la dirección pida español", () => {
+    expect(["", "?lang=en", "?lang=fr", "?lang=es"].map(languageFrom)).toEqual([
+      "en",
+      "en",
+      "en",
+      "es",
+    ]);
   });
 
   it("sabe cuál es el otro idioma", () => {

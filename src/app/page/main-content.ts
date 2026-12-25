@@ -7,7 +7,7 @@ import { profile } from "@/content/profile";
 import { projects, projectsContent } from "@/content/projects";
 import { quality } from "@/content/quality";
 import { resume } from "@/content/resume";
-import { doors, hero, site, wall } from "@/content/site";
+import { doors, hero, posters, site, wall } from "@/content/site";
 import { blueprints, orderJourney } from "@/content/systems";
 import { technologyAreas } from "@/content/technologies";
 import { channelLink, channels, contactSection } from "@/modules/contact";
@@ -38,7 +38,7 @@ function heroSection(t: Translator): Markup {
       scene: "wall",
       id: "inicio",
       screens: 2,
-      poster: { src: "images/scene-wall.jpg", alt: "" },
+      poster: { src: t(posters.wall), alt: "" },
     },
     [
       caption(
@@ -112,14 +112,14 @@ const storeSection = (t: Translator): Markup =>
       id: "trabajo",
       screens: 4.6,
       align: "middle",
-      poster: { src: "images/scene-store.jpg", alt: "" },
+      poster: { src: t(posters.store), alt: "" },
     },
     captionList(storeCase.captions, t),
   )}${caseStudySection(storeCase.study, "beside", site.labels, t)}`;
 
 const footprintSection = (t: Translator): Markup =>
   html`${sceneSection(
-    { scene: "footprint", screens: 3.2, poster: { src: "images/scene-footprint.jpg", alt: "" } },
+    { scene: "footprint", screens: 3.2, poster: { src: t(posters.footprint), alt: "" } },
     captionList(footprintCase.captions, t),
   )}${caseStudySection(footprintCase.study, "stacked", site.labels, t)}`;
 
@@ -130,7 +130,7 @@ const salesSection = (t: Translator): Markup =>
       id: "ventas",
       screens: 3.6,
       align: "middle",
-      poster: { src: "images/scene-sales.jpg", alt: "" },
+      poster: { src: t(posters.sales), alt: "" },
     },
     captionList(sales.captions, t),
   )}${commerceSection(commerce, t)}`;
@@ -142,7 +142,7 @@ const architectureSection = (t: Translator): Markup =>
       id: "arquitectura",
       screens: 4.8,
       align: "middle",
-      poster: { src: "images/scene-systems.jpg", alt: "" },
+      poster: { src: t(posters.systems), alt: "" },
     },
     captionList(orderJourney.captions, t),
   );
@@ -175,7 +175,7 @@ const closingSection = (t: Translator): Markup =>
       scene: "wall",
       screens: 1,
       closing: true,
-      poster: { src: "images/scene-wall.jpg", alt: "" },
+      poster: { src: t(posters.wall), alt: "" },
     },
     fixedPanel(
       html`<p>${site.name}</p>

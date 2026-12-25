@@ -3,10 +3,7 @@ import { expect, test } from "./support/test";
 test("cada tecnología muestra dónde la usé y lleva al proyecto", async ({ page }) => {
   await page.goto("/#tecnologias");
   await page.getByRole("button", { name: "Playwright" }).click();
-  await page
-    .locator(".evidence:popover-open")
-    .getByRole("link", { name: /Tienda/ })
-    .click();
+  await page.locator(".evidence:popover-open").getByRole("link", { name: /store/ }).click();
   await expect(page.locator("#proyecto-tienda")).toHaveAttribute("open", "");
   await expect(page.locator("#proyecto-tienda > summary")).toBeInViewport();
 });
@@ -39,7 +36,7 @@ test("filtra los proyectos por tipo", async ({ page }) => {
   await page.goto("/#proyectos");
   const visible = page.locator(".project:visible");
   const total = await visible.count();
-  await page.locator("[data-filters]").getByRole("button", { name: "Móvil" }).click();
+  await page.locator("[data-filters]").getByRole("button", { name: "Mobile" }).click();
   expect(await visible.count()).toBeLessThan(total);
   await expect(visible.first()).toHaveAttribute("data-kinds", /mobile/);
 });
@@ -60,7 +57,7 @@ test("las revisiones avanzan solas, y escoger una las detiene", async ({ page })
   await checks.locator('[data-check="accessibility"] summary').click();
   await expect(checks.locator('[data-inspection="accessibility"]')).toBeVisible();
   await expect(checks.locator("[data-inspection]:visible")).toHaveCount(1);
-  await expect(checks.getByRole("button", { name: "Reproducir" })).toBeVisible();
+  await expect(checks.getByRole("button", { name: "Play" })).toBeVisible();
 });
 
 test("los certificados se abren desde su sección y desde la tecnología que respaldan", async ({
@@ -82,8 +79,8 @@ test("los certificados se abren desde su sección y desde la tecnología que res
 
 test("la hoja de vida es un PDF en cada idioma", async ({ page, request }) => {
   for (const [path, file] of [
-    ["/", "cv/luis-miguel-giraldo-hoja-de-vida.pdf"],
-    ["/?lang=en", "cv/luis-miguel-giraldo-resume.pdf"],
+    ["/", "cv/luis-miguel-giraldo-resume.pdf"],
+    ["/?lang=es", "cv/luis-miguel-giraldo-hoja-de-vida.pdf"],
   ] as const) {
     await page.goto(path);
     await expect(page.locator("#hoja-de-vida a").first()).toHaveAttribute("href", file);
@@ -96,7 +93,7 @@ test("una parte del video lo abre desde ese punto", async ({ page }) => {
   await page.goto("/#landingforge");
   const section = page.locator("#landingforge");
   await expect(section.locator(".screen__video")).toBeHidden();
-  await section.getByRole("button", { name: /reglas de cada país/ }).click();
+  await section.getByRole("button", { name: /country’s rules/ }).click();
   await expect(section.locator(".screen__video")).toBeVisible();
   await expect(section.locator(".screen__teaser")).toBeHidden();
 });

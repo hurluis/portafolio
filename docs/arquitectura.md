@@ -42,7 +42,7 @@ Un módulo solo tiene las capas que necesita, no conoce a los demás y se usa po
 
 ## Cómo llega la página
 
-1. Al construir, `build/static-page.ts` ejecuta `renderPage("es")` y deja el HTML escrito.
+1. Al construir, `build/static-page.ts` ejecuta `renderPage()` y deja el HTML escrito en inglés, el idioma con el que abre. El español entra con el botón de la barra o con `?lang=es`.
 2. En el navegador, `src/app/main.ts` conecta los comportamientos. Al cambiar de idioma se usa el mismo `renderPage`.
 3. Si hay WebGL, el motor 3D se descarga aparte y cada escena llega poco antes de verse.
 

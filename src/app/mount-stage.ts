@@ -21,7 +21,7 @@ export interface MountedStage {
   send(signal: SceneSignal): void;
 }
 
-function sceneLabels(language: Language): SceneLabels {
+export function sceneLabels(language: Language): SceneLabels {
   const t = translatorFor(language);
   const { screen, ordersPerHour, hours } = sales;
   const { modules, services, messages, chat } = orderJourney;

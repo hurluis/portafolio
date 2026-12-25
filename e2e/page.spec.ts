@@ -3,8 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./support/test";
 
 for (const [language, path] of [
-  ["español", "/"],
-  ["inglés", "/?lang=en"],
+  ["inglés", "/"],
+  ["español", "/?lang=es"],
 ] as const) {
   test(`la página en ${language} es accesible`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -14,6 +14,19 @@ for (const [language, path] of [
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
   });
 }
+
+test("abre en inglés, y el español queda a un toque", async ({ page }) => {
+  const html = page.locator("html");
+  await page.goto("/");
+  await expect(html).toHaveAttribute("lang", "en");
+  await page.getByRole("button", { name: "Leer esta página en español" }).click();
+  await expect(html).toHaveAttribute("lang", "es");
+  await page.reload();
+  await expect(html).toHaveAttribute("lang", "es");
+  await expect(page.getByRole("link", { name: "Quiero contratarte" })).toBeVisible();
+  await page.getByRole("button", { name: "Read this page in English" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
 
 test("se lee completa sin JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -51,5 +64,5 @@ test("el muro enciende la primera escena", async ({ page }) => {
 
 test("cuenta el último cambio en GitHub", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("[data-latest-work] dd")).toHaveText("tienda, hoy");
+  await expect(page.locator("[data-latest-work] dd")).toHaveText("tienda, today");
 });

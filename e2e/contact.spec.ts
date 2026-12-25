@@ -11,22 +11,22 @@ test("GitHub, LinkedIn y correo están a un toque desde la portada", async ({ pa
     "href",
     /linkedin\.com\/in\//,
   );
-  await expect(links.getByRole("link", { name: "Correo" })).toHaveAttribute("href", /^mailto:/);
+  await expect(links.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
 });
 
 test("arma el correo con lo que la persona marca", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Quiero contratarte" }).click();
+  await page.getByRole("link", { name: "I want to hire you" }).click();
   const form = page.locator("form.composer");
-  await expect(form.getByRole("radio", { name: "Alguien para mi equipo" })).toBeChecked();
+  await expect(form.getByRole("radio", { name: "Someone for my team" })).toBeChecked();
 
-  await form.getByRole("radio", { name: "Práctica" }).check();
-  await form.getByRole("checkbox", { name: "Automatización de pruebas" }).check();
-  await form.getByLabel(/Empresa/).fill("Acme");
+  await form.getByRole("radio", { name: "Internship" }).check();
+  await form.getByRole("checkbox", { name: "Test automation" }).check();
+  await form.getByRole("textbox", { name: /Company/ }).fill("Acme");
 
-  const message = form.getByLabel("Tu mensaje");
-  await expect(message).toHaveValue(/en Acme.*práctica.*automatización de pruebas/);
-  const href = await form.getByRole("link", { name: "Enviar por correo" }).getAttribute("href");
+  const message = form.getByLabel("Your message");
+  await expect(message).toHaveValue(/at Acme.*internship.*test automation/);
+  const href = await form.getByRole("link", { name: "Send by email" }).getAttribute("href");
   expect(decodeURIComponent(href ?? "")).toContain(await message.inputValue());
 });
 
@@ -34,11 +34,11 @@ test("no pisa lo que la persona escribió a mano, ni al cambiar de idioma", asyn
   await page.goto("/#contacto");
   const message = page.locator("textarea");
   await message.fill("Hola, tengo una idea.");
-  await page.getByRole("radio", { name: "Tienda o catálogo" }).check();
+  await page.getByRole("radio", { name: "Store or catalog" }).check();
   await expect(message).toHaveValue("Hola, tengo una idea.");
 
-  await page.locator("[data-language=en]").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page).toHaveURL(/lang=en/);
+  await page.locator("[data-language=es]").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page).toHaveURL(/lang=es/);
   await expect(message).toHaveValue("Hola, tengo una idea.");
 });

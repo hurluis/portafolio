@@ -1,12 +1,12 @@
 # Portafolio
 
-[![El muro de discos de la portada escribe «Soy Luis»](public/images/scene-wall.jpg)](https://luismiguelgiraldo.vercel.app)
+[![El muro de discos de la portada escribe «Soy Luis»](public/images/scene-wall-es.jpg)](https://luismiguelgiraldo.vercel.app)
 
 **[luismiguelgiraldo.vercel.app](https://luismiguelgiraldo.vercel.app)**
 
 [![CI](https://github.com/hurluis/portafolio/actions/workflows/ci.yml/badge.svg)](https://github.com/hurluis/portafolio/actions/workflows/ci.yml)
 
-Mi página personal: qué hago, los proyectos que tengo en línea, cómo están construidos y cómo escribirme. En español e inglés.
+Mi página personal: qué hago, los proyectos que tengo en línea, cómo están construidos y cómo escribirme. Abre en inglés y se lee también en español.
 
 ## Qué tiene
 

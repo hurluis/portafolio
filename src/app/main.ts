@@ -1,5 +1,11 @@
 import { site } from "@/content/site";
-import { otherLanguage, translate, type Language } from "@/shared/kernel/language";
+import {
+  DEFAULT_LANGUAGE,
+  languageFrom,
+  otherLanguage,
+  translate,
+  type Language,
+} from "@/shared/kernel/language";
 import { find, observe } from "@/shared/ui/dom";
 
 import { readDevice } from "./device";
@@ -57,7 +63,7 @@ function write(language: Language, resume: PageProgress | null): void {
 
 function rememberLanguage(language: Language): void {
   const url = new URL(location.href);
-  if (language === "es") url.searchParams.delete("lang");
+  if (language === DEFAULT_LANGUAGE) url.searchParams.delete("lang");
   else url.searchParams.set("lang", language);
   try {
     history.replaceState(null, "", url);
@@ -84,5 +90,7 @@ document.addEventListener("click", (event) => {
   link?.closest<HTMLElement>("[popover]")?.hidePopover();
 });
 
-if (new URLSearchParams(location.search).get("lang") === "en") write("en", null);
-else mount("es", null);
+const language = languageFrom(location.search);
+// El idioma de siempre ya viene escrito en el HTML.
+if (language === DEFAULT_LANGUAGE) mount(language, null);
+else write(language, null);
