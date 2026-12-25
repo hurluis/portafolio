@@ -76,24 +76,15 @@ export const education: EducationContent = {
     "Ingeniería de Sistemas en la Universidad de Medellín. Estas son las materias que terminaron en un proyecto.",
     "Systems Engineering at Universidad de Medellín. These are the courses that ended in a project.",
   ),
-  facts: [
+  grades: [
     {
-      label: both("Promedio del último semestre", "Last semester’s average"),
-      value: both(
-        "4,67 de 5, con 5,0 en Redes y 4,9 en Análisis Predictivo de Datos",
-        "4.67 out of 5, with 5.0 in Networking and 4.9 in Predictive Data Analysis",
-      ),
+      value: both("4,67", "4.67"),
+      name: both("Promedio del último semestre, sobre 5", "Last semester’s average, out of 5"),
     },
+    { value: both("5,0", "5.0"), name: both("Redes", "Networking") },
     {
-      label: both("En curso", "In progress"),
-      value: both("Certificación de inglés B2", "B2 English certification"),
-    },
-    {
-      label: both("Materias que me faltan", "Courses left"),
-      value: both(
-        "Ciberseguridad, infraestructura tecnológica y gestión de proyectos",
-        "Cybersecurity, IT infrastructure and project management",
-      ),
+      value: both("4,9", "4.9"),
+      name: both("Análisis Predictivo de Datos", "Predictive Data Analysis"),
     },
   ],
   certificates: {

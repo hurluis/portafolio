@@ -1,15 +1,21 @@
 import type { Text, Translator } from "@/shared/kernel/language";
-import { buttonLink, factList, type Fact } from "@/shared/ui/elements";
+import { buttonLink } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 import type { Certificate } from "../domain/certificate";
 import type { Course } from "../domain/course";
 import { projectHref, type Project } from "../domain/project";
 
+/** Una nota y a qué corresponde. */
+export interface Grade {
+  readonly value: Text;
+  readonly name: Text;
+}
+
 export interface EducationContent {
   readonly title: Text;
   readonly lead: Text;
-  readonly facts: readonly Fact[];
+  readonly grades: readonly Grade[];
   readonly certificates: { readonly title: Text; readonly lead: Text };
 }
 
@@ -54,7 +60,15 @@ export function educationSection(
               </li>`,
           )}
         </ul>
-        <dl class="facts facts--ruled">${factList(content.facts, t)}</dl>
+        <dl class="grades">
+          ${content.grades.map(
+            ({ value, name }) =>
+              html`<div>
+                <dt>${t(name)}</dt>
+                <dd>${t(value)}</dd>
+              </div>`,
+          )}
+        </dl>
       </div>
       <div class="resume" id="hoja-de-vida">
         <h3 class="visually-hidden">${t(resume.title)}</h3>

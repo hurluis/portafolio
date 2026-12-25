@@ -29,8 +29,51 @@
   gap: 1.3rem clamp(1.5rem, 3vw, 3rem);
   margin-top: 2rem;
 }
-.studies .facts {
-  margin-top: 2rem;
+/* El promedio manda. Las otras dos notas lo acompañan. */
+.grades {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 1.2rem clamp(1.2rem, 2.5vw, 2.5rem);
+  align-items: end;
+  margin-top: 2.6rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--line);
+}
+.grades div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.45rem;
+  align-self: start;
+}
+.grades dt {
+  color: var(--text-soft);
+  font-size: 0.97rem;
+  line-height: 1.35;
+}
+.grades dd {
+  display: flex;
+  align-items: end;
+  height: 3.6rem;
+  font:
+    640 2rem/1 Archivo,
+    sans-serif;
+  font-stretch: 114%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.grades div:first-child dd {
+  font-size: 3.6rem;
+}
+@media (max-width: 480px) {
+  .grades {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grades div:first-child {
+    grid-column: 1 / -1;
+  }
+  .grades div + div dd {
+    height: auto;
+  }
 }
 .courses ul {
   display: flex;
