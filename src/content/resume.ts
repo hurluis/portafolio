@@ -152,7 +152,10 @@ export const resume = {
     },
     {
       label: both("Arquitectura", "Architecture"),
-      value: both("Clean Architecture, modelo C4", "Clean Architecture, C4 model"),
+      value: both(
+        "Clean Architecture, C4, microservicios",
+        "Clean Architecture, C4 model, microservices",
+      ),
     },
     { label: both("Herramientas de IA", "AI tools"), value: "Claude Code, Gemini API" },
   ],
