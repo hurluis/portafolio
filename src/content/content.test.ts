@@ -79,7 +79,7 @@ describe("contenido", () => {
     const named = [
       ...quality.quality.checks.flatMap(({ projectIds }) => projectIds),
       ...Object.keys(systems.blueprints),
-      ...resume.resume.entries.map(({ projectId }) => projectId),
+      ...resume.resume.sections.flatMap(({ entries }) => entries.map(({ projectId }) => projectId)),
     ];
     expect(named.filter((id) => !known.includes(id))).toEqual([]);
   });

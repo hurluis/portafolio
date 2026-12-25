@@ -24,6 +24,7 @@ La hoja de vida cuenta los mismos proyectos, tecnologías y estudios que la pág
 
 ## Consecuencias
 
-- Las tecnologías, los estudios y los enlaces salen de los mismos datos que la página.
+- Los proyectos, las fechas, los certificados y los enlaces salen de los mismos datos que la página. Los logros y los conocimientos se escriben en `src/content/resume.ts`, para una lectura de segundos.
 - El texto del PDF se puede seleccionar y lo puede leer un programa.
 - Quien cambie el contenido debe correr `npm run cv` antes de subirlo.
+- La hoja de vida usa cortes fijos de las fuentes, en `src/app/resume/fonts`. Con las variables, el PDF guardaba las negrillas como dibujos y algunos filtros de hojas de vida leían las palabras pegadas.

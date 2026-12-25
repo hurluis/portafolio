@@ -1,13 +1,19 @@
+/* Fuentes fijas: con las variables, el PDF guarda las negrillas como dibujos y algunos filtros de
+   hojas de vida leen las palabras pegadas. Son cortes de las de `public/fonts`. */
 @font-face {
   font-family: Archivo;
-  src: url("/fonts/Archivo-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  src: url("./fonts/Archivo-Title.woff2") format("woff2");
+  font-weight: 640;
 }
 @font-face {
   font-family: Geist;
-  src: url("/fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
+  src: url("./fonts/Geist-Regular.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: Geist;
+  src: url("./fonts/Geist-SemiBold.woff2") format("woff2");
+  font-weight: 640;
 }
 @page {
   size: letter;
@@ -41,7 +47,6 @@ h2,
 h3 {
   font-family: Archivo, sans-serif;
   font-weight: 640;
-  font-stretch: 116%;
 }
 
 header {
@@ -91,6 +96,9 @@ main {
 .lead {
   font-size: 13px;
   line-height: 1.5;
+}
+strong {
+  font-weight: 640;
 }
 h2 {
   margin: 18px 0 8px;
