@@ -57,8 +57,8 @@ export function renderResume(language: Language): string {
         <p>${t(resume.headline)}</p>
         <address>
           <a href="mailto:${contact.email}">${contact.email}</a>
+          ${site.url && link(site.url)} ${link(contact.linkedin)} ${link(contact.github)}
           <span>${place && t(place.value)}</span>
-          ${link(contact.linkedin)} ${link(contact.github)}
         </address>
       </div>
       <svg viewBox="0 8 70 72" role="img" aria-label="${t(site.portraitAlt)}"></svg>

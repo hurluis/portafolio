@@ -5,7 +5,7 @@ export const site = {
   name: "Luis Miguel Giraldo Hurtado",
   shortName: "Luis Miguel Giraldo",
   /** Dirección final. Con ella se activan la vista previa al compartir y los datos para buscadores. */
-  url: "" as string,
+  url: "https://luismiguelgiraldo.vercel.app" as string,
   title: both(
     "Luis Miguel Giraldo Hurtado · Desarrollo web y automatización de pruebas",
     "Luis Miguel Giraldo Hurtado · Web development and test automation",
