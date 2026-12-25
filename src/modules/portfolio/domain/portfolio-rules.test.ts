@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+
+import { describeElapsed, latestWork, type Repository } from "./activity";
+import { findInconsistencies, type Portfolio } from "./consistency";
+import { isListed, isOfKind, projectHref, type Project } from "./project";
+import { projectsUsing, projectsWorthLighting } from "./technology";
+
+const project = (overrides: Partial<Project> = {}): Project => ({
+  id: "tienda",
+  name: "Tienda",
+  status: "open-source",
+  kinds: ["web"],
+  summary: "",
+  role: "",
+  technologies: [],
+  links: [],
+  ...overrides,
+});
+
+const portfolio = (overrides: Partial<Portfolio> = {}): Portfolio => ({
+  projects: [],
+  areas: [
+    { id: "web", name: "Web", technologies: [{ id: "react", name: "React", icon: "react" }] },
+  ],
+  courses: [],
+  ...overrides,
+});
+
+describe("proyectos", () => {
+  it("el que tiene sección propia no va en la lista y su nombre lleva a ella", () => {
+    const own = project({ section: "comercio" });
+    expect(isListed(own)).toBe(false);
+    expect(projectHref(own)).toBe("#comercio");
+    expect(projectHref(project())).toBe("#proyecto-tienda");
+  });
+
+  it("se filtran por tipo", () => {
+    expect(isOfKind(project(), "all")).toBe(true);
+    expect(isOfKind(project(), "web")).toBe(true);
+    expect(isOfKind(project(), "data")).toBe(false);
+  });
+});
+
+describe("tecnologías", () => {
+  const projects = [
+    project({ id: "a", technologies: ["react", "docker"] }),
+    project({ id: "b", technologies: ["react"] }),
+  ];
+
+  it("encuentra los proyectos que son su evidencia", () => {
+    expect(projectsUsing(projects, "react").map(({ id }) => id)).toEqual(["a", "b"]);
+    expect(projectsUsing(projects, "oracle")).toEqual([]);
+  });
+
+  it("solo ofrece proyectos con suficientes para encender", () => {
+    expect(projectsWorthLighting(projects, 2).map(({ id }) => id)).toEqual(["a"]);
+  });
+});
+
+describe("findInconsistencies", () => {
+  it("no encuentra nada en un portafolio sano", () => {
+    const live = project({
+      status: "live",
+      technologies: ["react"],
+      links: [{ kind: "site", url: "https://ejemplo.com" }],
+    });
+    const courses = [{ name: "Web", projectIds: ["tienda"] }];
+    expect(findInconsistencies(portfolio({ projects: [live], courses }))).toEqual([]);
+  });
+
+  it("avisa de una tecnología que está en dos áreas", () => {
+    const { areas } = portfolio();
+    expect(findInconsistencies(portfolio({ areas: [...areas, ...areas] }))).toEqual([
+      "Tecnología repetida: react",
+    ]);
+  });
+
+  it("avisa de referencias rotas, repetidos y sitios sin enlace", () => {
+    const problems = findInconsistencies(
+      portfolio({
+        projects: [project({ status: "live", technologies: ["cobol"] }), project()],
+        courses: [{ name: "Web", projectIds: ["fantasma"] }],
+      }),
+    );
+    expect(problems).toEqual([
+      "Proyecto repetido: tienda",
+      "tienda usa una tecnología que no existe: cobol",
+      "tienda está en línea, pero no tiene el enlace a su sitio",
+      "Una materia apunta a un proyecto que no existe: fantasma",
+    ]);
+  });
+});
+
+describe("actividad reciente", () => {
+  const repository = (name: string, pushedAt: string, isFork = false): Repository => ({
+    name,
+    url: `https://github.com/hurluis/${name}`,
+    isFork,
+    pushedAt,
+  });
+
+  it("toma el cambio más nuevo que sea trabajo propio", () => {
+    const repositories = [
+      repository("vieja", "2026-10-01T00:00:00Z"),
+      repository("tienda", "2026-12-01T00:00:00Z"),
+      repository("copia", "2026-12-20T00:00:00Z", true),
+      repository("hurluis", "2026-12-21T00:00:00Z"),
+    ];
+    expect(latestWork(repositories, "hurluis")?.name).toBe("tienda");
+    expect(latestWork([], "hurluis")).toBeNull();
+  });
+
+  it("cuenta el tiempo como lo diría una persona", () => {
+    const now = Date.parse("2026-12-24T12:00:00Z");
+    expect(describeElapsed("2026-12-23T12:00:00Z", now, "es")).toBe("ayer");
+    expect(describeElapsed("2026-12-20T12:00:00Z", now, "en")).toBe("4 days ago");
+    expect(describeElapsed("2026-10-01T12:00:00Z", now, "es")).toBe("hace 3 meses");
+  });
+});
