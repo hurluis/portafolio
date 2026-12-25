@@ -1,1 +1,1 @@
-export { blueprintDetails, type Blueprint } from "./presentation/blueprints";
+export { blueprintDetails, type Blueprint, type BlueprintPart } from "./presentation/blueprints";

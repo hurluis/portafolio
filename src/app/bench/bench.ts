@@ -44,6 +44,7 @@ const scene = await engine.open((query.get("scene") ?? "wall") as SceneName, {
         "Fidelidad",
         "Identidad",
       ],
+      messages: "Mensajes",
       chat: {
         sender: "Cliente nuevo",
         message: [

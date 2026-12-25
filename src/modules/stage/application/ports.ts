@@ -21,6 +21,8 @@ export interface SalesLabels {
 export interface SystemsLabels {
   readonly modules: readonly string[];
   readonly services: readonly string[];
+  /** Lo que viaja por el anillo que une los servicios. */
+  readonly messages: string;
   readonly chat: { readonly sender: string; readonly message: readonly string[] };
 }
 

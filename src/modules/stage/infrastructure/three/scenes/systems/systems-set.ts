@@ -239,7 +239,11 @@ export function addOrder(scene: THREE.Scene): THREE.Mesh {
 }
 
 /** Anillo de vidrio por donde viajan los avisos, con una entrada para cada servicio. */
-export function addMessageRing(scene: THREE.Scene, layout: SystemsLayout, parts: number) {
+export function addMessageRing(
+  scene: THREE.Scene,
+  layout: SystemsLayout,
+  { services, messages }: SystemsLabels,
+) {
   const glass = new THREE.MeshPhysicalMaterial({
     color: "#dfe6ee",
     roughness: 0.16,
@@ -254,12 +258,12 @@ export function addMessageRing(scene: THREE.Scene, layout: SystemsLayout, parts:
   const ring = new THREE.Group();
   const loop = new THREE.CatmullRomCurve3(points, true);
   ring.add(new THREE.Mesh(new THREE.TubeGeometry(loop, 200, 0.17, 16, true), glass));
-  for (let part = 0; part < parts; part++) {
+  for (let part = 0; part < services.length; part++) {
     const link = new THREE.LineCurve3(layout.onRing(layout.mouth(part)), layout.door(part));
     ring.add(new THREE.Mesh(new THREE.TubeGeometry(link, 1, 0.13, 14), glass));
   }
   const name = decal(
-    labelTexture("Kafka", { color: "#ffffff", weight: 700, fontSize: 220 }),
+    labelTexture(messages, { color: "#ffffff", weight: 700, fontSize: 220 }),
     2,
     0.5,
   );

@@ -17,10 +17,15 @@
   margin: 0.2rem 0 0.8rem;
   color: var(--text-soft);
 }
+.blueprint > .blueprint__note {
+  margin: 0.8rem 0 0;
+  color: var(--text-quiet);
+  font-size: 0.9375rem;
+}
 .level {
   position: relative;
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 7rem minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 0.6rem 0;
@@ -39,6 +44,7 @@
 .level li {
   display: grid;
   flex: 1 1 6.8rem;
+  place-content: center;
   place-items: center;
   min-height: 3rem;
   padding: 0.5rem 0.7rem;
@@ -48,6 +54,15 @@
   font-size: 0.9375rem;
   line-height: 1.25;
   text-align: center;
+}
+.level li small {
+  color: var(--text-quiet);
+  font-size: 0.8125rem;
+}
+/* Cuatro piezas van de a dos, no tres y una. */
+.level li:first-child:nth-last-child(4),
+.level li:first-child:nth-last-child(4) ~ li {
+  flex-basis: 40%;
 }
 .level + .level ul::before {
   content: "";

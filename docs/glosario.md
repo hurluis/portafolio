@@ -12,7 +12,7 @@ El código está en inglés y los textos en español. Estas son las parejas.
 | Puerta             | `door`          | Entrada a lo que construyo, lo que pruebo y lo que vendo                 |
 | Revisión           | `check`         | Un tipo de prueba, con sus casos y los proyectos donde se hizo           |
 | Tablero            | `board`         | Todas las tecnologías, junto a la lista de proyectos                     |
-| Plano              | `blueprint`     | Las partes de un sistema por niveles, dentro de su proyecto              |
+| Plano              | `blueprint`     | Las partes de un sistema: qué hace cada una y su nombre técnico          |
 | Certificado        | `certificate`   | Un curso terminado, con su PDF. Respalda lo que no tiene proyecto        |
 | Hoja de vida       | `resume`        | El PDF que sale del mismo contenido de la página                         |
 | Encender           | `light`         | Voltear los discos de las tecnologías de un proyecto                     |

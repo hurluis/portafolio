@@ -15,7 +15,7 @@ const LABELS: SceneLabels = {
     ordersPerHour: [],
     hours: [],
   },
-  systems: { modules: [], services: [], chat: { sender: "", message: [] } },
+  systems: { modules: [], services: [], messages: "", chat: { sender: "", message: [] } },
 };
 
 function setup({ animated = true, still = false, compact = false } = {}) {

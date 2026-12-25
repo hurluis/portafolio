@@ -39,8 +39,8 @@ const TRAVEL = {
     [0.33, [-3, 5.6, 7.2], [-0.8, 0.5, 0.2], 28],
     [0.38, [-2.6, 5.8, 6.4], [-0.8, 0.6, -0.4], 28],
     [0.46, [-2, 5.8, 6.8], [-0.6, 0.6, -0.1], 28],
-    [0.6, [3, 6.4, 6.6], [5, 0, 0.5], 28],
-    [0.64, [3.2, 6.6, 6.8], [5, 0, 0.5], 28],
+    [0.54, [4.4, 6.4, 6.6], [6.4, 0, 0.5], 28],
+    [0.64, [4.6, 6.6, 6.8], [6.4, 0, 0.5], 28],
     [0.72, [-4.4, 11.8, 14.8], [-2.5, 0, 0.3], 28],
     [0.79, [-4, 12, 15], [-2.3, 0, 0.3], 28],
     [0.9, [-1.6, 17.2, 13.6], [0, 0, 0], 28],
@@ -83,7 +83,7 @@ export const buildSystems: SceneBuilder = async (context) => {
   const phones = addPhones(scene, storePage, systems.chat);
   const order = addOrder(scene);
   const route = orderRoute(layout);
-  const ring = addMessageRing(scene, layout, parts);
+  const ring = addMessageRing(scene, layout, systems);
   const traffic = createMessageTraffic(layout, {
     parts,
     size: upright ? 34 : 46,

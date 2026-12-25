@@ -24,7 +24,7 @@ export interface MountedStage {
 function sceneLabels(language: Language): SceneLabels {
   const t = translatorFor(language);
   const { screen, ordersPerHour, hours } = sales;
-  const { modules, services, chat } = orderJourney;
+  const { modules, services, messages, chat } = orderJourney;
   return {
     greetings: wall.greetings[language],
     thanks: t(wall.thanks),
@@ -43,6 +43,7 @@ function sceneLabels(language: Language): SceneLabels {
     systems: {
       modules: modules.map(t),
       services: services.map(t),
+      messages: t(messages),
       chat: { sender: t(chat.sender), message: chat.message[language] },
     },
   };
