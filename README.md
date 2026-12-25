@@ -1,0 +1,57 @@
+# Portafolio
+
+![El muro de discos de la portada escribe «Soy Luis»](public/images/scene-wall.jpg)
+
+[![CI](https://github.com/hurluis/portafolio/actions/workflows/ci.yml/badge.svg)](https://github.com/hurluis/portafolio/actions/workflows/ci.yml)
+
+Mi página personal: qué hago, los proyectos que tengo en línea, cómo están construidos y cómo escribirme. En español e inglés.
+
+## Qué tiene
+
+- **Un muro de 1.400 discos** que contesta lo que señalas en la portada.
+- **Mi retrato** armado con los mismos discos, que se junta mientras bajas.
+- **Dos proyectos en línea por dentro**: la tienda se desarma por capas y el sitio ambiental se recorre entero.
+- **¿Qué pasa si una parte falla?** Dañas una pieza y comparas un programa único con uno por servicios.
+- **Tecnologías con evidencia**: cada una dice en qué proyectos la usé.
+- **Un correo que se escribe solo** según lo que marques.
+
+Todo el 3D es código: no hay modelos ni animaciones descargadas. Sin 3D, sin JavaScript o con menos movimiento, la página se lee completa.
+
+## Cómo está hecho
+
+TypeScript estricto, Three.js, CSS y Vite. Sin framework: la página se escribe en HTML al construirla. Las razones están en [docs/adr](docs/adr).
+
+El código sigue Clean Architecture por módulos, y las reglas de dependencia se revisan solas en cada cambio. La guía está en [docs/arquitectura.md](docs/arquitectura.md).
+
+```
+src/
+  content/    textos, proyectos y tecnologías: solo datos
+  modules/    portfolio, contact, systems, showcase y stage (el 3D)
+  shared/     kernel (funciones puras) y ui (HTML y comportamiento comunes)
+  app/        une los módulos en la página
+build/        escribe el HTML y arma los iconos
+e2e/          pruebas en navegador
+```
+
+## Usarlo
+
+Necesitas Node 24.
+
+```bash
+npm install
+npm run dev        # http://localhost:4620
+npm run verify     # tipos, lint, arquitectura, formato y pruebas
+npm run test:e2e   # Playwright, en celular y escritorio
+npm run build
+```
+
+Para agregar un proyecto, edita [src/content/projects.ts](src/content/projects.ts). Si falta un dato o una referencia no existe, una prueba avisa.
+
+## Créditos
+
+- El código se escribió con ayuda de Claude, de Anthropic.
+- Video de LandingForge: música «Lifelike» de Alexi Action (CC BY 3.0), efecto «Deal» de egomassive (CC BY 3.0) y voz de Gemini TTS.
+- Letras: Archivo, Geist y Geist Mono, con licencia [SIL OFL 1.1](public/fonts/OFL.txt).
+- Iconos: Simple Icons (CC0), Devicon (MIT) y Phosphor (MIT). Los logos son de sus dueños.
+
+El código se puede leer, pero no copiar: ver [LICENSE](LICENSE).
