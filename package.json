@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "vite --port 4620 --strictPort",
     "build": "vite build",
+    "cv": "node build/resume.ts",
     "preview": "vite preview --port 4621 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings=0 .",
