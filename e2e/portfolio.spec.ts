@@ -32,9 +32,18 @@ test("cada tipo de prueba enciende sus fichas, y lo que no se cuenta no enciende
 
 test("los planos del centro médico se abren uno a la vez", async ({ page }) => {
   await page.goto("/#planos");
-  await page.locator("#plano-por-dentro summary").click();
+  const summary = page.locator("#plano-por-dentro summary");
+  await summary.scrollIntoViewIfNeeded();
+  const before = await summary.boundingBox();
+  await summary.click();
   await expect(page.locator("#plano-por-dentro .drawing")).toBeVisible();
   await expect(page.locator("#plano-contexto")).not.toHaveAttribute("open");
+
+  // El de arriba se cierra, y aun así el título tocado se queda donde estaba.
+  await expect(page.locator("#plano-contexto .drawing")).toBeHidden();
+  await expect
+    .poll(async () => Math.abs(((await summary.boundingBox())?.y ?? 0) - (before?.y ?? 0)))
+    .toBeLessThan(4);
 });
 
 test("filtra los proyectos por tipo", async ({ page }) => {

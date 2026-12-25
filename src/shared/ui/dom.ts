@@ -32,3 +32,30 @@ export function revealOnce(elements: Iterable<HTMLElement>, signal: AbortSignal)
     observer.unobserve(target);
   });
 }
+
+/** Lo que tarda en cerrarse una sección plegable, con un margen. */
+const FOLD_MS = 400;
+
+/**
+ * En las listas que se abren de a una, abrir una cierra la otra. Si la otra estaba arriba, la página
+ * se corre y lo recién abierto se pierde: aquí el título tocado se queda quieto bajo el dedo.
+ */
+export function holdTappedSummary(root: HTMLElement, signal: AbortSignal): void {
+  root.addEventListener(
+    "click",
+    ({ target }) => {
+      const summary = (target as Element).closest("details[name] > summary");
+      if (!summary) return;
+      const { top } = summary.getBoundingClientRect();
+      let end = 0;
+      const hold = (now: number): void => {
+        // Se cuenta desde el primer cuadro, que es cuando empieza a cerrarse: puede tardar en llegar.
+        end ||= now + FOLD_MS;
+        window.scrollBy({ top: summary.getBoundingClientRect().top - top, behavior: "instant" });
+        if (now < end) requestAnimationFrame(hold);
+      };
+      requestAnimationFrame(hold);
+    },
+    { signal },
+  );
+}

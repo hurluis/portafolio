@@ -19,7 +19,7 @@ import { mountShowcase } from "@/modules/showcase";
 import type { SceneSignal } from "@/modules/stage";
 import type { Language } from "@/shared/kernel/language";
 import { mountClips } from "@/shared/ui/clip";
-import { findAll, revealOnce } from "@/shared/ui/dom";
+import { findAll, holdTappedSummary, revealOnce } from "@/shared/ui/dom";
 
 const GITHUB_USER = "hurluis";
 
@@ -65,6 +65,7 @@ export function mountPage(
   mountClips(root, still, signal);
   mountInquiryLinks(root, form);
   mountWallAnswers(root, sendToStage);
+  holdTappedSummary(root, signal);
   revealOnce(findAll("[data-reveal]", root), signal);
   void announceLatestWork(root, language, signal);
 
