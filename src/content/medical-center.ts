@@ -123,8 +123,8 @@ const inside: Drawing = {
   ),
   decisions: [
     both(
-      "Si facturación se cae, las citas siguen funcionando.",
-      "If billing goes down, appointments keep working.",
+      "Si un servicio falla, el daño no se riega a los demás.",
+      "If one service fails, the damage doesn’t spread to the others.",
     ),
     both(
       "Solo cinco servicios hablan con el mundo de afuera. Los otros cinco no dependen de nadie más.",
