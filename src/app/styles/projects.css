@@ -1,9 +1,4 @@
-/* La lista a la izquierda y, siempre a la vista, el tablero que cada proyecto enciende. */
 .work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
-  gap: 3rem clamp(2.5rem, 5vw, 5rem);
-  align-items: start;
   margin-top: 1.8rem;
 }
 .status {
@@ -127,23 +122,20 @@
   opacity: 1;
 }
 
-@media (min-width: 1121px) {
-  .board {
-    position: sticky;
-    top: calc(var(--bar) + 1.2rem);
+/* En pantallas anchas, lo que hice va a la izquierda y con qué lo hice, a la derecha. */
+@media (min-width: 1021px) {
+  .project__body {
+    display: grid;
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    gap: 1.4rem clamp(2.5rem, 6vw, 7rem);
+    align-items: start;
   }
-  /* El tablero ya las muestra encendidas. Para un lector de pantalla siguen en su proyecto. */
-  .project .tags {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
+  .project__body .tags {
+    margin-top: 0;
   }
-}
-@media (max-width: 1120px) {
-  .work {
-    grid-template-columns: minmax(0, 1fr);
+  .project__body > :not(dl, .tags) {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 }
 @media (max-width: 640px) {

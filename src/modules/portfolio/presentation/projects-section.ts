@@ -3,7 +3,6 @@ import { find, findAll } from "@/shared/ui/dom";
 import { buttonLink, icon } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
-import type { Certificate } from "../domain/certificate";
 import {
   projectAnchor,
   type Project,
@@ -11,7 +10,6 @@ import {
   type ProjectStatus,
 } from "../domain/project";
 import type { TechnologyArea } from "../domain/technology";
-import { mountBoard, technologyBoard, type BoardContent } from "./technology-board";
 
 export interface ProjectsContent {
   readonly title: Text;
@@ -21,7 +19,6 @@ export interface ProjectsContent {
   readonly role: Text;
   readonly team: Text;
   readonly solo: Text;
-  readonly board: BoardContent;
 }
 
 export interface ProjectLabels {
@@ -45,7 +42,6 @@ export function projectsSection(
   deps: {
     projects: readonly Project[];
     areas: readonly TechnologyArea[];
-    certificates: readonly Certificate[];
     content: ProjectsContent;
     labels: ProjectLabels;
     /** Lo que otro módulo agrega a un proyecto, por ejemplo su plano. */
@@ -53,7 +49,7 @@ export function projectsSection(
   },
   t: Translator,
 ): Markup {
-  const { projects, areas, certificates, content, labels } = deps;
+  const { projects, areas, content, labels } = deps;
   const technologies = new Map(
     areas.flatMap((area) => area.technologies.map((technology) => [technology.id, technology])),
   );
@@ -113,38 +109,34 @@ export function projectsSection(
       <h2>${t(content.title)}</h2>
       <p class="lead">${t(content.lead)}</p>
       <div class="work">
-        <div>
-          <div class="choices" role="group" aria-label="${t(content.title)}" data-filters>
-            ${content.filters.map(
-              ({ kind, label }) =>
-                html`<button
-                  type="button"
-                  data-kind="${kind}"
-                  aria-pressed="${String(kind === "all")}"
-                >
-                  ${t(label)}
-                </button>`,
-            )}
-          </div>
-          <ul class="legend">
-            ${(Object.keys(content.statuses) as ProjectStatus[]).map(
-              (status) => html`<li>${statusDisc(status)}${t(content.statuses[status])}</li>`,
-            )}
-          </ul>
-          <div>${projects.map(row)}</div>
+        <div class="choices" role="group" aria-label="${t(content.title)}" data-filters>
+          ${content.filters.map(
+            ({ kind, label }) =>
+              html`<button
+                type="button"
+                data-kind="${kind}"
+                aria-pressed="${String(kind === "all")}"
+              >
+                ${t(label)}
+              </button>`,
+          )}
         </div>
-        ${technologyBoard({ projects, areas, certificates, content: content.board }, t)}
+        <ul class="legend">
+          ${(Object.keys(content.statuses) as ProjectStatus[]).map(
+            (status) => html`<li>${statusDisc(status)}${t(content.statuses[status])}</li>`,
+          )}
+        </ul>
+        <div>${projects.map(row)}</div>
       </div>
     </div>
   </section>`;
 }
 
-/** Filtros, luces del tablero, y enlaces de otras secciones que abren un proyecto o su plano. */
+/** Filtros, y enlaces de otras secciones que abren un proyecto o su plano. */
 export function mountProjects(root: ParentNode, signal: AbortSignal): void {
   const section = find("#proyectos", root);
   const rows = findAll<HTMLDetailsElement>(".project", section);
   const buttons = findAll("[data-kind]", section);
-  const light = mountBoard(section);
 
   function filter(kind: string): void {
     buttons.forEach((button) =>
@@ -152,22 +144,6 @@ export function mountProjects(root: ParentNode, signal: AbortSignal): void {
     );
     rows.forEach((row) => {
       row.hidden = kind !== "all" && !row.dataset["kinds"]?.split(" ").includes(kind);
-    });
-  }
-
-  /** Enciende el proyecto señalado y, si no hay ninguno, el último que quedó abierto. */
-  let latest: HTMLElement | null = null;
-  const point = (row: HTMLElement | null) => light((row ?? latest)?.dataset["project"] ?? null);
-  for (const row of rows) {
-    row.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") point(row);
-    });
-    row.addEventListener("pointerleave", () => point(null));
-    row.addEventListener("focusin", () => point(row));
-    row.addEventListener("focusout", () => point(null));
-    row.addEventListener("toggle", () => {
-      latest = row.open ? row : (rows.find(({ open }) => open) ?? null);
-      point(null);
     });
   }
 

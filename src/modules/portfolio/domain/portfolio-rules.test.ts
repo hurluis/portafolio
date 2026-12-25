@@ -31,7 +31,12 @@ const certificate = (overrides: Partial<Certificate> = {}): Certificate => ({
 const portfolio = (overrides: Partial<Portfolio> = {}): Portfolio => ({
   projects: [],
   areas: [
-    { id: "web", name: "Web", technologies: [{ id: "react", name: "React", icon: "react" }] },
+    {
+      id: "web",
+      name: "Web",
+      text: "",
+      technologies: [{ id: "react", name: "React", icon: "react" }],
+    },
   ],
   courses: [],
   certificates: [],

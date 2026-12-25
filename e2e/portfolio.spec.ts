@@ -8,28 +8,33 @@ test("cada tecnología muestra dónde la usé y lleva al proyecto", async ({ pag
   await expect(page.locator("#proyecto-tienda > summary")).toBeInViewport();
 });
 
-test("abrir un proyecto enciende sus tecnologías, y cerrarlo las apaga", async ({ page }) => {
-  await page.goto("/#proyectos");
-  const row = page.locator("#proyecto-huella-verde");
-  const lit = page.locator(".board [data-lit]");
-  await row.locator("summary").click();
-  await expect(lit).toHaveCount(4);
-  await row.locator("summary").click();
-  await page.mouse.move(0, 0);
-  await page.locator(".project summary").first().focus();
-  await expect(lit).toHaveCount(11);
+test("el índice de conocimientos dice en qué área se va", async ({ page }) => {
+  await page.goto("/#area-testing");
+  const current = page.locator('.skills nav [aria-current="true"]');
+  await expect(current).toHaveAttribute("href", "#area-testing");
+  await page.locator("#area-commerce").evaluate((area) => area.scrollIntoView());
+  await expect(current).toHaveAttribute("href", "#area-commerce");
 });
 
-test("cada proyecto enciende al menos una tecnología, si dice que las usó", async ({ page }) => {
-  await page.goto("/#proyectos");
-  const unlit = await page
-    .locator(".project:has(.tags)")
-    .evaluateAll((rows) =>
-      rows
-        .map(({ dataset }) => dataset["project"] ?? "")
-        .filter((id) => !document.querySelector(`.board [data-projects~="${id}"]`)),
-    );
-  expect(unlit).toEqual([]);
+test("cada tipo de prueba enciende sus fichas, y lo que no se cuenta no enciende ninguna", async ({
+  page,
+}) => {
+  await page.goto("/#tipos-de-prueba");
+  const lit = page.locator(".tally [data-lit]");
+  await expect(lit).toHaveAttribute("data-tiles", "interface");
+  await page.locator('[data-kind-of-test="security"] summary').click();
+  await expect(lit).toHaveCount(1);
+  await expect(lit).toHaveAttribute("data-tiles", "security");
+  await expect(page.locator('[data-kind-of-test="security"]')).toContainText("someone else’s");
+  await page.locator('[data-kind-of-test="postman"] summary').click();
+  await expect(lit).toHaveCount(0);
+});
+
+test("los planos del centro médico se abren uno a la vez", async ({ page }) => {
+  await page.goto("/#planos");
+  await page.locator("#plano-por-dentro summary").click();
+  await expect(page.locator("#plano-por-dentro .drawing")).toBeVisible();
+  await expect(page.locator("#plano-contexto")).not.toHaveAttribute("open");
 });
 
 test("filtra los proyectos por tipo", async ({ page }) => {

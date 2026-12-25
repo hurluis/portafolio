@@ -47,6 +47,19 @@
     clip-path: inset(0 100% 0 0);
   }
 
+  /* Cada área llega encendida y sus discos se voltean uno tras otro. */
+  .has-js .area:not([data-seen]) .flip {
+    rotate: 1 1 0 180deg;
+  }
+  .area[data-seen] .flip {
+    animation: flip-back 0.7s var(--ease-out) calc(var(--i) * 45ms + 0.1s) backwards;
+  }
+  @keyframes flip-back {
+    from {
+      rotate: 1 1 0 180deg;
+    }
+  }
+
   .blueprint[open] .level {
     animation: level-in 0.32s var(--ease-out) calc(var(--i) * 45ms) backwards;
   }

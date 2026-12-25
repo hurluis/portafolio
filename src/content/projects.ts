@@ -152,6 +152,7 @@ export const projects: readonly Project[] = [
       "docker",
       "cypress",
       "jest",
+      "jasmine",
       "pytest",
       "cucumber",
       "postman",
@@ -443,10 +444,10 @@ export const projects: readonly Project[] = [
 ];
 
 export const projectsContent: ProjectsContent = {
-  title: both("Proyectos y tecnologías", "Projects and technologies"),
+  title: both("Proyectos", "Projects"),
   lead: both(
-    "Abre un proyecto y se encienden las tecnologías que usé en él. Toca una tecnología y verás en qué proyectos está.",
-    "Open a project and the technologies I used in it light up. Tap a technology to see which projects it’s in.",
+    "Abre uno para ver qué hice yo, con quién y con qué tecnologías.",
+    "Open one to see what I did, who with and which technologies I used.",
   ),
   statuses: {
     live: both("En línea", "Live"),
@@ -467,13 +468,4 @@ export const projectsContent: ProjectsContent = {
   role: both("Mi parte", "My part"),
   team: both("Equipo", "Team"),
   solo: both("Individual", "Solo"),
-  board: {
-    title: both("Tecnologías", "Technologies"),
-    usedIn: both("La usé en", "Used in"),
-    studiedIn: both("La estudié en", "I studied it in"),
-    withoutProject: both(
-      "La manejo, pero todavía no tengo un proyecto público que la muestre.",
-      "I work with it, but I don’t have a public project that shows it yet.",
-    ),
-  },
 };

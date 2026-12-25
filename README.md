@@ -14,10 +14,13 @@ Mi página personal: qué hago, los proyectos que tengo en línea, cómo están 
 - **Mi retrato** armado con los mismos discos, que se junta mientras bajas.
 - **Dos proyectos en línea por dentro**: la tienda se desarma por capas y el sitio ambiental se recorre entero.
 - **Un dominó de 561 fichas**, una por cada prueba que escribí en un proyecto: una falla lo detiene y, al corregirla, dibuja un visto bueno.
+- **De qué son esas 561 pruebas**: nueve tipos, cada uno con sus fichas, casos reales y el archivo donde están.
 - **Once tipos de prueba** sobre la misma página, con casos reales y el proyecto donde hice cada una.
 - **Del anuncio al pedido**: 171 pedidos de un día en mi tienda de Shopify, uno por caja.
 - **El viaje de un pedido**: cómo pasa por la tienda, qué ocurre si una parte falla y por qué un sistema grande se separa.
-- **Proyectos que encienden sus tecnologías**, cada uno con su plano si lo tiene.
+- **La plataforma de un centro médico en cuatro planos**: quién la usa, qué tiene por dentro, cómo se pide una cita y dónde corre. Diseño académico, hecho en pareja.
+- **Todo con lo que trabajo**, área por área: cada tecnología dice en qué proyecto la usé.
+- **Mis proyectos**, con mi parte, el equipo y su plano si lo tienen.
 - **Tres certificados de ciberseguridad** de Fortinet, cada uno con su PDF.
 - **Mi hoja de vida en PDF**, en dos idiomas, hecha con el mismo contenido de la página.
 - **Un correo que se escribe solo** según lo que marques.

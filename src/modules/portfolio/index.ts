@@ -16,3 +16,4 @@ export {
   projectsSection,
   type ProjectsContent,
 } from "./presentation/projects-section";
+export { mountSkills, skillsSection, type SkillsContent } from "./presentation/skills-section";

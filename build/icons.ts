@@ -34,6 +34,7 @@ export const ICONS: Readonly<Record<string, string>> = {
   junit: simple("junit5"),
   cucumber: simple("cucumber"),
   jest: simple("jest"),
+  jasmine: simple("jasmine"),
   pytest: simple("pytest"),
   postman: simple("postman"),
   scales: phosphor("scales"),

@@ -1,0 +1,205 @@
+/* Un área a la vez: el nombre se queda a la izquierda y los discos pasan a la derecha. */
+main > .doors + .solid {
+  padding-top: clamp(5rem, 10vw, 8.5rem);
+  scroll-margin-top: 0;
+}
+.skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  gap: 3rem clamp(2.5rem, 6vw, 7rem);
+}
+.skills__side {
+  position: sticky;
+  top: calc(var(--bar) + clamp(2rem, 9svh, 6rem));
+  align-self: start;
+}
+.skills nav {
+  display: grid;
+  justify-items: start;
+  margin-top: clamp(1.4rem, 4svh, 2.6rem);
+}
+.skills nav a {
+  padding: clamp(0.2rem, 0.7svh, 0.42rem) 0;
+  color: var(--text-quiet);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.skills nav a::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  vertical-align: 0.3em;
+  transition:
+    width 0.28s var(--ease-out),
+    margin 0.28s var(--ease-out);
+}
+.skills nav a[aria-current] {
+  color: var(--text);
+}
+.skills nav a[aria-current]::before {
+  width: 1.6rem;
+  margin-right: 0.8rem;
+}
+
+.area {
+  padding-bottom: clamp(4.5rem, 14svh, 8.5rem);
+  scroll-margin-top: calc(var(--bar) + clamp(2rem, 9svh, 6rem));
+}
+.area:last-child {
+  padding-bottom: 0;
+}
+.area h3 {
+  font:
+    620 clamp(1.45rem, 2.3vw, 2rem)/1.15 Archivo,
+    sans-serif;
+  font-stretch: 112%;
+  letter-spacing: -0.018em;
+}
+.area > p {
+  max-width: 48ch;
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+}
+.area ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
+  gap: 1.9rem 0.5rem;
+  margin-top: 2.1rem;
+}
+
+/* Cada tecnología es un disco del muro: una cara oscura y otra encendida. */
+.technology {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  perspective: 40rem;
+}
+.flip {
+  position: relative;
+  width: 5.4rem;
+  height: 5.4rem;
+  transform-style: preserve-3d;
+  transition: rotate 0.6s var(--ease-out);
+}
+.flip__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #2b2e31, #1b1d1f 70%);
+  box-shadow: inset 0 0 0 1px #35383b;
+  font-size: 2.1rem;
+  backface-visibility: hidden;
+}
+.flip__face--lit {
+  background: radial-gradient(circle at 35% 25%, #f7f4ec, #dcd7ca 80%);
+  box-shadow: none;
+  color: #131415;
+  rotate: 1 1 0 180deg;
+}
+li:has(:popover-open) .flip {
+  rotate: 1 1 0 180deg;
+}
+
+/* Proyectos donde se usó: junto al disco, o abajo en pantallas pequeñas. */
+.evidence {
+  inset: auto 1rem 1rem;
+  width: min(19rem, calc(100vw - 2rem));
+  margin: 0 auto;
+  padding: 1.1rem 1.3rem 0.9rem;
+  border: 1px solid #44474a;
+  border-radius: var(--radius);
+  background: #1c1e20;
+  box-shadow: 0 1.2rem 3rem rgb(0 0 0 / 0.45);
+  color: var(--text);
+  font-size: 0.97rem;
+  transition:
+    opacity 0.16s,
+    translate 0.16s var(--ease-out),
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+.evidence:not(:popover-open) {
+  opacity: 0;
+  translate: 0 0.4rem;
+}
+@starting-style {
+  .evidence:popover-open {
+    opacity: 0;
+    translate: 0 0.4rem;
+  }
+}
+.evidence p {
+  color: var(--text-quiet);
+}
+.evidence ul {
+  display: block;
+  margin: 0;
+}
+.evidence a {
+  display: block;
+  padding: 0.6rem 0;
+  line-height: 1.35;
+}
+@supports (position-area: block-end) {
+  @media (min-width: 641px) {
+    .evidence {
+      inset: auto;
+      margin: 0.3rem;
+      position-area: block-end;
+      position-try-fallbacks:
+        flip-block,
+        block-end span-inline-start,
+        block-end span-inline-end;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .technology:hover .flip {
+    rotate: 1 1 0 180deg;
+  }
+}
+@media (max-width: 1020px) {
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skills__side {
+    position: static;
+  }
+  .skills nav {
+    display: none;
+  }
+  .area {
+    padding-bottom: 3.6rem;
+  }
+}
+@media (max-width: 640px) {
+  .area ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 0.4rem;
+    margin-top: 1.6rem;
+  }
+  .technology {
+    font-size: 0.97rem;
+  }
+  .flip {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+  .flip__face {
+    font-size: 1.8rem;
+  }
+}

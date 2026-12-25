@@ -10,7 +10,7 @@ import { quality, tally, testRun } from "@/content/quality";
 import { resume } from "@/content/resume";
 import { doors, hero, posters, site, wall } from "@/content/site";
 import { blueprints, orderJourney } from "@/content/systems";
-import { technologyAreas } from "@/content/technologies";
+import { skills, technologyAreas } from "@/content/technologies";
 import { channelLink, channels, contactSection } from "@/modules/contact";
 import {
   caseStudySection,
@@ -20,6 +20,7 @@ import {
   profileFacts,
   projectHref,
   projectsSection,
+  skillsSection,
 } from "@/modules/portfolio";
 import { checksSection, tallySection } from "@/modules/quality";
 import { showcaseSection } from "@/modules/showcase";
@@ -170,7 +171,6 @@ const workSection = (t: Translator): Markup =>
     {
       projects,
       areas: technologyAreas,
-      certificates,
       content: projectsContent,
       labels: site.labels,
       extras: (projectId) => [
@@ -204,8 +204,9 @@ const closingSection = (t: Translator): Markup =>
 export function renderMain(language: Language): Markup {
   const t = translatorFor(language);
   const { labels } = site;
-  return html`${heroSection(t)} ${profileSection(t)} ${doorsSection(doors, t)} ${storeSection(t)}
-  ${footprintSection(t)} ${showcaseSection(landingforge, labels, t)}
+  return html`${heroSection(t)} ${profileSection(t)} ${doorsSection(doors, t)}
+  ${skillsSection({ areas: technologyAreas, projects, certificates, content: skills }, t)}
+  ${storeSection(t)} ${footprintSection(t)} ${showcaseSection(landingforge, labels, t)}
   ${caseStudySection(luckyFragance, "beside", labels, t)} ${qualitySection(t)} ${salesSection(t)}
   ${architectureSection(t)} ${workSection(t)}
   ${educationSection({ courses, certificates, projects, content: education, resume }, t)}

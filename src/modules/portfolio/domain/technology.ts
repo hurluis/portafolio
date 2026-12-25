@@ -11,6 +11,8 @@ export interface Technology {
 export interface TechnologyArea {
   readonly id: string;
   readonly name: Text;
+  /** Para qué las uso, en palabras sencillas. */
+  readonly text: Text;
   readonly technologies: readonly Technology[];
 }
 

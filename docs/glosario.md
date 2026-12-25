@@ -11,11 +11,14 @@ El código está en inglés y los textos en español. Estas son las parejas.
 | Muro               | `wall`          | El tablero de discos de la portada y del cierre                          |
 | Puerta             | `door`          | Entrada a lo que construyo, lo que pruebo y lo que vendo                 |
 | Revisión           | `check`         | Un tipo de prueba, con sus casos y los proyectos donde se hizo           |
-| Tablero            | `board`         | Todas las tecnologías, junto a la lista de proyectos                     |
+| Recuento           | `tally`         | Las pruebas de un proyecto, contadas por tipo                            |
+| Ficha              | `tile`          | Una prueba en el recuento                                                |
+| Habilidades        | `skills`        | Las tecnologías por área, con los proyectos donde se usó cada una        |
 | Plano              | `blueprint`     | Las partes de un sistema: qué hace cada una y su nombre técnico          |
+| Dibujo             | `drawing`       | Un plano con piezas y flechas, como los del modelo C4                    |
 | Certificado        | `certificate`   | Un curso terminado, con su PDF. Respalda lo que no tiene proyecto        |
 | Hoja de vida       | `resume`        | El PDF que sale del mismo contenido de la página                         |
-| Encender           | `light`         | Voltear los discos de las tecnologías de un proyecto                     |
+| Encender           | `lit`           | Mostrar en claro las fichas de un tipo o el disco de una tecnología      |
 | Evidencia          | `evidence`      | Los proyectos donde se usó una tecnología                                |
 | En línea           | `live`          | Proyecto que cualquiera puede visitar                                    |
 | Código público     | `open-source`   | Proyecto con el código a la vista, sin sitio en línea                    |

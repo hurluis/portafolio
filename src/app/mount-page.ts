@@ -10,6 +10,7 @@ import {
   getLatestWork,
   githubRepositoryGateway,
   mountProjects,
+  mountSkills,
   sessionActivityCache,
   showLatestWork,
 } from "@/modules/portfolio";
@@ -51,6 +52,7 @@ export function mountPage(
     resume: resume?.contact ?? null,
     onVisitorName: (name) => sendToStage({ type: "visitor", name }),
   });
+  mountSkills(root, signal);
   mountProjects(root, signal);
   mountTally(root);
   mountChecks(root, still, signal);

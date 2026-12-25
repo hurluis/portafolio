@@ -16,6 +16,7 @@ export const site = {
   ),
   menu: [
     { anchor: "perfil", label: both("Perfil", "Profile") },
+    { anchor: "tecnologias", label: both("Habilidades", "Skills") },
     { anchor: "trabajo", label: both("Trabajo", "Work") },
     { anchor: "pruebas", label: both("Pruebas", "Testing") },
     { anchor: "ventas", label: both("Ventas", "Commerce") },
