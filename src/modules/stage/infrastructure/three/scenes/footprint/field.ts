@@ -1,0 +1,33 @@
+import * as THREE from "three";
+
+import { STEP_COUNT } from "./trail";
+
+/** Valores que comparten todos los sombreadores del campo. */
+export interface FieldUniforms {
+  readonly time: THREE.IUniform<number>;
+  readonly progress: THREE.IUniform<number>;
+  readonly sun: THREE.IUniform<THREE.Vector3>;
+  /** 0 es de noche, 1 es el amanecer completo. */
+  readonly day: THREE.IUniform<number>;
+  readonly haze: THREE.IUniform<number>;
+  /** Cuánto se ha hundido cada huella. */
+  readonly pressed: THREE.IUniform<Float32Array>;
+  readonly ground: THREE.IUniform<THREE.Texture>;
+}
+
+export const fieldUniforms = (sun: THREE.Vector3, ground: THREE.Texture): FieldUniforms => ({
+  time: { value: 0 },
+  progress: { value: 0 },
+  sun: { value: sun },
+  day: { value: 0 },
+  haze: { value: 1 },
+  pressed: { value: new Float32Array(STEP_COUNT) },
+  ground: { value: ground },
+});
+
+export const fieldMaterial = (
+  uniforms: FieldUniforms,
+  shaders: { vertexShader: string; fragmentShader: string },
+  options: Omit<THREE.ShaderMaterialParameters, "uniforms"> = {},
+): THREE.ShaderMaterial =>
+  new THREE.ShaderMaterial({ uniforms: { ...uniforms }, ...shaders, ...options });
