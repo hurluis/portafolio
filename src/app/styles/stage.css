@@ -98,7 +98,7 @@
 }
 /* Sobre una escena clara, el texto lleva su propia sombra. */
 .has-3d [data-scene="footprint"] .caption::before,
-.has-3d .caption--shaded::before {
+.has-3d :is(.caption--shaded, [data-scene="tests"] .caption)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -106,7 +106,7 @@
   background: radial-gradient(closest-side, rgb(8 9 9 / 0.74), rgb(8 9 9 / 0));
   pointer-events: none;
 }
-.has-3d .caption--shaded::before {
+.has-3d :is(.caption--shaded, [data-scene="tests"] .caption)::before {
   inset: -14rem -22rem -16rem -18rem;
   background: radial-gradient(closest-side, rgb(8 9 10 / 0.95) 25%, rgb(8 9 10 / 0));
 }

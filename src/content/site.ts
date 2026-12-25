@@ -57,6 +57,7 @@ export const posters = {
   wall: both("images/scene-wall-es.jpg", "images/scene-wall-en.jpg"),
   store: "images/scene-store.jpg",
   footprint: "images/scene-footprint.jpg",
+  tests: "images/scene-tests.jpg",
   sales: both("images/scene-sales-es.jpg", "images/scene-sales-en.jpg"),
   systems: both("images/scene-systems-es.jpg", "images/scene-systems-en.jpg"),
 } as const;
@@ -92,8 +93,8 @@ export const doors: DoorsContent = {
     {
       title: both("Lo pruebo", "I test it"),
       text: both(
-        "Ocho tipos de revisión, casi todas automáticas.",
-        "Eight kinds of checks, nearly all automated.",
+        "Once tipos de revisión, casi todas automáticas.",
+        "Eleven kinds of checks, nearly all automated.",
       ),
       image: "images/door-test.jpg",
       anchor: "pruebas",

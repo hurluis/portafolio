@@ -1,6 +1,52 @@
 import type { ChecksContent } from "@/modules/quality";
 import { both } from "@/shared/kernel/language";
 
+/**
+ * Las pruebas que escribí en CocinaCompartida y que pasaron en su última corrida: 388 de la interfaz,
+ * 76 del servidor, 79 en el navegador y 18 que califica una IA.
+ */
+export const testRun = {
+  count: 388 + 76 + 79 + 18,
+  captions: [
+    {
+      from: 0,
+      to: 0.16,
+      title: both("Cada ficha es una prueba mía", "Every domino is a test I wrote"),
+      text: both(
+        "Son 561, todas de CocinaCompartida. Un cambio en el código empuja la primera, y la que pasa empuja a la siguiente.",
+        "All 561 are from CocinaCompartida. A change in the code pushes the first one, and each test that passes pushes the next.",
+      ),
+    },
+    {
+      from: 0.2,
+      to: 0.42,
+      title: both("Las rápidas van primero", "Fast ones go first"),
+      text: both(
+        "388 revisan la interfaz pieza por pieza, en medio segundo. Otras 79 abren la página y la usan como una persona.",
+        "388 check the interface piece by piece, in half a second. Another 79 open the page and use it like a person.",
+      ),
+    },
+    {
+      from: 0.48,
+      to: 0.67,
+      title: both("Si una falla, todo se detiene", "If one fails, everything stops"),
+      text: both(
+        "El error se arregla aquí, antes de que lo vea alguien que usa la página.",
+        "The bug gets fixed here, before anyone using the site sees it.",
+      ),
+    },
+    {
+      from: 0.76,
+      to: 2,
+      title: both("Pasan todas, y se publica", "They all pass, and it ships"),
+      text: both(
+        "Así puedo cambiar una página en uso sin dañar lo que ya funcionaba.",
+        "That’s how I can change a live site without breaking what already worked.",
+      ),
+    },
+  ],
+} as const;
+
 /** Los casos salen de las pruebas de cada proyecto, dichos en palabras sencillas. */
 export const quality: ChecksContent = {
   title: both("Lo pruebo por todos los lados", "I test it from every side"),

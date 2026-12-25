@@ -15,6 +15,7 @@ const BUILDERS: Readonly<Record<SceneName, () => Promise<SceneBuilder>>> = {
   portrait: async () => (await import("./scenes/portrait/portrait-scene")).buildPortrait,
   store: async () => (await import("./scenes/store/store-scene")).buildStore,
   footprint: async () => (await import("./scenes/footprint/footprint-scene")).buildFootprint,
+  tests: async () => (await import("./scenes/tests/tests-scene")).buildTests,
   sales: async () => (await import("./scenes/sales/sales-scene")).buildSales,
   systems: async () => (await import("./scenes/systems/systems-scene")).buildSystems,
 };

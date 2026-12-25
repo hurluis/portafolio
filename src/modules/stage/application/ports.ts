@@ -17,6 +17,11 @@ export interface SalesLabels {
   readonly hours: readonly string[];
 }
 
+/** Las pruebas que cuenta la escena del dominó: una ficha por cada una. */
+export interface TestsLabels {
+  readonly count: number;
+}
+
 /** Las partes de los dos sistemas y el mensaje que recibe el dueño de la tienda. */
 export interface SystemsLabels {
   readonly modules: readonly string[];
@@ -30,6 +35,7 @@ export interface SystemsLabels {
 export interface SceneLabels {
   readonly greetings: readonly string[];
   readonly thanks: string;
+  readonly tests: TestsLabels;
   readonly sales: SalesLabels;
   readonly systems: SystemsLabels;
 }

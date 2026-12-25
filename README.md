@@ -13,6 +13,7 @@ Mi página personal: qué hago, los proyectos que tengo en línea, cómo están 
 - **Un muro de 1.400 discos** que contesta lo que señalas en la portada.
 - **Mi retrato** armado con los mismos discos, que se junta mientras bajas.
 - **Dos proyectos en línea por dentro**: la tienda se desarma por capas y el sitio ambiental se recorre entero.
+- **Un dominó de 561 fichas**, una por cada prueba que escribí en un proyecto: una falla lo detiene y, al corregirla, dibuja un visto bueno.
 - **Once tipos de prueba** sobre la misma página, con casos reales y el proyecto donde hice cada una.
 - **Del anuncio al pedido**: 171 pedidos de un día en mi tienda de Shopify, uno por caja.
 - **El viaje de un pedido**: cómo pasa por la tienda, qué ocurre si una parte falla y por qué un sistema grande se separa.

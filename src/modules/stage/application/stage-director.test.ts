@@ -7,6 +7,7 @@ const VIEWPORT = { width: 1200, height: 1000 };
 const LABELS: SceneLabels = {
   greetings: ["HOLA"],
   thanks: "GRACIAS",
+  tests: { count: 0 },
   sales: {
     ad: [],
     sponsored: "",

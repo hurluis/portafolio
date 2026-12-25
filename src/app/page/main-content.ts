@@ -5,7 +5,7 @@ import { certificates, courses, education } from "@/content/education";
 import { landingforge } from "@/content/landingforge";
 import { profile } from "@/content/profile";
 import { projects, projectsContent } from "@/content/projects";
-import { quality } from "@/content/quality";
+import { quality, testRun } from "@/content/quality";
 import { resume } from "@/content/resume";
 import { doors, hero, posters, site, wall } from "@/content/site";
 import { blueprints, orderJourney } from "@/content/systems";
@@ -152,7 +152,16 @@ const qualitySection = (t: Translator): Markup => {
     const project = projects.find(({ id }) => id === projectId);
     return project ? html`<a href="${projectHref(project)}">${t(project.name)}</a>` : null;
   };
-  return checksSection(quality, { projectLink, labels: site.labels }, t);
+  return html`${sceneSection(
+    {
+      scene: "tests",
+      id: "pruebas",
+      screens: 4.4,
+      align: "middle",
+      poster: { src: t(posters.tests), alt: "" },
+    },
+    captionList(testRun.captions, t),
+  )}${checksSection(quality, { projectLink, labels: site.labels }, t)}`;
 };
 
 const workSection = (t: Translator): Markup =>

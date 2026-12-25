@@ -1,5 +1,6 @@
 import { wall } from "@/content/site";
 import { sales } from "@/content/commerce";
+import { testRun } from "@/content/quality";
 import { orderJourney } from "@/content/systems";
 import {
   createStageDirector,
@@ -28,6 +29,7 @@ export function sceneLabels(language: Language): SceneLabels {
   return {
     greetings: wall.greetings[language],
     thanks: t(wall.thanks),
+    tests: testRun,
     sales: {
       ad: screen.ad[language],
       sponsored: t(screen.sponsored),

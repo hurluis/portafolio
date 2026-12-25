@@ -74,7 +74,7 @@ export function checksSection(
       <p class="check__projects">${t(content.usedIn)} ${check.projectIds.map(deps.projectLink)}</p>
     </details>`;
 
-  return html`<section class="solid" id="pruebas">
+  return html`<section class="solid">
     <div class="wide">
       <h2>${t(content.title)}</h2>
       <p class="lead">${t(content.lead)}</p>

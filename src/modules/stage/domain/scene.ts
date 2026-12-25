@@ -1,4 +1,4 @@
-export type SceneName = "wall" | "portrait" | "store" | "footprint" | "sales" | "systems";
+export type SceneName = "wall" | "portrait" | "store" | "footprint" | "tests" | "sales" | "systems";
 
 /** Tramo del recorrido en que un texto acompaña a la escena, entre 0 y 1. */
 export interface CaptionRange {
