@@ -8,15 +8,31 @@ test("cada tecnología muestra dónde la usé y lleva al proyecto", async ({ pag
     .getByRole("link", { name: /Tienda/ })
     .click();
   await expect(page.locator("#proyecto-tienda")).toHaveAttribute("open", "");
-  await expect(page.locator("#proyecto-tienda summary")).toBeInViewport();
+  await expect(page.locator("#proyecto-tienda > summary")).toBeInViewport();
 });
 
-test("enciende las tecnologías de un proyecto", async ({ page }) => {
-  await page.goto("/#tecnologias");
-  await page.locator(".lights").getByRole("button", { name: "Huella Verde SAS" }).click();
-  await expect(page.locator(".areas [data-lit]").first()).toBeVisible();
-  await page.locator(".lights").getByRole("button", { name: "Ninguna" }).click();
-  await expect(page.locator(".areas [data-lit]")).toHaveCount(0);
+test("abrir un proyecto enciende sus tecnologías, y cerrarlo las apaga", async ({ page }) => {
+  await page.goto("/#proyectos");
+  const row = page.locator("#proyecto-huella-verde");
+  const lit = page.locator(".board [data-lit]");
+  await row.locator("summary").click();
+  await expect(lit).toHaveCount(4);
+  await row.locator("summary").click();
+  await page.mouse.move(0, 0);
+  await page.locator(".project summary").first().focus();
+  await expect(lit).toHaveCount(11);
+});
+
+test("cada proyecto enciende al menos una tecnología, si dice que las usó", async ({ page }) => {
+  await page.goto("/#proyectos");
+  const unlit = await page
+    .locator(".project:has(.tags)")
+    .evaluateAll((rows) =>
+      rows
+        .map(({ dataset }) => dataset["project"] ?? "")
+        .filter((id) => !document.querySelector(`.board [data-projects~="${id}"]`)),
+    );
+  expect(unlit).toEqual([]);
 });
 
 test("filtra los proyectos por tipo", async ({ page }) => {
@@ -28,18 +44,52 @@ test("filtra los proyectos por tipo", async ({ page }) => {
   await expect(visible.first()).toHaveAttribute("data-kinds", /mobile/);
 });
 
-test("explica qué pasa cuando falla una parte", async ({ page }) => {
-  await page.goto("/#arquitectura");
-  const demo = page.locator(".demo");
-  await expect(demo).toContainText("Funcionan 4 de 4");
-  await demo.getByRole("button", { name: "Pedidos" }).click();
-  await expect(demo).toContainText("Funcionan 0 de 4");
+test("el viaje del pedido lleva al plano, que se abre dentro de su proyecto", async ({ page }) => {
+  await page.goto("/#plano-aseguradora-servicios");
+  await expect(page.locator("#proyecto-aseguradora")).toHaveAttribute("open", "");
+  await expect(page.locator("#plano-aseguradora-servicios")).toContainText("Kafka");
+});
 
-  await demo.getByRole("button", { name: /Aseguradora/ }).click();
-  await demo.getByRole("button", { name: "Pagos" }).click();
-  await expect(demo).toContainText("Funcionan 8 de 9");
-  await demo.getByRole("button", { name: "Reparar todo" }).click();
-  await expect(demo).toContainText("Funcionan 9 de 9");
+test("las revisiones avanzan solas, y escoger una las detiene", async ({ page }) => {
+  await page.goto("/#pruebas");
+  const checks = page.locator(".checks");
+  await checks.scrollIntoViewIfNeeded();
+  await expect(checks.locator('[data-check="integration"]')).toHaveAttribute("open", "", {
+    timeout: 15_000,
+  });
+  await checks.locator('[data-check="accessibility"] summary').click();
+  await expect(checks.locator('[data-inspection="accessibility"]')).toBeVisible();
+  await expect(checks.locator("[data-inspection]:visible")).toHaveCount(1);
+  await expect(checks.getByRole("button", { name: "Reproducir" })).toBeVisible();
+});
+
+test("los certificados se abren desde su sección y desde la tecnología que respaldan", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/#certificados");
+  const files = await page
+    .locator("#certificados a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(files).toHaveLength(3);
+  for (const file of files) {
+    const response = await request.get(`/${file}`);
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+  await page.getByRole("button", { name: "FortiGate" }).click();
+  await expect(page.locator(".evidence:popover-open a")).toHaveAttribute("href", files[2] ?? "");
+});
+
+test("la hoja de vida es un PDF en cada idioma", async ({ page, request }) => {
+  for (const [path, file] of [
+    ["/", "cv/luis-miguel-giraldo-hoja-de-vida.pdf"],
+    ["/?lang=en", "cv/luis-miguel-giraldo-resume.pdf"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator("#hoja-de-vida a").first()).toHaveAttribute("href", file);
+    const response = await request.get(`/${file}`);
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
 });
 
 test("una parte del video lo abre desde ese punto", async ({ page }) => {

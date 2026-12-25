@@ -11,8 +11,12 @@ Mi página personal: qué hago, los proyectos que tengo en línea, cómo están 
 - **Un muro de 1.400 discos** que contesta lo que señalas en la portada.
 - **Mi retrato** armado con los mismos discos, que se junta mientras bajas.
 - **Dos proyectos en línea por dentro**: la tienda se desarma por capas y el sitio ambiental se recorre entero.
-- **¿Qué pasa si una parte falla?** Dañas una pieza y comparas un programa único con uno por servicios.
-- **Tecnologías con evidencia**: cada una dice en qué proyectos la usé.
+- **Ocho tipos de prueba** sobre la misma página, con casos reales y el proyecto donde hice cada una.
+- **Del anuncio al pedido**: 171 pedidos de un día en mi tienda de Shopify, uno por caja.
+- **El viaje de un pedido**: cómo pasa por la tienda, qué ocurre si una parte falla y por qué un sistema grande se separa.
+- **Proyectos que encienden sus tecnologías**, cada uno con su plano si lo tiene.
+- **Tres certificados de ciberseguridad** de Fortinet, cada uno con su PDF.
+- **Mi hoja de vida en PDF**, en dos idiomas, hecha con el mismo contenido de la página.
 - **Un correo que se escribe solo** según lo que marques.
 
 Todo el 3D es código: no hay modelos ni animaciones descargadas. Sin 3D, sin JavaScript o con menos movimiento, la página se lee completa.
@@ -26,10 +30,10 @@ El código sigue Clean Architecture por módulos, y las reglas de dependencia se
 ```
 src/
   content/    textos, proyectos y tecnologías: solo datos
-  modules/    portfolio, contact, systems, showcase y stage (el 3D)
+  modules/    portfolio, quality, contact, systems, showcase y stage (el 3D)
   shared/     kernel (funciones puras) y ui (HTML y comportamiento comunes)
   app/        une los módulos en la página
-build/        escribe el HTML y arma los iconos
+build/        escribe el HTML, arma los iconos e imprime la hoja de vida
 e2e/          pruebas en navegador
 ```
 
@@ -43,9 +47,10 @@ npm run dev        # http://localhost:4620
 npm run verify     # tipos, lint, arquitectura, formato y pruebas
 npm run test:e2e   # Playwright, en celular y escritorio
 npm run build
+npm run cv         # vuelve a imprimir la hoja de vida en PDF
 ```
 
-Para agregar un proyecto, edita [src/content/projects.ts](src/content/projects.ts). Si falta un dato o una referencia no existe, una prueba avisa.
+Para agregar un proyecto, edita [src/content/projects.ts](src/content/projects.ts). Si falta un dato o una referencia no existe, una prueba avisa. Otra avisa si la hoja de vida quedó desactualizada.
 
 ## Créditos
 
