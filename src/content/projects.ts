@@ -309,6 +309,24 @@ export const projects: readonly Project[] = [
     links: [],
   },
   {
+    id: "centro-medico",
+    name: both("Centro Médico Vida Plena", "Vida Plena Medical Center"),
+    status: "on-paper",
+    kinds: ["design"],
+    date: both("nov 2025", "Nov 2025"),
+    summary: both(
+      "Arquitectura de la plataforma de un centro médico, en cuatro planos. Caso académico, no se construyó.",
+      "Architecture for a medical center’s platform, in four drawings. Academic case, never built.",
+    ),
+    role: both(
+      "En pareja: diez servicios que se avisan por eventos, dos adaptadores para los sistemas viejos y despliegue en dos zonas de AWS.",
+      "As a pair: ten services that communicate through events, two adapters for the legacy systems and a deployment across two AWS zones.",
+    ),
+    team: [TEAMMATES.santiago],
+    technologies: ["c4", "kafka", "aws"],
+    links: [],
+  },
+  {
     id: "aseguradora",
     name: "Aseguradora Medellín",
     status: "on-paper",

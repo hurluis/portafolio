@@ -3,6 +3,7 @@ import { commerce, sales } from "@/content/commerce";
 import { contact, contactContent } from "@/content/contact";
 import { certificates, courses, education } from "@/content/education";
 import { landingforge } from "@/content/landingforge";
+import { medicalCenter } from "@/content/medical-center";
 import { profile } from "@/content/profile";
 import { projects, projectsContent } from "@/content/projects";
 import { quality, testRun } from "@/content/quality";
@@ -23,7 +24,7 @@ import {
 import { checksSection } from "@/modules/quality";
 import { showcaseSection } from "@/modules/showcase";
 import { caption, captionList, fixedPanel, sceneSection } from "@/modules/stage";
-import { blueprintDetails } from "@/modules/systems";
+import { blueprintDetails, drawingsSection } from "@/modules/systems";
 import { translatorFor, type Language, type Translator } from "@/shared/kernel/language";
 import { buttonLink } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
@@ -136,7 +137,7 @@ const salesSection = (t: Translator): Markup =>
   )}${commerceSection(commerce, t)}`;
 
 const architectureSection = (t: Translator): Markup =>
-  sceneSection(
+  html`${sceneSection(
     {
       scene: "systems",
       id: "arquitectura",
@@ -145,7 +146,7 @@ const architectureSection = (t: Translator): Markup =>
       poster: { src: t(posters.systems), alt: "" },
     },
     captionList(orderJourney.captions, t),
-  );
+  )}${drawingsSection(medicalCenter, t)}`;
 
 const qualitySection = (t: Translator): Markup => {
   const projectLink = (projectId: string): Markup | null => {
@@ -172,8 +173,12 @@ const workSection = (t: Translator): Markup =>
       certificates,
       content: projectsContent,
       labels: site.labels,
-      extras: (projectId) =>
-        (blueprints[projectId] ?? []).map((blueprint) => blueprintDetails(blueprint, t)),
+      extras: (projectId) => [
+        ...(blueprints[projectId] ?? []).map((blueprint) => blueprintDetails(blueprint, t)),
+        ...(projectId === medicalCenter.projectId
+          ? [html`<p><a href="#planos">${t(medicalCenter.see)}</a></p>`]
+          : []),
+      ],
     },
     t,
   );

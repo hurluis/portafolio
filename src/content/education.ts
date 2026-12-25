@@ -8,7 +8,7 @@ export const courses: readonly Course[] = [
   },
   {
     name: both("Arquitectura de Software", "Software Architecture"),
-    projectIds: ["tienda", "aseguradora", "plataforma-educativa"],
+    projectIds: ["tienda", "centro-medico", "aseguradora", "plataforma-educativa"],
   },
   {
     name: both("Validación y Verificación de Software", "Software Verification and Validation"),
