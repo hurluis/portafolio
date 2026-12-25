@@ -10,9 +10,7 @@ import { renderPage } from "./page";
 const device = readDevice();
 const header = find("header", document);
 const main = find("main", document);
-const stage = mountStage(find<HTMLCanvasElement>("#stage", document), device, (part) =>
-  page.failureDemo.togglePart(part),
-);
+const stage = mountStage(find<HTMLCanvasElement>("#stage", document), device);
 let visit = new AbortController();
 let page: MountedPage;
 

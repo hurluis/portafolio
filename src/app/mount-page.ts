@@ -1,6 +1,5 @@
 import { contact, contactContent } from "@/content/contact";
 import { landingforge } from "@/content/landingforge";
-import { failureDemo } from "@/content/systems";
 import {
   mountContact,
   type ContactForm,
@@ -11,18 +10,12 @@ import {
   getLatestWork,
   githubRepositoryGateway,
   mountProjects,
-  mountTechnologies,
   sessionActivityCache,
   showLatestWork,
 } from "@/modules/portfolio";
+import { mountChecks } from "@/modules/quality";
 import { mountShowcase } from "@/modules/showcase";
 import type { SceneSignal } from "@/modules/stage";
-import {
-  mountBlueprints,
-  mountFailureDemo,
-  type FailureDemo,
-  type SystemState,
-} from "@/modules/systems";
 import type { Language } from "@/shared/kernel/language";
 import { mountClips } from "@/shared/ui/clip";
 import { findAll, revealOnce } from "@/shared/ui/dom";
@@ -32,11 +25,9 @@ const GITHUB_USER = "hurluis";
 /** Lo que la persona ya hizo en la página y no debe perder al cambiar de idioma. */
 export interface PageProgress {
   readonly contact: ContactProgress;
-  readonly system: SystemState;
 }
 
 export interface MountedPage {
-  readonly failureDemo: FailureDemo;
   progress(): PageProgress;
 }
 
@@ -60,15 +51,8 @@ export function mountPage(
     resume: resume?.contact ?? null,
     onVisitorName: (name) => sendToStage({ type: "visitor", name }),
   });
-  const demo = mountFailureDemo(root, {
-    content: failureDemo,
-    language,
-    initial: resume?.system ?? null,
-    onChange: (state) => sendToStage({ type: "system", ...state }),
-  });
-  mountBlueprints(root);
   mountProjects(root, signal);
-  mountTechnologies(root, signal);
+  mountChecks(root, still, signal);
   mountShowcase(root, {
     chapters: landingforge.chapters,
     duration: landingforge.duration,
@@ -82,8 +66,7 @@ export function mountPage(
   void announceLatestWork(root, language, signal);
 
   return {
-    failureDemo: demo,
-    progress: () => ({ contact: form.progress(), system: demo.state() }),
+    progress: () => ({ contact: form.progress() }),
   };
 }
 

@@ -11,7 +11,8 @@ export const ICONS: Readonly<Record<string, string>> = {
   copy: phosphor("copy"),
   menu: phosphor("list"),
   play: "@phosphor-icons/core/assets/fill/play-fill.svg",
-  repair: phosphor("wrench"),
+  check: "@phosphor-icons/core/assets/bold/check-bold.svg",
+  file: phosphor("file-text"),
   // Web y móvil
   typescript: simple("typescript"),
   react: simple("react"),
@@ -47,6 +48,10 @@ export const ICONS: Readonly<Record<string, string>> = {
   mysql: devicon("mysql/mysql-original"),
   oracle: phosphor("database"),
   firebase: simple("firebase"),
+  // Seguridad
+  shield: phosphor("shield-check"),
+  firewall: phosphor("wall"),
+  fortinet: simple("fortinet"),
   // Arquitectura, IA y datos
   layers: phosphor("stack"),
   diagram: phosphor("tree-structure"),

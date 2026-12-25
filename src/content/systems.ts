@@ -1,4 +1,4 @@
-import type { BlueprintsContent, FailureDemoContent } from "@/modules/systems";
+import type { Blueprint } from "@/modules/systems";
 import { both } from "@/shared/kernel/language";
 
 const SERVICES = [
@@ -14,66 +14,109 @@ const SERVICES = [
 ];
 const STORE_MODULES = [
   both("Catálogo", "Catalog"),
+  both("Usuarios", "Users"),
   both("Pedidos", "Orders"),
   both("Cotizaciones", "Quotes"),
-  both("Usuarios", "Users"),
 ];
 
-export const failureDemo: FailureDemoContent = {
-  title: both("¿Qué pasa si una\u00a0parte falla?", "What happens if one\u00a0part\u00a0fails?"),
-  lead: both(
-    "Un programa está hecho de partes. Según cómo las conectes, una falla lo detiene todo o solo un pedazo. Daña una parte y compara dos casos míos.",
-    "A program is made of parts. Depending on how you connect them, one failure stops everything or just one piece. Break a part and compare two of my cases.",
-  ),
-  chooseCase: both("Caso", "Case"),
-  breakPart: both("Daña una parte", "Break a part"),
-  working: both("Funcionan {working} de {total}", "{working} of {total} working"),
-  repair: both("Reparar todo", "Repair all"),
-  systems: {
-    monolith: {
-      name: both("Tienda, todo junto", "Store, all together"),
-      parts: STORE_MODULES,
-      outcomes: {
-        healthy: both(
-          "Es la tienda que está en línea. Vive en un solo programa porque el catálogo es pequeño y la cuida una sola persona.",
-          "This is the store that’s live today. It lives in one program because the catalog is small and one person looks after it.",
-        ),
-        "all-stopped": both(
-          "Falló {part} y se detuvo todo. Es el precio de vivir juntos. A cambio, hay una sola cosa que publicar y vigilar.",
-          "{part} failed and everything stopped. That’s the price of living together. In return, there’s only one thing to deploy and watch.",
-        ),
-      },
-    },
-    services: {
-      name: both("Aseguradora, por separado", "Insurer, split up"),
-      parts: SERVICES,
-      outcomes: {
-        healthy: both(
-          "Nueve servicios que se avisan por Kafka, para convivir con sistemas viejos que no se pueden reescribir. Es un diseño académico que hice en pareja y no se construyó.",
-          "Nine services that notify each other through Kafka, to live alongside old systems that can’t be rewritten. It’s an academic design I made with a classmate, and it was never built.",
-        ),
-        "one-down": both(
-          "Falló {part} y los demás siguen. Sus mensajes hacen fila en Kafka y entran cuando vuelve.",
-          "{part} failed and the rest keep going. Its messages queue in Kafka and get in when it’s back.",
-        ),
-        "some-down": both(
-          "Fallaron {count} servicios y los demás siguen. Los mensajes hacen fila en Kafka y entran cuando vuelven.",
-          "{count} services failed and the rest keep going. Messages queue in Kafka and get in when they’re back.",
-        ),
-      },
-    },
-  },
-};
+const decision = (file: string) =>
+  `https://github.com/hurluis/tienda-h-restrepo/blob/main/docs/adr/${file}.md`;
+const readDecision = both("Leer la decisión", "Read the decision");
 
-export const blueprints: BlueprintsContent = {
-  title: both("Los planos", "The blueprints"),
-  lead: both(
-    "Un plano muestra las partes de un sistema y quién depende de quién, antes de escribir código. Se leen de arriba hacia abajo.",
-    "A blueprint shows the parts of a system and what depends on what, before any code is written. Read them from top to bottom.",
-  ),
-  items: [
+/** Los módulos van en el orden de su lugar en la caja: la escena sabe por cuáles pasa el pedido. */
+export const orderJourney = {
+  modules: STORE_MODULES,
+  services: SERVICES,
+  chat: {
+    sender: both("Cliente nuevo", "New customer"),
+    message: both(
+      [
+        "Hola, vengo de la página web",
+        "y quiero hacer este pedido:",
+        "",
+        "1 x Multifuncional",
+        "Kyocera ECOSYS MA5500ifx",
+      ],
+      [
+        "Hi, I’m coming from the",
+        "website and I’d like to order:",
+        "",
+        "1 x Kyocera ECOSYS",
+        "MA5500ifx printer",
+      ],
+    ),
+  },
+  captions: [
     {
-      name: both("Tienda", "Store"),
+      from: 0,
+      to: 0.12,
+      title: both("El viaje de un pedido", "An order’s journey"),
+      text: both(
+        "Alguien toca «Pedir por WhatsApp» en la tienda de Jorge H. Restrepo. Sigue la caja para ver qué pasa por dentro.",
+        "Someone taps “Order on WhatsApp” in the Jorge H. Restrepo store. Follow the box to see what happens inside.",
+      ),
+    },
+    {
+      from: 0.16,
+      to: 0.31,
+      title: both("Pedidos lo recibe", "Orders receives it"),
+      text: both(
+        "El celular solo manda qué producto es y cuántos. El precio no, para que nadie pueda cambiarlo.",
+        "The phone only sends which product and how many. Never the price, so nobody can change it.",
+      ),
+      link: { label: readDecision, url: decision("0012-precio-en-servidor-y-pedido-registrado") },
+    },
+    {
+      from: 0.34,
+      to: 0.46,
+      title: both("Catálogo pone el precio", "Catalog sets the price"),
+      text: both(
+        "Busca cuánto vale hoy ese producto y si la oferta sigue vigente.",
+        "It looks up today’s price for that product and whether the deal is still on.",
+      ),
+    },
+    {
+      from: 0.49,
+      to: 0.63,
+      title: both("El dueño lo ve en su WhatsApp", "The owner sees it on WhatsApp"),
+      text: both(
+        "Pedidos escribe el mensaje completo y WhatsApp se abre listo para enviar. La tienda no guarda datos de más.",
+        "Orders writes the full message and WhatsApp opens ready to send. The store keeps no extra data.",
+      ),
+      link: { label: readDecision, url: decision("0019-pedidos-solo-por-whatsapp") },
+    },
+    {
+      from: 0.67,
+      to: 0.79,
+      title: both("¿Y si una parte falla?", "What if one part fails?"),
+      text: both(
+        "Aquí las cuatro partes viven en un solo programa: si una cae, se detiene todo. Para un catálogo pequeño vale la pena, porque hay una sola cosa que cuidar.",
+        "Here the four parts live in one program: if one goes down, everything stops. For a small catalog it’s worth it, because there’s only one thing to look after.",
+      ),
+      link: { label: readDecision, url: decision("0003-clean-architecture-monolito-modular") },
+    },
+    {
+      from: 0.88,
+      to: 2,
+      title: both("En un sistema grande, las separo", "In a large system, I split them"),
+      text: both(
+        "Así diseñé una aseguradora en la universidad: nueve partes que se avisan entre sí. Si una falla, sus mensajes hacen fila y las demás siguen.",
+        "That’s how I designed an insurer at university: nine parts that notify each other. If one fails, its messages queue up and the rest keep going.",
+      ),
+      link: {
+        label: both("Ver su plano", "See its blueprint"),
+        url: "#plano-aseguradora-servicios",
+      },
+    },
+  ],
+} as const;
+
+/** Los planos de cada proyecto, por su id. */
+export const blueprints: Readonly<Record<string, readonly Blueprint[]>> = {
+  tienda: [
+    {
+      id: "plano-tienda",
+      name: both("Ver el plano", "See the blueprint"),
       summary: both(
         "Construido y en línea. Las dependencias solo apuntan hacia el dominio.",
         "Built and live. Dependencies only point towards the domain.",
@@ -99,8 +142,11 @@ export const blueprints: BlueprintsContent = {
         { name: both("Afuera", "Outside"), parts: ["PostgreSQL", "WhatsApp", "Vercel"] },
       ],
     },
+  ],
+  aseguradora: [
     {
-      name: both("Aseguradora: contexto", "Insurer: context"),
+      id: "plano-aseguradora",
+      name: both("Ver el plano general", "See the big-picture blueprint"),
       summary: both(
         "Diseño académico con Santiago González. Primer nivel del modelo C4: quién la usa y con qué se conecta.",
         "Academic design with Santiago González. First level of the C4 model: who uses it and what it connects to.",
@@ -139,7 +185,8 @@ export const blueprints: BlueprintsContent = {
       ],
     },
     {
-      name: both("Aseguradora: contenedores", "Insurer: containers"),
+      id: "plano-aseguradora-servicios",
+      name: both("Ver el plano por dentro", "See the inside blueprint"),
       summary: both(
         "El mismo diseño, un nivel más adentro: qué piezas se publican por separado.",
         "The same design, one level in: which pieces are deployed separately.",
@@ -161,8 +208,11 @@ export const blueprints: BlueprintsContent = {
         { name: both("Mensajes", "Messages"), parts: ["Apache Kafka"] },
       ],
     },
+  ],
+  itinerario: [
     {
-      name: both("Itinerario móvil", "Mobile trip planner"),
+      id: "plano-itinerario",
+      name: both("Ver el plano", "See the blueprint"),
       summary: both(
         "Construido en trío. Guarda primero en el teléfono y sincroniza cuando hay señal.",
         "Built by a team of three. It saves on the phone first and syncs when there’s signal.",

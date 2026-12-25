@@ -11,7 +11,7 @@ export interface ActionLink {
   readonly icon?: string;
 }
 
-/** Enlace a otro sitio con forma de botón. */
+/** Enlace con forma de botón. Los que salen de la página abren otra pestaña. */
 export function buttonLink(
   link: ActionLink,
   t: Translator,
@@ -20,8 +20,7 @@ export function buttonLink(
   return html`<a
     class="button${variant === "primary" && " button--primary"}"
     href="${link.url}"
-    target="_blank"
-    rel="noopener"
+    ${!link.url.startsWith("#") && html`target="_blank" rel="noopener"`}
     >${link.icon && icon(link.icon)}${t(link.label)}</a
   >`;
 }

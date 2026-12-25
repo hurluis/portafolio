@@ -1,28 +1,31 @@
-import { footprintCase, storeCase } from "@/content/case-studies";
-import { commerce } from "@/content/commerce";
+import { footprintCase, luckyFragance, storeCase } from "@/content/case-studies";
+import { commerce, sales } from "@/content/commerce";
 import { contact, contactContent } from "@/content/contact";
-import { courses, education } from "@/content/education";
+import { certificates, courses, education } from "@/content/education";
 import { landingforge } from "@/content/landingforge";
-import { workProcess } from "@/content/process";
 import { profile } from "@/content/profile";
 import { projects, projectsContent } from "@/content/projects";
-import { hero, site, wall } from "@/content/site";
-import { blueprints, failureDemo } from "@/content/systems";
-import { technologiesContent, technologyAreas } from "@/content/technologies";
+import { quality } from "@/content/quality";
+import { resume } from "@/content/resume";
+import { doors, hero, site, wall } from "@/content/site";
+import { blueprints, orderJourney } from "@/content/systems";
+import { technologyAreas } from "@/content/technologies";
 import { channelLink, channels, contactSection } from "@/modules/contact";
 import {
   caseStudySection,
   commerceSection,
+  doorsSection,
   educationSection,
-  processSection,
   profileFacts,
+  projectHref,
   projectsSection,
-  technologiesSection,
 } from "@/modules/portfolio";
+import { checksSection } from "@/modules/quality";
 import { showcaseSection } from "@/modules/showcase";
 import { caption, captionList, fixedPanel, sceneSection } from "@/modules/stage";
-import { blueprintsSection, failureDemoPanel } from "@/modules/systems";
+import { blueprintDetails } from "@/modules/systems";
 import { translatorFor, type Language, type Translator } from "@/shared/kernel/language";
+import { buttonLink } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 const links = channels(contact, site.labels.email);
@@ -34,7 +37,7 @@ function heroSection(t: Translator): Markup {
     {
       scene: "wall",
       id: "inicio",
-      screens: 2.3,
+      screens: 2,
       poster: { src: "images/scene-wall.jpg", alt: "" },
     },
     [
@@ -82,7 +85,7 @@ const profileSection = (t: Translator): Markup =>
     {
       scene: "portrait",
       id: "perfil",
-      screens: 4,
+      screens: 3.2,
       align: "middle",
       poster: { src: "images/portrait.jpg", alt: t(site.portraitAlt) },
     },
@@ -92,7 +95,13 @@ const profileSection = (t: Translator): Markup =>
         html`<h2>${t(profile.title)}</h2>
           <p>${t(profile.lead)}</p>`,
       ),
-      caption({ from: 0.5, to: 2 }, profileFacts(profile, t)),
+      caption(
+        { from: 0.5, to: 2 },
+        html`${profileFacts(profile, t)}
+          <div class="row">
+            ${buttonLink({ label: resume.open, url: t(resume.file), icon: "file" }, t)}
+          </div>`,
+      ),
     ],
   );
 
@@ -101,7 +110,7 @@ const storeSection = (t: Translator): Markup =>
     {
       scene: "store",
       id: "trabajo",
-      screens: 6,
+      screens: 4.6,
       align: "middle",
       poster: { src: "images/scene-store.jpg", alt: "" },
     },
@@ -110,21 +119,55 @@ const storeSection = (t: Translator): Markup =>
 
 const footprintSection = (t: Translator): Markup =>
   html`${sceneSection(
-    { scene: "footprint", screens: 4.6, poster: { src: "images/scene-footprint.jpg", alt: "" } },
+    { scene: "footprint", screens: 3.2, poster: { src: "images/scene-footprint.jpg", alt: "" } },
     captionList(footprintCase.captions, t),
   )}${caseStudySection(footprintCase.study, "stacked", site.labels, t)}`;
 
-const architectureSection = (t: Translator): Markup =>
+const salesSection = (t: Translator): Markup =>
   html`${sceneSection(
+    {
+      scene: "sales",
+      id: "ventas",
+      screens: 3.6,
+      align: "middle",
+      poster: { src: "images/scene-sales.jpg", alt: "" },
+    },
+    captionList(sales.captions, t),
+  )}${commerceSection(commerce, t)}`;
+
+const architectureSection = (t: Translator): Markup =>
+  sceneSection(
     {
       scene: "systems",
       id: "arquitectura",
-      screens: 1,
+      screens: 4.8,
       align: "middle",
       poster: { src: "images/scene-systems.jpg", alt: "" },
     },
-    fixedPanel(failureDemoPanel(failureDemo, t)),
-  )}${blueprintsSection(blueprints, t)}`;
+    captionList(orderJourney.captions, t),
+  );
+
+const qualitySection = (t: Translator): Markup => {
+  const projectLink = (projectId: string): Markup | null => {
+    const project = projects.find(({ id }) => id === projectId);
+    return project ? html`<a href="${projectHref(project)}">${t(project.name)}</a>` : null;
+  };
+  return checksSection(quality, { projectLink, labels: site.labels }, t);
+};
+
+const workSection = (t: Translator): Markup =>
+  projectsSection(
+    {
+      projects,
+      areas: technologyAreas,
+      certificates,
+      content: projectsContent,
+      labels: site.labels,
+      extras: (projectId) =>
+        (blueprints[projectId] ?? []).map((blueprint) => blueprintDetails(blueprint, t)),
+    },
+    t,
+  );
 
 const closingSection = (t: Translator): Markup =>
   sceneSection(
@@ -147,11 +190,10 @@ const closingSection = (t: Translator): Markup =>
 export function renderMain(language: Language): Markup {
   const t = translatorFor(language);
   const { labels } = site;
-  return html`${heroSection(t)} ${profileSection(t)} ${storeSection(t)} ${footprintSection(t)}
-  ${showcaseSection(landingforge, labels, t)} ${architectureSection(t)}
-  ${projectsSection({ projects, areas: technologyAreas, content: projectsContent, labels }, t)}
-  ${technologiesSection({ projects, areas: technologyAreas, content: technologiesContent }, t)}
-  ${processSection(workProcess, t)} ${commerceSection(commerce, t)}
-  ${educationSection({ courses, projects, content: education }, t)}
+  return html`${heroSection(t)} ${profileSection(t)} ${doorsSection(doors, t)} ${storeSection(t)}
+  ${footprintSection(t)} ${showcaseSection(landingforge, labels, t)}
+  ${caseStudySection(luckyFragance, "beside", labels, t)} ${qualitySection(t)} ${salesSection(t)}
+  ${architectureSection(t)} ${workSection(t)}
+  ${educationSection({ courses, certificates, projects, content: education, resume }, t)}
   ${contactSection(contact, contactContent, t)} ${closingSection(t)}`;
 }

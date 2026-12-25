@@ -1,27 +1,42 @@
 /*
- * Cada entrada dice algo de su sección: los pasos se encienden en orden, los discos de tecnologías se
- * voltean como el muro, la gráfica avanza con las horas del día y la pantalla crece al llegar a ella.
- * Sin JavaScript, o con menos movimiento, todo está a la vista desde el principio.
+ * Cada entrada dice algo de su sección: las revisiones encuentran lo que miran, la gráfica avanza con
+ * las horas del día y la pantalla crece al llegar a ella. Sin JavaScript, o con menos movimiento, todo
+ * está a la vista desde el principio.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .steps li::before {
-    transition:
-      background-color 0.35s calc(var(--i) * 170ms),
-      box-shadow 0.35s calc(var(--i) * 170ms);
+  .inspection__marks li {
+    animation: mark-in 0.5s var(--ease-out) calc(var(--i) * 120ms + 0.15s) backwards;
   }
-  .steps li::after {
-    transition: scale 0.3s ease-in-out calc(var(--i) * 170ms + 90ms);
+  .inspection__cases li {
+    animation: case-in 0.35s var(--ease-out) calc(var(--i) * 0.38s + 0.6s) backwards;
   }
-  .has-js .steps:not([data-seen]) li::before {
-    background: var(--page);
-    box-shadow: inset 0 0 0 2px var(--edge);
+  .check[open] .check__timer {
+    animation: check-time 6s linear both;
   }
-  .has-js .steps:not([data-seen]) li::after {
-    scale: 0 1;
+  [data-stopped] .check__timer,
+  [data-away] .check__timer,
+  .checks:hover .check__timer {
+    animation-play-state: paused !important;
   }
-
-  .has-js .area:not([data-seen]) .flip {
-    rotate: 1 1 0 180deg;
+  [data-stopped] .check__timer {
+    opacity: 0;
+  }
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      scale: 1.12;
+    }
+  }
+  @keyframes case-in {
+    from {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+  }
+  @keyframes check-time {
+    to {
+      scale: 1 1;
+    }
   }
 
   .commerce img {
@@ -32,7 +47,7 @@
     clip-path: inset(0 100% 0 0);
   }
 
-  .blueprint .level {
+  .blueprint[open] .level {
     animation: level-in 0.32s var(--ease-out) calc(var(--i) * 45ms) backwards;
   }
   @keyframes level-in {
@@ -61,11 +76,6 @@
   animation-duration: 0.22s;
 }
 
-@media (max-width: 1020px) and (prefers-reduced-motion: no-preference) {
-  .has-js .steps:not([data-seen]) li::after {
-    scale: 1 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

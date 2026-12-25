@@ -4,10 +4,8 @@ import { html, type Markup } from "@/shared/ui/html";
 
 export interface CommerceContent {
   readonly title: Text;
-  readonly lead: Text;
   readonly facts: readonly Fact[];
   readonly figure: {
-    readonly title: Text;
     readonly image: string;
     readonly width: number;
     readonly height: number;
@@ -15,19 +13,14 @@ export interface CommerceContent {
   };
 }
 
-export const commerceSection = (
-  { title, lead, facts, figure }: CommerceContent,
-  t: Translator,
-): Markup =>
-  html`<section class="solid" id="comercio">
+export const commerceSection = ({ title, facts, figure }: CommerceContent, t: Translator): Markup =>
+  html`<section class="solid">
     <div class="wide commerce">
       <div>
         <h2>${t(title)}</h2>
-        <p class="lead">${t(lead)}</p>
-        <dl class="facts">${factList(facts, t)}</dl>
+        <dl class="facts facts--ruled">${factList(facts, t)}</dl>
       </div>
       <figure data-reveal>
-        <p class="figure-title">${t(figure.title)}</p>
         <img
           src="${figure.image}"
           width="${figure.width}"

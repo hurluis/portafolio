@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { describeElapsed, latestWork, type Repository } from "./activity";
+import { certificatesFor, type Certificate } from "./certificate";
 import { findInconsistencies, type Portfolio } from "./consistency";
-import { isListed, isOfKind, projectHref, type Project } from "./project";
-import { projectsUsing, projectsWorthLighting } from "./technology";
+import { projectHref, type Project } from "./project";
+import { projectsUsing } from "./technology";
 
 const project = (overrides: Partial<Project> = {}): Project => ({
   id: "tienda",
@@ -17,27 +18,29 @@ const project = (overrides: Partial<Project> = {}): Project => ({
   ...overrides,
 });
 
+const certificate = (overrides: Partial<Certificate> = {}): Certificate => ({
+  name: "FortiGate Operator",
+  learned: "",
+  date: "",
+  file: "",
+  preview: "",
+  technologies: ["fortigate"],
+  ...overrides,
+});
+
 const portfolio = (overrides: Partial<Portfolio> = {}): Portfolio => ({
   projects: [],
   areas: [
     { id: "web", name: "Web", technologies: [{ id: "react", name: "React", icon: "react" }] },
   ],
   courses: [],
+  certificates: [],
   ...overrides,
 });
 
 describe("proyectos", () => {
-  it("el que tiene sección propia no va en la lista y su nombre lleva a ella", () => {
-    const own = project({ section: "comercio" });
-    expect(isListed(own)).toBe(false);
-    expect(projectHref(own)).toBe("#comercio");
+  it("su nombre lleva a su lugar en la lista", () => {
     expect(projectHref(project())).toBe("#proyecto-tienda");
-  });
-
-  it("se filtran por tipo", () => {
-    expect(isOfKind(project(), "all")).toBe(true);
-    expect(isOfKind(project(), "web")).toBe(true);
-    expect(isOfKind(project(), "data")).toBe(false);
   });
 });
 
@@ -52,8 +55,12 @@ describe("tecnologías", () => {
     expect(projectsUsing(projects, "oracle")).toEqual([]);
   });
 
-  it("solo ofrece proyectos con suficientes para encender", () => {
-    expect(projectsWorthLighting(projects, 2).map(({ id }) => id)).toEqual(["a"]);
+  it("encuentra los certificados que la respaldan", () => {
+    const certificates = [certificate(), certificate({ name: "Otro", technologies: [] })];
+    expect(certificatesFor(certificates, "fortigate").map(({ name }) => name)).toEqual([
+      "FortiGate Operator",
+    ]);
+    expect(certificatesFor(certificates, "react")).toEqual([]);
   });
 });
 
@@ -80,6 +87,7 @@ describe("findInconsistencies", () => {
       portfolio({
         projects: [project({ status: "live", technologies: ["cobol"] }), project()],
         courses: [{ name: "Web", projectIds: ["fantasma"] }],
+        certificates: [certificate()],
       }),
     );
     expect(problems).toEqual([
@@ -87,6 +95,7 @@ describe("findInconsistencies", () => {
       "tienda usa una tecnología que no existe: cobol",
       "tienda está en línea, pero no tiene el enlace a su sitio",
       "Una materia apunta a un proyecto que no existe: fantasma",
+      "FortiGate Operator respalda una tecnología que no existe: fortigate",
     ]);
   });
 });

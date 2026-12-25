@@ -8,9 +8,10 @@ import * as commerce from "./commerce";
 import * as contact from "./contact";
 import * as education from "./education";
 import * as landingforge from "./landingforge";
-import * as process from "./process";
 import * as profile from "./profile";
 import * as projects from "./projects";
+import * as quality from "./quality";
+import * as resume from "./resume";
 import * as site from "./site";
 import * as systems from "./systems";
 import * as technologies from "./technologies";
@@ -21,9 +22,10 @@ const CONTENT = {
   contact,
   education,
   landingforge,
-  process,
   profile,
   projects,
+  quality,
+  resume,
   site,
   systems,
   technologies,
@@ -55,6 +57,7 @@ describe("contenido", () => {
         projects: projects.projects,
         areas: technologies.technologyAreas,
         courses: education.courses,
+        certificates: education.certificates,
       }),
     ).toEqual([]);
   });
@@ -63,12 +66,26 @@ describe("contenido", () => {
     expect(collect((value) => isLocalized(value) && !(value.es && value.en))).toEqual([]);
   });
 
-  it("solo nombra imágenes y videos que existen", () => {
+  it("solo nombra archivos que existen", () => {
     const isMissing = (value: unknown) =>
       typeof value === "string" &&
-      /^(images|video)\//.test(value) &&
+      /^(images|video|cv|certificates)\//.test(value) &&
       !existsSync(`public/${value}`);
     expect(collect(isMissing)).toEqual([]);
+  });
+
+  it("las pruebas, los planos y la hoja de vida nombran proyectos que existen", () => {
+    const known = projects.projects.map(({ id }) => id);
+    const named = [
+      ...quality.quality.checks.flatMap(({ projectIds }) => projectIds),
+      ...Object.keys(systems.blueprints),
+      ...resume.resume.entries.map(({ projectId }) => projectId),
+    ];
+    expect(named.filter((id) => !known.includes(id))).toEqual([]);
+  });
+
+  it("los pedidos por hora suman los del día", () => {
+    expect(commerce.sales.ordersPerHour.reduce((sum, orders) => sum + orders, 0)).toBe(171);
   });
 
   it("solo enlaza con direcciones seguras", () => {

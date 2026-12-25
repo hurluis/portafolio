@@ -1,4 +1,4 @@
-import type { TechnologiesContent, TechnologyArea } from "@/modules/portfolio";
+import type { TechnologyArea } from "@/modules/portfolio";
 import { both } from "@/shared/kernel/language";
 
 /** `icon` es un dibujo de build/icons.ts. */
@@ -59,6 +59,15 @@ export const technologyAreas: readonly TechnologyArea[] = [
     ],
   },
   {
+    id: "security",
+    name: both("Seguridad", "Security"),
+    technologies: [
+      { id: "cybersecurity", name: both("Ciberseguridad", "Cybersecurity"), icon: "shield" },
+      { id: "firewalls", name: "Firewalls (NGFW)", icon: "firewall" },
+      { id: "fortigate", name: "FortiGate", icon: "fortinet" },
+    ],
+  },
+  {
     id: "architecture",
     name: both("Arquitectura", "Architecture"),
     technologies: [
@@ -90,18 +99,3 @@ export const technologyAreas: readonly TechnologyArea[] = [
     ],
   },
 ];
-
-export const technologiesContent: TechnologiesContent = {
-  title: both("Las tecnologías que manejo", "The technologies I work with"),
-  lead: both(
-    "Toca una para ver en qué proyectos la usé, o escoge un proyecto y mira cuáles se encienden.",
-    "Tap one to see which projects I used it in, or pick a project and see which ones light up.",
-  ),
-  lightUp: both("Enciende las que usé en", "Light up the ones I used in"),
-  none: both("Ninguna", "None"),
-  usedIn: both("La usé en", "Used in"),
-  withoutProject: both(
-    "La manejo, pero todavía no tengo un proyecto público que la muestre.",
-    "I work with it, but I don’t have a public project that shows it yet.",
-  ),
-};

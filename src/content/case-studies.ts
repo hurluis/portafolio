@@ -2,7 +2,6 @@ import type { CaseStudy } from "@/modules/portfolio";
 import { both } from "@/shared/kernel/language";
 
 const STORE_REPOSITORY = "https://github.com/hurluis/tienda-h-restrepo";
-const decision = (file: string) => `${STORE_REPOSITORY}/blob/main/docs/adr/${file}.md`;
 
 export const storeCase = {
   captions: [
@@ -16,21 +15,12 @@ export const storeCase = {
       ),
     },
     {
-      from: 0.17,
-      to: 0.29,
+      from: 0.18,
+      to: 0.47,
       title: both("Lo que ve el cliente", "What the customer sees"),
       text: both(
-        "Busca un producto, mira el precio y pide por WhatsApp.",
-        "They search for a product, check the price and order on WhatsApp.",
-      ),
-    },
-    {
-      from: 0.36,
-      to: 0.48,
-      title: both("La interfaz", "The interface"),
-      text: both(
-        "Cada pieza está pensada por separado: buscador, foto, precio y botón.",
-        "Every piece is designed on its own: search, photo, price and button.",
+        "Busca, mira el precio y pide por WhatsApp. Cada pieza está pensada por separado.",
+        "They search, check the price and order on WhatsApp. Every piece is designed on its own.",
       ),
     },
     {
@@ -104,49 +94,6 @@ export const storeCase = {
     ],
     site: "https://jorgehrestrepo.com",
     code: STORE_REPOSITORY,
-    decisions: {
-      title: both(
-        "Cuatro de las 25 decisiones que dejé escritas",
-        "Four of the 25 decisions I wrote down",
-      ),
-      items: [
-        {
-          title: both("El precio lo calcula el servidor", "The server works out the price"),
-          text: both(
-            "Así nadie puede cambiar el valor de un pedido desde el navegador.",
-            "So nobody can change an order’s value from the browser.",
-          ),
-          url: decision("0012-precio-en-servidor-y-pedido-registrado"),
-        },
-        {
-          title: both("Un solo programa con cuatro módulos", "One program with four modules"),
-          text: both(
-            "Catálogo, pedidos, cotizaciones y usuarios viven juntos. Separarlos costaría más de lo que ayuda.",
-            "Catalog, orders, quotes and users live together. Splitting them would cost more than it helps.",
-          ),
-          url: decision("0003-clean-architecture-monolito-modular"),
-        },
-        {
-          title: both("Las capas no se pueden mezclar", "Layers can’t be mixed"),
-          text: both(
-            "Una regla automática revisa en cada cambio que las reglas del negocio no dependan de la pantalla ni de la base de datos.",
-            "An automatic rule checks on every change that business rules don’t depend on the screen or the database.",
-          ),
-          url: decision("0004-reglas-de-dependencia-automaticas"),
-        },
-        {
-          title: both(
-            "El pedido sale completo por WhatsApp",
-            "The full order goes out on WhatsApp",
-          ),
-          text: both(
-            "El mensaje va escrito con productos y total, y la tienda no guarda los pedidos.",
-            "The message is already written with products and total, and the store doesn’t keep the orders.",
-          ),
-          url: decision("0019-pedidos-solo-por-whatsapp"),
-        },
-      ],
-    },
   } satisfies CaseStudy,
 } as const;
 
@@ -235,3 +182,43 @@ export const footprintCase = {
     code: "https://github.com/hurluis/Proyecto_HuellaVerde",
   } satisfies CaseStudy,
 } as const;
+
+export const luckyFragance: CaseStudy = {
+  heading: {
+    title: "Lucky Fragance",
+    lead: both(
+      "Prototipo de una tienda de perfumes. La interfaz está completa. Falta la parte de atrás, así que no recibe pedidos.",
+      "Prototype of a perfume store. The interface is complete. The back end isn’t built, so it takes no orders.",
+    ),
+  },
+  clip: {
+    video: "video/lucky-fragance.mp4",
+    poster: "images/lucky-fragance-poster.jpg",
+    width: 1120,
+    height: 700,
+    description: both("Recorrido por el prototipo", "A walk through the prototype"),
+  },
+  points: [
+    {
+      title: both("Una entrada que se recorre", "An entrance you scroll through"),
+      text: both(
+        "Los frascos aparecen uno a uno mientras bajas, y cada perfume cambia la luz de la página.",
+        "Bottles appear one by one as you scroll, and each perfume changes the light on the page.",
+      ),
+    },
+    {
+      title: both("El catálogo entero", "The full catalog"),
+      text: both(
+        "Ofertas, categorías, buscador y carrito, en computador y en celular.",
+        "Deals, categories, search and cart, on desktop and on mobile.",
+      ),
+    },
+    {
+      title: both("Una propuesta", "A proposal"),
+      text: both(
+        "Es un diseño para mostrar, no la tienda oficial de la marca.",
+        "It’s a design to show, not the brand’s official store.",
+      ),
+    },
+  ],
+};

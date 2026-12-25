@@ -1,3 +1,4 @@
+import type { DoorsContent } from "@/modules/portfolio";
 import { both } from "@/shared/kernel/language";
 
 export const site = {
@@ -16,9 +17,11 @@ export const site = {
   menu: [
     { anchor: "perfil", label: both("Perfil", "Profile") },
     { anchor: "trabajo", label: both("Trabajo", "Work") },
+    { anchor: "pruebas", label: both("Pruebas", "Testing") },
+    { anchor: "ventas", label: both("Ventas", "Commerce") },
     { anchor: "arquitectura", label: both("Arquitectura", "Architecture") },
     { anchor: "proyectos", label: both("Proyectos", "Projects") },
-    { anchor: "tecnologias", label: both("Tecnologías", "Technologies") },
+    { anchor: "hoja-de-vida", label: both("Hoja de vida", "Résumé") },
     { anchor: "contacto", label: both("Contacto", "Contact") },
   ],
   labels: {
@@ -64,3 +67,33 @@ export const hero = {
     ),
   },
 } as const;
+
+export const doors: DoorsContent = {
+  title: both("Lo construyo, lo pruebo y lo vendo", "I build it, I test it and I sell it"),
+  doors: [
+    {
+      title: both("Lo construyo", "I build it"),
+      text: both(
+        "Páginas y aplicaciones completas, en línea.",
+        "Complete websites and apps, live.",
+      ),
+      image: "images/door-build.jpg",
+      anchor: "trabajo",
+    },
+    {
+      title: both("Lo pruebo", "I test it"),
+      text: both(
+        "Ocho tipos de revisión, casi todas automáticas.",
+        "Eight kinds of checks, nearly all automated.",
+      ),
+      image: "images/door-test.jpg",
+      anchor: "pruebas",
+    },
+    {
+      title: both("Lo vendo", "I sell it"),
+      text: both("Shopify, pauta en redes y videos.", "Shopify, social media ads and videos."),
+      image: "images/door-sell.jpg",
+      anchor: "ventas",
+    },
+  ],
+};

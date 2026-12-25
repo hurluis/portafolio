@@ -4,14 +4,12 @@ import { buttonLink, pointList, type Point } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 export interface CaseStudy {
+  /** Solo cuando no viene de una escena que ya lo presentó. */
+  readonly heading?: { readonly title: Text; readonly lead: Text };
   readonly clip: Clip;
   readonly points: readonly Point[];
-  readonly site: string;
-  readonly code: string;
-  readonly decisions?: {
-    readonly title: Text;
-    readonly items: readonly (Point & { readonly url: string })[];
-  };
+  readonly site?: string;
+  readonly code?: string;
 }
 
 export interface CaseStudyLabels extends ClipLabels {
@@ -19,30 +17,13 @@ export interface CaseStudyLabels extends ClipLabels {
   readonly viewCode: Text;
 }
 
-const links = (study: CaseStudy, labels: CaseStudyLabels, t: Translator): Markup =>
-  html`<div class="row">
-    ${buttonLink({ label: labels.visitSite, url: study.site }, t, "primary")}
-    ${buttonLink({ label: labels.viewCode, url: study.code, icon: "github" }, t)}
-  </div>`;
-
-const decisionList = (
-  { title, items }: NonNullable<CaseStudy["decisions"]>,
-  t: Translator,
-): Markup =>
-  html`<div class="wide">
-    <h3 class="subtitle">${t(title)}</h3>
-    <ul class="decisions">
-      ${items.map(
-        (item) =>
-          html`<li>
-            <a href="${item.url}" target="_blank" rel="noopener">
-              <h4>${t(item.title)}</h4>
-              <p>${t(item.text)}</p>
-            </a>
-          </li>`,
-      )}
-    </ul>
-  </div>`;
+const links = ({ site, code }: CaseStudy, labels: CaseStudyLabels, t: Translator): Markup | null =>
+  site || code
+    ? html`<div class="row">
+        ${site && buttonLink({ label: labels.visitSite, url: site }, t, "primary")}
+        ${code && buttonLink({ label: labels.viewCode, url: code, icon: "github" }, t)}
+      </div>`
+    : null;
 
 /** Lo que hay detrás de una escena: la grabación del sitio real, qué hice y cómo quedó. */
 export function caseStudySection(
@@ -64,6 +45,13 @@ export function caseStudySection(
           ${clip} ${links(study, labels, t)}
         </div>`;
   return html`<section class="solid">
-    ${body} ${study.decisions && decisionList(study.decisions, t)}
+    ${
+      study.heading &&
+      html`<div class="wide case__heading">
+        <h2>${t(study.heading.title)}</h2>
+        <p class="lead">${t(study.heading.lead)}</p>
+      </div>`
+    }
+    ${body}
   </section>`;
 }

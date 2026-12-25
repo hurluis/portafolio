@@ -65,6 +65,24 @@ export const projects: readonly Project[] = [
     links: [site("https://huellaverde.co"), github("hurluis/Proyecto_HuellaVerde")],
   },
   {
+    id: "shopify",
+    name: both("Mi tienda en Shopify", "My Shopify store"),
+    status: "private",
+    kinds: ["web", "commerce"],
+    date: both("desde ene 2026", "since Jan 2026"),
+    summary: both(
+      "Mi propia tienda en línea. En un solo día entraron 171 pedidos.",
+      "My own online store. It took 171 orders in a single day.",
+    ),
+    role: both(
+      "Todo: escoger productos, armar las páginas, grabar y editar los videos, y manejar la pauta.",
+      "Everything: choosing products, building the pages, shooting and editing the videos, and running the ads.",
+    ),
+    team: "solo",
+    technologies: ["shopify", "meta-ads", "tiktok-ads", "google-ads", "video-editing"],
+    links: [],
+  },
+  {
     id: "landingforge",
     name: "LandingForge",
     status: "open-source",
@@ -233,6 +251,23 @@ export const projects: readonly Project[] = [
     links: [github("hurluis/spring-petclinic")],
   },
   {
+    id: "lucky-fragance",
+    name: "Lucky Fragance",
+    status: "on-paper",
+    kinds: ["web", "design"],
+    summary: both(
+      "Prototipo de una tienda de perfumes, con una entrada que se recorre al bajar.",
+      "Prototype of a perfume store, with an entrance you scroll through.",
+    ),
+    role: both(
+      "La idea, el contenido y toda la interfaz, con ayuda de Claude. Falta la parte de atrás.",
+      "The idea, the content and the whole interface, with help from Claude. The back end isn’t built.",
+    ),
+    team: "solo",
+    technologies: ["html-css", "javascript"],
+    links: [],
+  },
+  {
     id: "aseguradora",
     name: "Aseguradora Medellín",
     status: "on-paper",
@@ -346,30 +381,24 @@ export const projects: readonly Project[] = [
     technologies: [],
     links: [],
   },
-  {
-    id: "shopify",
-    name: both("Mi tienda en Shopify", "My Shopify store"),
-    status: "on-paper",
-    kinds: ["web"],
-    date: both("desde ene 2026", "since Jan 2026"),
-    summary: both("Mi propia tienda en línea.", "My own online store."),
-    role: both("Productos, páginas, videos y pauta.", "Products, pages, videos and ads."),
-    technologies: ["shopify", "meta-ads", "tiktok-ads", "google-ads", "video-editing"],
-    links: [],
-    section: "comercio",
-  },
 ];
 
 export const projectsContent: ProjectsContent = {
-  title: both("Todos los proyectos", "All projects"),
+  title: both("Proyectos y tecnologías", "Projects and technologies"),
+  lead: both(
+    "Abre un proyecto y se encienden las tecnologías que usé en él. Toca una tecnología y verás en qué proyectos está.",
+    "Open a project and the technologies I used in it light up. Tap a technology to see which projects it’s in.",
+  ),
   statuses: {
     live: both("En línea", "Live"),
+    private: both("En uso, sin enlace público", "In use, no public link"),
     "open-source": both("Código público", "Public code"),
     "on-paper": both("Diseño o ejercicio, sin publicar", "Design or exercise, not published"),
   },
   filters: [
     { kind: "all", label: both("Todos", "All") },
     { kind: "web", label: "Web" },
+    { kind: "commerce", label: both("Ventas", "Commerce") },
     { kind: "mobile", label: both("Móvil", "Mobile") },
     { kind: "testing", label: both("Pruebas", "Testing") },
     { kind: "infrastructure", label: both("Infraestructura", "Infrastructure") },
@@ -379,4 +408,13 @@ export const projectsContent: ProjectsContent = {
   role: both("Mi parte", "My part"),
   team: both("Equipo", "Team"),
   solo: both("Individual", "Solo"),
+  board: {
+    title: both("Tecnologías", "Technologies"),
+    usedIn: both("La usé en", "Used in"),
+    studiedIn: both("La estudié en", "I studied it in"),
+    withoutProject: both(
+      "La manejo, pero todavía no tengo un proyecto público que la muestre.",
+      "I work with it, but I don’t have a public project that shows it yet.",
+    ),
+  },
 };

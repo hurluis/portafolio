@@ -1,24 +1,27 @@
 import type { Text, Translator } from "@/shared/kernel/language";
 import { find, findAll } from "@/shared/ui/dom";
-import { buttonLink } from "@/shared/ui/elements";
+import { buttonLink, icon } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
+import type { Certificate } from "../domain/certificate";
 import {
-  isListed,
   projectAnchor,
   type Project,
   type ProjectKind,
   type ProjectStatus,
 } from "../domain/project";
 import type { TechnologyArea } from "../domain/technology";
+import { mountBoard, technologyBoard, type BoardContent } from "./technology-board";
 
 export interface ProjectsContent {
   readonly title: Text;
+  readonly lead: Text;
   readonly statuses: Readonly<Record<ProjectStatus, Text>>;
   readonly filters: readonly { readonly kind: ProjectKind | "all"; readonly label: Text }[];
   readonly role: Text;
   readonly team: Text;
   readonly solo: Text;
+  readonly board: BoardContent;
 }
 
 export interface ProjectLabels {
@@ -42,20 +45,29 @@ export function projectsSection(
   deps: {
     projects: readonly Project[];
     areas: readonly TechnologyArea[];
+    certificates: readonly Certificate[];
     content: ProjectsContent;
     labels: ProjectLabels;
+    /** Lo que otro módulo agrega a un proyecto, por ejemplo su plano. */
+    extras(projectId: string): readonly Markup[];
   },
   t: Translator,
 ): Markup {
-  const { content, labels } = deps;
-  const names = new Map(
-    deps.areas.flatMap((area) => area.technologies.map(({ id, name }) => [id, name] as const)),
+  const { projects, areas, certificates, content, labels } = deps;
+  const technologies = new Map(
+    areas.flatMap((area) => area.technologies.map((technology) => [technology.id, technology])),
   );
+
+  const tag = (id: string): Markup | null => {
+    const technology = technologies.get(id);
+    return technology ? html`<li>${icon(technology.icon)}${t(technology.name)}</li>` : null;
+  };
 
   const row = (project: Project): Markup =>
     html`<details
       id="${projectAnchor(project)}"
       class="project"
+      data-project="${project.id}"
       data-kinds="${project.kinds.join(" ")}"
     >
       <summary>
@@ -79,9 +91,10 @@ export function projectsSection(
         ${
           project.technologies.length > 0 &&
           html`<ul class="tags">
-            ${project.technologies.map((id) => html`<li>${t(names.get(id) ?? id)}</li>`)}
+            ${project.technologies.map(tag)}
           </ul>`
         }
+        ${deps.extras(project.id)}
         ${
           project.links.length > 0 &&
           html`<div class="row">
@@ -98,29 +111,40 @@ export function projectsSection(
   return html`<section class="solid" id="proyectos">
     <div class="wide">
       <h2>${t(content.title)}</h2>
-      <div class="choices" role="group" aria-label="${t(content.title)}" data-filters>
-        ${content.filters.map(
-          ({ kind, label }) =>
-            html`<button type="button" data-kind="${kind}" aria-pressed="${String(kind === "all")}">
-              ${t(label)}
-            </button>`,
-        )}
+      <p class="lead">${t(content.lead)}</p>
+      <div class="work">
+        <div>
+          <div class="choices" role="group" aria-label="${t(content.title)}" data-filters>
+            ${content.filters.map(
+              ({ kind, label }) =>
+                html`<button
+                  type="button"
+                  data-kind="${kind}"
+                  aria-pressed="${String(kind === "all")}"
+                >
+                  ${t(label)}
+                </button>`,
+            )}
+          </div>
+          <ul class="legend">
+            ${(Object.keys(content.statuses) as ProjectStatus[]).map(
+              (status) => html`<li>${statusDisc(status)}${t(content.statuses[status])}</li>`,
+            )}
+          </ul>
+          <div>${projects.map(row)}</div>
+        </div>
+        ${technologyBoard({ projects, areas, certificates, content: content.board }, t)}
       </div>
-      <ul class="legend">
-        ${(Object.keys(content.statuses) as ProjectStatus[]).map(
-          (status) => html`<li>${statusDisc(status)}${t(content.statuses[status])}</li>`,
-        )}
-      </ul>
-      <div>${deps.projects.filter(isListed).map(row)}</div>
     </div>
   </section>`;
 }
 
-/** Filtros de la lista, y enlaces de otras secciones que abren un proyecto. */
+/** Filtros, luces del tablero, y enlaces de otras secciones que abren un proyecto o su plano. */
 export function mountProjects(root: ParentNode, signal: AbortSignal): void {
   const section = find("#proyectos", root);
   const rows = findAll<HTMLDetailsElement>(".project", section);
   const buttons = findAll("[data-kind]", section);
+  const light = mountBoard(section);
 
   function filter(kind: string): void {
     buttons.forEach((button) =>
@@ -131,12 +155,30 @@ export function mountProjects(root: ParentNode, signal: AbortSignal): void {
     });
   }
 
+  /** Enciende el proyecto señalado y, si no hay ninguno, el último que quedó abierto. */
+  let latest: HTMLElement | null = null;
+  const point = (row: HTMLElement | null) => light((row ?? latest)?.dataset["project"] ?? null);
+  for (const row of rows) {
+    row.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") point(row);
+    });
+    row.addEventListener("pointerleave", () => point(null));
+    row.addEventListener("focusin", () => point(row));
+    row.addEventListener("focusout", () => point(null));
+    row.addEventListener("toggle", () => {
+      latest = row.open ? row : (rows.find(({ open }) => open) ?? null);
+      point(null);
+    });
+  }
+
   function openFrom(hash: string): void {
-    const row = rows.find(({ id }) => hash === `#${id}`);
-    if (!row) return;
-    if (row.hidden) filter("all");
-    row.open = true;
-    row.scrollIntoView({ block: "start" });
+    const target = findAll("details[id]", section).find(({ id }) => hash === `#${id}`);
+    if (!target) return;
+    const row = target.closest<HTMLElement>(".project");
+    if (row?.hidden) filter("all");
+    row?.toggleAttribute("open", true);
+    target.toggleAttribute("open", true);
+    target.scrollIntoView({ block: "start" });
   }
 
   buttons.forEach((button) =>
@@ -147,7 +189,7 @@ export function mountProjects(root: ParentNode, signal: AbortSignal): void {
   document.addEventListener(
     "click",
     (event) => {
-      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#proyecto-"]');
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
       if (link && link.hash === location.hash) openFrom(link.hash);
     },
     { signal },

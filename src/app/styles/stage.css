@@ -93,7 +93,7 @@
 .has-3d [data-align="middle"] .caption {
   top: 50%;
   bottom: auto;
-  width: min(26rem, 37vw);
+  width: min(26rem, 31vw);
   translate: 0 -50%;
 }
 /* Sobre una escena clara, el texto lleva su propia sombra. */

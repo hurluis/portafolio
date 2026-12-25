@@ -1,82 +1,47 @@
-.lights {
-  margin: 2rem 0 1.4rem;
-}
-.lights > p:first-child {
-  margin-bottom: 0.7rem;
-  color: var(--text-quiet);
-}
-.areas {
+/* Cada tecnología es un disco del muro: una cara oscura y otra encendida. */
+.board {
+  --disc: clamp(1.55rem, 3.5svh, 2.1rem);
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: clamp(0.5rem, 1.3svh, 0.9rem);
+  scroll-margin-top: calc(var(--bar) + 1rem);
 }
 .area {
-  padding: 1.4rem 1.2rem 1.1rem;
-  border-radius: var(--radius);
-  background: var(--raised);
-}
-/* Cada panel tiene las columnas justas para que sus filas queden llenas. */
-@media (min-width: 1021px) {
-  .area--web {
-    --columns: 5;
-    grid-column: span 7;
-  }
-  .area--testing {
-    --columns: 4;
-    grid-column: span 5;
-  }
-  .area--infrastructure {
-    --columns: 3;
-    grid-row: span 2;
-    grid-column: span 4;
-  }
-  .area--databases,
-  .area--architecture {
-    --columns: 5;
-    grid-column: span 8;
-  }
-  .area--ai {
-    --columns: 2;
-    grid-column: span 4;
-  }
-  .area--commerce {
-    --columns: 6;
-    grid-column: span 8;
-  }
-}
-.area h3 {
-  margin: 0 0.4rem 1rem;
-}
-.area > ul {
   display: grid;
-  grid-template-columns: repeat(var(--columns, auto-fill), minmax(5rem, 1fr));
-  gap: 0.6rem 0;
+  grid-template-columns: 6.4rem minmax(0, 1fr);
+  gap: 1rem;
 }
-
-/* Cada tecnología es un disco del muro: una cara oscura y otra encendida. */
+.area h4 {
+  padding-top: calc((var(--disc) + 0.36rem - 1.2em) / 2);
+  color: var(--text-quiet);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.area ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
 .technology {
-  display: grid;
-  justify-items: center;
-  gap: 0.6rem;
-  align-content: start;
-  width: 100%;
-  height: 100%;
-  padding: 0.6rem 0.2rem 0.7rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.18rem 0.6rem 0.18rem 0.18rem;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 99px;
   background: none;
-  font-size: 0.92rem;
-  line-height: 1.25;
-  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   perspective: 22rem;
 }
 .flip {
   position: relative;
-  width: 3.6rem;
-  height: 3.6rem;
+  width: var(--disc);
+  height: var(--disc);
   transform-style: preserve-3d;
-  transition: rotate 0.55s var(--ease-out) calc(var(--i) * 14ms);
+  transition: rotate 0.5s var(--ease-out) calc(var(--i) * 14ms);
 }
 .flip__face {
   position: absolute;
@@ -86,7 +51,7 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #2b2e31, #1b1d1f 70%);
   box-shadow: inset 0 0 0 1px #35383b;
-  font-size: 1.4rem;
+  font-size: calc(var(--disc) * 0.42);
   backface-visibility: hidden;
 }
 .flip__face--lit {
@@ -100,7 +65,7 @@ li:has(:popover-open) .flip {
   rotate: 1 1 0 180deg;
 }
 [data-filtering] li:not([data-lit]) .technology {
-  color: var(--text-quiet);
+  color: #85888b;
 }
 [data-filtering] li:not([data-lit]) .flip__face {
   background: #191b1d;
@@ -162,16 +127,28 @@ li:has(:popover-open) .flip {
     background: rgb(237 237 236 / 0.07);
   }
 }
-@media (max-width: 1020px) {
-  .area {
-    grid-column: span 12;
+@media (max-width: 1120px) {
+  .board {
+    --disc: 2.25rem;
+    gap: 1.3rem;
   }
-}
-@media (max-width: 480px) {
-  .area {
-    padding-inline: 0.7rem;
+  .area h4 {
+    padding-top: calc((2.75rem - 1.2em) / 2);
   }
   .technology {
-    font-size: 0.875rem;
+    min-height: 2.75rem;
+    font-size: 0.97rem;
+  }
+}
+@media (max-width: 640px) {
+  .area {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .area h4 {
+    padding: 0;
+  }
+  .technology {
+    margin-left: -0.18rem;
   }
 }
