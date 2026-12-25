@@ -1,0 +1,169 @@
+/* La misma captura pasa por cada revisión. */
+.checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+  margin-top: clamp(1.8rem, 3vw, 2.8rem);
+}
+.checks__screen img {
+  display: block;
+  width: 100%;
+}
+.inspection {
+  position: relative;
+}
+.inspection__marks {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1920 / 1200;
+  overflow: clip;
+  border-radius: var(--radius);
+  background: rgb(11 12 13 / 0.56);
+}
+/* Lo que se revisa queda con su luz original; el resto se apaga. */
+.inspection__marks li {
+  position: absolute;
+  border-radius: 8px;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  backdrop-filter: brightness(2.27);
+}
+.inspection__marks b {
+  position: absolute;
+  bottom: -0.85rem;
+  left: -0.7rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.inspection__cases {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1.4rem;
+}
+.inspection__cases li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  line-height: 1.35;
+}
+.inspection__cases .icon {
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0.32rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--page);
+}
+
+.check {
+  border-top: 1px solid var(--line);
+}
+.check:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.check summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  align-items: baseline;
+  padding: 0.62rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+.check summary::-webkit-details-marker {
+  display: none;
+}
+.check b {
+  font-weight: 600;
+}
+.check summary span {
+  color: var(--text-quiet);
+  font-size: 0.97rem;
+}
+.check p {
+  max-width: 52ch;
+  color: var(--text-soft);
+}
+.check__projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  padding-bottom: 0.7rem;
+}
+.check__projects a {
+  padding: 0.45rem 0;
+}
+.check p.check__projects {
+  align-items: center;
+  color: var(--text-quiet);
+}
+.check__projects a {
+  color: var(--text);
+}
+.check__timer {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--text);
+  scale: 0 1;
+  transform-origin: left;
+}
+.check::details-content {
+  overflow: clip;
+  block-size: 0;
+  opacity: 0;
+  transition:
+    block-size 0.28s var(--ease-out),
+    opacity 0.2s,
+    content-visibility 0.28s allow-discrete;
+}
+.check[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.checks__list .text-button {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 1021px) {
+  /* El alto de la lista no cambia cuando una explicación es más larga que otra. */
+  .checks__list {
+    min-height: 39rem;
+  }
+}
+@media (max-width: 1020px) {
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+}
+@media (max-width: 640px) {
+  .inspection__marks li {
+    border-radius: 4px;
+    outline-offset: 1px;
+  }
+  .inspection__marks b {
+    bottom: -0.7rem;
+    left: -0.6rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.75rem;
+  }
+  .inspection__cases {
+    padding-top: 1rem;
+    font-size: 0.97rem;
+  }
+}
