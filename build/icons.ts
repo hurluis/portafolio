@@ -69,6 +69,7 @@ export const ICONS: Readonly<Record<string, string>> = {
   gemini: simple("googlegemini"),
   "scikit-learn": simple("scikitlearn"),
   excel: phosphor("microsoft-excel-logo"),
+  chart: phosphor("chart-bar"),
   word: phosphor("microsoft-word-logo"),
   powerpoint: phosphor("microsoft-powerpoint-logo"),
   // Comercio

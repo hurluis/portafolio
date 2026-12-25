@@ -85,6 +85,10 @@ main > .doors + .solid {
   cursor: pointer;
   perspective: 40rem;
 }
+.technology small {
+  margin-top: -0.7rem;
+  color: var(--text-quiet);
+}
 .flip {
   position: relative;
   width: 5.4rem;

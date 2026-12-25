@@ -111,8 +111,8 @@ export const resume = {
     {
       label: both("Qué busco", "Open to"),
       value: both(
-        "Cargo junior en desarrollo full stack o automatización de pruebas. Remoto, en cualquier país",
-        "Junior role in full-stack development or QA automation. Remote, in any country",
+        "Cargo junior full stack o de pruebas (QA). Remoto, en cualquier país",
+        "Junior full-stack or QA automation role. Remote, in any country",
       ),
     },
   ],
@@ -154,12 +154,15 @@ export const resume = {
       label: both("Arquitectura", "Architecture"),
       value: both(
         "Clean Architecture, C4, microservicios",
-        "Clean Architecture, C4 model, microservices",
+        "Clean Architecture, C4, microservices",
       ),
     },
     {
       label: both("IA y ofimática", "AI and office tools"),
-      value: "Claude Code, Gemini API, Excel, Office",
+      value: both(
+        "Claude Code, Gemini API, Excel, Office, Power BI (en aprendizaje)",
+        "Claude Code, Gemini API, Excel, Office, Power BI (learning)",
+      ),
     },
   ],
 } as const;

@@ -8,6 +8,12 @@ test("cada tecnología muestra dónde la usé y lleva al proyecto", async ({ pag
   await expect(page.locator("#proyecto-tienda > summary")).toBeInViewport();
 });
 
+test("una tecnología en aprendizaje lo dice, en vez de darse por sabida", async ({ page }) => {
+  await page.goto("/#tecnologias");
+  await page.getByRole("button", { name: "Power BI Learning" }).click();
+  await expect(page.locator(".evidence:popover-open")).toContainText("haven’t used it");
+});
+
 test("el índice de conocimientos dice en qué área se va", async ({ page }) => {
   await page.goto("/#area-testing");
   const current = page.locator('.skills nav [aria-current="true"]');

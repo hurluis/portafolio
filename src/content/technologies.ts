@@ -132,6 +132,7 @@ export const technologyAreas: readonly TechnologyArea[] = [
       { id: "excel", name: "Excel", icon: "excel" },
       { id: "word", name: "Word", icon: "word" },
       { id: "powerpoint", name: "PowerPoint", icon: "powerpoint" },
+      { id: "power-bi", name: "Power BI", icon: "chart", learning: true },
     ],
   },
   {
@@ -163,5 +164,10 @@ export const skills: SkillsContent = {
   withoutProject: both(
     "La manejo, pero todavía no tengo un proyecto público que la muestre.",
     "I work with it, but I don’t have a public project that shows it yet.",
+  ),
+  learning: both("En aprendizaje", "Learning"),
+  learningNote: both(
+    "La estoy aprendiendo. Todavía no la he usado en un proyecto.",
+    "I’m learning it. I haven’t used it in a project yet.",
   ),
 };

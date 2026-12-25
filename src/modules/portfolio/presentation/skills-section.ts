@@ -13,6 +13,8 @@ export interface SkillsContent {
   readonly usedIn: Text;
   readonly studiedIn: Text;
   readonly withoutProject: Text;
+  readonly learning: Text;
+  readonly learningNote: Text;
 }
 
 /** Un disco del muro: una cara oscura con el logo claro, y otra clara con el logo oscuro. */
@@ -24,6 +26,7 @@ const flipDisc = (iconId: string): Markup =>
 
 /** Los proyectos donde se usó. Si no hay, los certificados donde se estudió. */
 function evidence(
+  { learning }: Technology,
   projects: readonly Project[],
   certificates: readonly Certificate[],
   content: SkillsContent,
@@ -44,7 +47,7 @@ function evidence(
             html`<li><a href="${file}" target="_blank" rel="noopener">${name}</a></li>`,
         )}
       </ul>`;
-  return html`<p>${t(content.withoutProject)}</p>`;
+  return html`<p>${t(learning ? content.learningNote : content.withoutProject)}</p>`;
 }
 
 const areaAnchor = ({ id }: TechnologyArea): string => `area-${id}`;
@@ -61,16 +64,24 @@ export function skillsSection(
 ): Markup {
   const { areas, projects, certificates, content } = deps;
 
-  const tile = ({ id, name, icon: iconId }: Technology, index: number): Markup =>
-    html`<li style="--i: ${index}">
+  const tile = (technology: Technology, index: number): Markup => {
+    const { id, name, icon: iconId, learning } = technology;
+    return html`<li style="--i: ${index}">
       <button type="button" class="technology" popovertarget="tech-${id}">
-        ${flipDisc(iconId)}${t(name)}
+        ${flipDisc(iconId)}${t(name)} ${learning ? html`<small>${t(content.learning)}</small>` : ""}
       </button>
       <div popover id="tech-${id}" class="evidence">
         <h4>${t(name)}</h4>
-        ${evidence(projectsUsing(projects, id), certificatesFor(certificates, id), content, t)}
+        ${evidence(
+          technology,
+          projectsUsing(projects, id),
+          certificatesFor(certificates, id),
+          content,
+          t,
+        )}
       </div>
     </li>`;
+  };
 
   return html`<section class="solid" id="tecnologias">
     <div class="wide skills">

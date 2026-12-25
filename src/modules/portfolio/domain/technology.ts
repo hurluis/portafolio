@@ -6,6 +6,8 @@ export interface Technology {
   readonly id: string;
   readonly name: Text;
   readonly icon: string;
+  /** Todavía la estoy aprendiendo: la página lo dice en vez de darla por sabida. */
+  readonly learning?: true;
 }
 
 export interface TechnologyArea {
