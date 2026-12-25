@@ -52,6 +52,17 @@ html:not(.has-3d) header {
   text-decoration: none;
   white-space: nowrap;
 }
+.brand span {
+  display: grid;
+  line-height: 1.25;
+}
+/* En qué sección se va. Con el menú a la vista sobra: allí mismo se ilumina. */
+.brand small {
+  display: none;
+  color: var(--text-soft);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
 .brand img {
   width: 2.25rem;
   border-radius: 50%;
@@ -61,9 +72,30 @@ html:not(.has-3d) header {
   gap: 1.4rem;
 }
 .header__sections a {
+  position: relative;
   padding: 0.7rem 0;
+  color: var(--text-quiet);
   font-size: 0.97rem;
   text-decoration: none;
+  transition: color 0.25s;
+}
+.header__sections a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.35rem;
+  left: 0;
+  height: 2px;
+  background: var(--text);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.28s var(--ease-out);
+}
+.header__sections a[aria-current] {
+  color: var(--text);
+}
+.header__sections a[aria-current]::after {
+  scale: 1;
 }
 .header__contact {
   display: flex;
@@ -98,14 +130,19 @@ html:not(.has-3d) header {
   display: grid;
 }
 .drawer nav a {
+  color: var(--text-quiet);
   padding: 0.75rem 0;
   font-size: 1.35rem;
   text-decoration: none;
 }
 
+.drawer nav a[aria-current] {
+  color: var(--text);
+}
+
 @media (hover: hover) {
   .header__sections a:hover {
-    text-decoration: underline;
+    color: var(--text);
   }
   .header__language:hover {
     color: var(--text);
@@ -117,6 +154,9 @@ html:not(.has-3d) header {
   }
   .header__menu {
     display: grid;
+  }
+  .brand small:not(:empty) {
+    display: block;
   }
 }
 @media (max-width: 560px) {

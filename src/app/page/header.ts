@@ -15,7 +15,7 @@ export function renderHeader(language: Language): Markup {
   return html`<a class="skip" href="#perfil">${t(labels.skip)}</a>
     <a class="brand" href="#inicio">
       <img src="images/portrait-small.jpg" width="36" height="36" alt="" />
-      <span>${site.shortName}</span>
+      <span>${site.shortName}<small data-here aria-hidden="true"></small></span>
     </a>
     <nav class="header__sections" aria-label="${t(labels.sections)}">${sections}</nav>
     <nav class="header__contact" aria-label="${t(labels.contactLinks)}">

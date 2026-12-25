@@ -9,6 +9,7 @@ import {
 import { find, observe } from "@/shared/ui/dom";
 
 import { readDevice } from "./device";
+import { followSection } from "./follow-section";
 import { mountPage, type MountedPage, type PageProgress } from "./mount-page";
 import { mountStage } from "./mount-stage";
 import { renderPage } from "./page";
@@ -43,6 +44,7 @@ function mount(language: Language, resume: PageProgress | null): void {
   const { signal } = visit;
   stage.open(main, language);
   mountHeader(language, signal);
+  followSection(header, main, signal);
   page = mountPage(main, {
     language,
     still: device.still,

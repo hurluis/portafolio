@@ -82,6 +82,8 @@ test("las revisiones avanzan solas, y escoger una las detiene", async ({ page })
   await page.goto("/#pruebas");
   const checks = page.locator(".checks");
   await checks.scrollIntoViewIfNeeded();
+  // Con el cursor encima también avanza: en un computador casi siempre está ahí.
+  await checks.locator(".checks__screen").hover();
   await expect(checks.locator('[data-check="unit"]')).toHaveAttribute("open", "", {
     timeout: 15_000,
   });
@@ -89,6 +91,14 @@ test("las revisiones avanzan solas, y escoger una las detiene", async ({ page })
   await expect(checks.locator('[data-inspection="accessibility"]')).toBeVisible();
   await expect(checks.locator("[data-inspection]:visible")).toHaveCount(1);
   await expect(checks.getByRole("button", { name: "Play" })).toBeVisible();
+  // Al salir de la sección y volver, sigue. Mientras la fila se abre, la página sostiene el título
+  // en su sitio, así que irse puede tomar más de un intento.
+  await expect(async () => {
+    await page.locator("#contacto").scrollIntoViewIfNeeded();
+    await expect(checks).toHaveAttribute("data-away", "", { timeout: 500 });
+  }).toPass();
+  await checks.scrollIntoViewIfNeeded();
+  await expect(checks.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
 test("los certificados se abren desde su sección y desde la tecnología que respaldan", async ({
