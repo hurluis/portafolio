@@ -123,12 +123,15 @@ export const technologyAreas: readonly TechnologyArea[] = [
     id: "ai",
     name: both("IA y datos", "AI and data"),
     text: both(
-      "Modelos que responden o predicen dentro de un producto.",
-      "Models that answer or predict inside a product.",
+      "Modelos que responden o predicen, y hojas de cálculo para poner los números en orden.",
+      "Models that answer or predict, and spreadsheets to put the numbers in order.",
     ),
     technologies: [
       { id: "gemini", name: "Gemini", icon: "gemini" },
       { id: "scikit-learn", name: "scikit-learn", icon: "scikit-learn" },
+      { id: "excel", name: "Excel", icon: "excel" },
+      { id: "word", name: "Word", icon: "word" },
+      { id: "powerpoint", name: "PowerPoint", icon: "powerpoint" },
     ],
   },
   {

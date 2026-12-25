@@ -68,6 +68,9 @@ export const ICONS: Readonly<Record<string, string>> = {
   kafka: simple("apachekafka"),
   gemini: simple("googlegemini"),
   "scikit-learn": simple("scikitlearn"),
+  excel: phosphor("microsoft-excel-logo"),
+  word: phosphor("microsoft-word-logo"),
+  powerpoint: phosphor("microsoft-powerpoint-logo"),
   // Comercio
   shopify: simple("shopify"),
   meta: simple("meta"),

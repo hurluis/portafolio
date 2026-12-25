@@ -157,6 +157,9 @@ export const resume = {
         "Clean Architecture, C4 model, microservices",
       ),
     },
-    { label: both("Herramientas de IA", "AI tools"), value: "Claude Code, Gemini API" },
+    {
+      label: both("IA y ofimática", "AI and office tools"),
+      value: "Claude Code, Gemini API, Excel, Office",
+    },
   ],
 } as const;
