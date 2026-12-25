@@ -13,17 +13,20 @@ export const ICONS: Readonly<Record<string, string>> = {
   play: "@phosphor-icons/core/assets/fill/play-fill.svg",
   check: "@phosphor-icons/core/assets/bold/check-bold.svg",
   file: phosphor("file-text"),
-  // Web y móvil
+  // Lenguajes
   typescript: simple("typescript"),
+  javascript: simple("javascript"),
+  python: simple("python"),
+  java: devicon("java/java-plain"),
+  html: simple("html5"),
+  // Web y móvil
   react: simple("react"),
   nextjs: simple("nextdotjs"),
   angular: simple("angular"),
   nestjs: simple("nestjs"),
-  javascript: simple("javascript"),
-  html: simple("html5"),
-  flutter: simple("flutter"),
-  python: simple("python"),
   fastapi: simple("fastapi"),
+  flask: simple("flask"),
+  flutter: simple("flutter"),
   // Pruebas y calidad
   playwright: devicon("playwright/playwright-plain"),
   cypress: simple("cypress"),

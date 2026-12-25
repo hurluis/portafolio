@@ -4,19 +4,27 @@ import { both } from "@/shared/kernel/language";
 /** `icon` es un dibujo de build/icons.ts. */
 export const technologyAreas: readonly TechnologyArea[] = [
   {
+    id: "languages",
+    name: both("Lenguajes", "Languages"),
+    technologies: [
+      { id: "typescript", name: "TypeScript", icon: "typescript" },
+      { id: "javascript", name: "JavaScript", icon: "javascript" },
+      { id: "python", name: "Python", icon: "python" },
+      { id: "java", name: "Java", icon: "java" },
+      { id: "html-css", name: both("HTML y CSS", "HTML and CSS"), icon: "html" },
+    ],
+  },
+  {
     id: "web",
     name: both("Web y móvil", "Web and mobile"),
     technologies: [
-      { id: "typescript", name: "TypeScript", icon: "typescript" },
       { id: "react", name: "React", icon: "react" },
       { id: "nextjs", name: "Next.js", icon: "nextjs" },
       { id: "angular", name: "Angular", icon: "angular" },
       { id: "nestjs", name: "NestJS", icon: "nestjs" },
-      { id: "javascript", name: "JavaScript", icon: "javascript" },
-      { id: "html-css", name: both("HTML y CSS", "HTML and CSS"), icon: "html" },
-      { id: "flutter", name: "Flutter", icon: "flutter" },
-      { id: "python", name: "Python", icon: "python" },
       { id: "fastapi", name: "FastAPI", icon: "fastapi" },
+      { id: "flask", name: "Flask", icon: "flask" },
+      { id: "flutter", name: "Flutter", icon: "flutter" },
     ],
   },
   {

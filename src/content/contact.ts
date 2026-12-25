@@ -105,8 +105,12 @@ export const contactContent: ContactContent = {
         kinds: {
           question: both("Qué tipo de vínculo", "What kind of role"),
           options: [
-            { id: "internship", label: both("Práctica", "Internship") },
-            { id: "job", label: both("Empleo", "Job") },
+            { id: "remote-job", label: both("Empleo remoto", "Remote job") },
+            {
+              id: "local-job",
+              label: both("Empleo en Medellín", "Job in Medellín"),
+              phrase: both("empleo en Medellín", "job in Medellín"),
+            },
             { id: "project", label: both("Proyecto por tiempo definido", "Fixed-term project") },
           ],
         },

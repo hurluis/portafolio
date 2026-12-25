@@ -18,10 +18,10 @@ export const resume = {
     "Desarrollador Full Stack y Automatización de Pruebas (QA)",
     "Full-Stack Developer and QA Automation",
   ),
-  place: "Medellín, Colombia",
+  place: both("Remoto desde Medellín, Colombia (UTC-5)", "Remote from Medellín, Colombia (UTC-5)"),
   lead: both(
-    "Estudiante de Ingeniería de Sistemas con **dos sitios de clientes en línea**, uno con **más de 1.400 pruebas automáticas**, y una tienda propia que llegó a **171 pedidos en un día**. Trabajo con JavaScript, TypeScript, React, Node.js, APIs REST, SQL, CI/CD y herramientas de IA.",
-    "Systems Engineering student with **two client websites live**, one covered by **1,400+ automated tests**, and an online store that reached **171 orders in a day**. I work with JavaScript, TypeScript, React, Node.js, REST APIs, SQL, CI/CD and AI coding tools.",
+    "Estudiante de Ingeniería de Sistemas con **dos sitios de clientes en línea**, uno con **más de 1.400 pruebas automáticas**, y una tienda propia que llegó a **171 pedidos en un día**. Trabajo con JavaScript, TypeScript, Python, React, Node.js, APIs REST, SQL, CI/CD y herramientas de IA.",
+    "Systems Engineering student with **two client websites live**, one covered by **1,400+ automated tests**, and an online store that reached **171 orders in a day**. I work with JavaScript, TypeScript, Python, React, Node.js, REST APIs, SQL, CI/CD and AI coding tools.",
   ),
   /** Lo que se hizo para clientes o en un negocio propio va aparte de lo que se hizo en equipo. */
   sections: [
@@ -60,6 +60,15 @@ export const resume = {
       title: both("Proyectos en equipo", "Team projects"),
       entries: [
         {
+          projectId: "reservas",
+          role: both("Desarrollador Back End", "Back-End Developer"),
+          text: both(
+            "Saqué adelante un servidor en Python con **13 rutas de API** para una app de reservas, al programar la mayor parte en FastAPI y empacarlo en Docker.",
+            "Delivered a booking app’s Python back end, with **13 API endpoints**, by writing most of it in FastAPI and packaging it with Docker.",
+          ),
+          stack: "Python, FastAPI, PostgreSQL, Docker, Kubernetes, Prometheus, Grafana",
+        },
+        {
           projectId: "xwiki",
           role: both("Pruebas (QA)", "QA Automation"),
           text: both(
@@ -67,15 +76,6 @@ export const resume = {
             "Reached **100% test coverage** and **A ratings in SonarQube** on my part of a Java platform by writing 30 unit, BDD and end-to-end tests for its REST API.",
           ),
           stack: "JUnit, Cucumber, Playwright, Cypress, SonarQube, Jenkins",
-        },
-        {
-          projectId: "cocina-compartida",
-          role: both("Pruebas (QA)", "QA Automation"),
-          text: both(
-            "Cubrí **5 funciones** de una plataforma de recetas con **67 pruebas automáticas**, al programar las de API, regresión, rendimiento y seguridad.",
-            "Covered the **5 core features** of a recipe platform with **67 automated tests** by scripting API, end-to-end, regression, performance and security checks.",
-          ),
-          stack: "TypeScript, Angular, NestJS, PostgreSQL, Docker, Cypress, Cucumber",
         },
         {
           projectId: "landingforge",
@@ -114,8 +114,8 @@ export const resume = {
     {
       label: both("Qué busco", "Open to"),
       value: both(
-        "Práctica o cargo junior en desarrollo full stack o automatización de pruebas. Remoto o híbrido",
-        "Internship or junior role in full-stack development or QA automation. Remote or hybrid",
+        "Cargo junior en desarrollo full stack o automatización de pruebas. Remoto, en cualquier país",
+        "Junior role in full-stack development or QA automation. Remote, in any country",
       ),
     },
   ],
@@ -128,12 +128,15 @@ export const resume = {
   skills: [
     {
       label: both("Lenguajes", "Languages"),
-      value: "JavaScript, TypeScript, Python, SQL, HTML, CSS",
+      value: "JavaScript, TypeScript, Python, Java, SQL, HTML, CSS",
     },
     { label: "Front end", value: "React, Next.js, Angular, Flutter" },
     {
       label: "Back end",
-      value: both("Node.js, NestJS, FastAPI, APIs REST", "Node.js, NestJS, FastAPI, REST APIs"),
+      value: both(
+        "Node.js, NestJS, FastAPI, Flask, APIs REST",
+        "Node.js, NestJS, FastAPI, Flask, REST APIs",
+      ),
     },
     {
       label: both("Pruebas (QA)", "Testing (QA)"),

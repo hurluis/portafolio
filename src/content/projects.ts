@@ -116,6 +116,7 @@ export const projects: readonly Project[] = [
     ),
     team: [TEAMMATES.emmanuel, TEAMMATES.eritz],
     technologies: [
+      "java",
       "junit",
       "cucumber",
       "cypress",
@@ -202,8 +203,8 @@ export const projects: readonly Project[] = [
       "Booking app deployed on Kubernetes.",
     ),
     role: both(
-      "El servidor, el flujo de reservas, las imágenes de Docker y el monitoreo.",
-      "The back end, the booking flow, the Docker images and the monitoring.",
+      "La mayor parte del servidor en Python, el flujo de reservas, las imágenes de Docker y el monitoreo.",
+      "Most of the Python back end, the booking flow, the Docker images and the monitoring.",
     ),
     team: [TEAMMATES.juliana, TEAMMATES.eritz],
     technologies: ["python", "fastapi", "docker", "kubernetes", "prometheus", "grafana"],
@@ -249,6 +250,40 @@ export const projects: readonly Project[] = [
     team: "solo",
     technologies: ["docker", "jenkins"],
     links: [github("hurluis/spring-petclinic")],
+  },
+  {
+    id: "nomina",
+    name: both("Liquidador de nómina", "Payroll calculator"),
+    status: "open-source",
+    kinds: ["web"],
+    date: both("mar a may 2024", "Mar to May 2024"),
+    summary: both(
+      "Aplicación web en Python que calcula la nómina y guarda los empleados en PostgreSQL.",
+      "Python web app that calculates payroll and stores employees in PostgreSQL.",
+    ),
+    role: both(
+      "En equipo. La mayor parte de la aplicación en Flask: rutas, formularios y resultados. El cálculo y sus pruebas los hicieron mis compañeros.",
+      "As a team. Most of the Flask app: routes, forms and results. My teammates wrote the calculation and its tests.",
+    ),
+    technologies: ["python", "flask", "postgresql", "html-css"],
+    links: [github("hurluis/liquidador_nomina")],
+  },
+  {
+    id: "analizador-logs",
+    name: both("Analizador de logs", "Server log analyzer"),
+    status: "open-source",
+    kinds: ["data"],
+    date: both("abr 2025", "Apr 2025"),
+    summary: both(
+      "Programa en Java que simula las solicitudes a un servidor y las analiza.",
+      "Java program that simulates requests to a server and analyzes them.",
+    ),
+    role: both(
+      "Todo el programa: un hilo genera los registros y después dos tareas cuentan en paralelo los códigos de estado y los métodos.",
+      "The whole program: one thread generates the entries, then two tasks count status codes and methods in parallel.",
+    ),
+    technologies: ["java"],
+    links: [github("hurluis/GeneradorLogs-Java")],
   },
   {
     id: "lucky-fragance",

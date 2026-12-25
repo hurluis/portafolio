@@ -18,11 +18,17 @@ export const profile: ProfileContent = {
     {
       label: both("Qué busco", "What I’m looking for"),
       value: both(
-        "Hacer parte de un equipo de desarrollo, y proyectos web para negocios",
-        "A place on a development team, and web projects for businesses",
+        "Un empleo remoto en un equipo de desarrollo, y proyectos web para negocios",
+        "A remote job on a development team, and web projects for businesses",
       ),
     },
-    { label: both("Dónde", "Where"), value: "Medellín, Colombia" },
+    {
+      label: both("Dónde trabajo", "Where I work"),
+      value: both(
+        "En remoto, con empresas de cualquier país. Vivo en Medellín, Colombia (UTC-5), y solo aquí trabajo presencial o híbrido",
+        "Remotely, with companies in any country. I live in Medellín, Colombia (UTC-5), the only place where I work on site or hybrid",
+      ),
+    },
     {
       label: both("Estudio", "Studies"),
       value: both(

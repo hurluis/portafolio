@@ -20,12 +20,12 @@ test("arma el correo con lo que la persona marca", async ({ page }) => {
   const form = page.locator("form.composer");
   await expect(form.getByRole("radio", { name: "Someone for my team" })).toBeChecked();
 
-  await form.getByRole("radio", { name: "Internship" }).check();
+  await form.getByRole("radio", { name: "Remote job" }).check();
   await form.getByRole("checkbox", { name: "Test automation" }).check();
   await form.getByRole("textbox", { name: /Company/ }).fill("Acme");
 
   const message = form.getByLabel("Your message");
-  await expect(message).toHaveValue(/at Acme.*internship.*test automation/);
+  await expect(message).toHaveValue(/at Acme.*remote job.*test automation/);
   const href = await form.getByRole("link", { name: "Send by email" }).getAttribute("href");
   expect(decodeURIComponent(href ?? "")).toContain(await message.inputValue());
 });
