@@ -51,7 +51,7 @@ test("las revisiones avanzan solas, y escoger una las detiene", async ({ page })
   await page.goto("/#pruebas");
   const checks = page.locator(".checks");
   await checks.scrollIntoViewIfNeeded();
-  await expect(checks.locator('[data-check="integration"]')).toHaveAttribute("open", "", {
+  await expect(checks.locator('[data-check="unit"]')).toHaveAttribute("open", "", {
     timeout: 15_000,
   });
   await checks.locator('[data-check="accessibility"] summary').click();

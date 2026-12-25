@@ -32,7 +32,7 @@ export const resume = {
           projectId: "tienda",
           role: both("Desarrollador Full Stack", "Full-Stack Developer"),
           text: both(
-            "Lancé la tienda en línea de un negocio de impresoras con **99 o más en Lighthouse** en rendimiento, accesibilidad y SEO, al construirla completa, del catálogo al panel. Protegí cada versión con **más de 1.400 pruebas automáticas** en CI/CD.",
+            "Lancé la tienda en línea de un negocio de impresoras con **99 o más en Lighthouse** en rendimiento, accesibilidad y SEO, al construirla completa. Protegí cada versión con **más de 1.400 pruebas automáticas** en CI/CD.",
             "Launched a printer retailer’s online store with **Lighthouse scores of 99+** in performance, accessibility and SEO by building it end to end: catalog, WhatsApp orders, database and admin panel. Protected every release with **1,400+ automated tests** by running them in CI/CD.",
           ),
           stack: "TypeScript, React, Next.js, PostgreSQL, Playwright, Vitest, GitHub Actions",
@@ -69,6 +69,15 @@ export const resume = {
           stack: "Python, FastAPI, PostgreSQL, Docker, Kubernetes, Prometheus, Grafana",
         },
         {
+          projectId: "cocina-compartida",
+          role: both("Pruebas (QA)", "QA Automation"),
+          text: both(
+            "Cubrí una plataforma web con **más de 550 pruebas automáticas**, al diseñar los casos y programar las unitarias, de API, seguridad y con IA.",
+            "Covered 5 features of a web platform with **550+ automated tests** by designing the cases first, then coding unit, API, regression, security and AI-based tests.",
+          ),
+          stack: "Cypress, Jest, Jasmine, pytest, Gherkin, Postman, Stagehand, DeepEval",
+        },
+        {
           projectId: "xwiki",
           role: both("Pruebas (QA)", "QA Automation"),
           text: both(
@@ -76,18 +85,6 @@ export const resume = {
             "Reached **100% test coverage** and **A ratings in SonarQube** on my part of a Java platform by writing 30 unit, BDD and end-to-end tests for its REST API.",
           ),
           stack: "JUnit, Cucumber, Playwright, Cypress, SonarQube, Jenkins",
-        },
-        {
-          projectId: "landingforge",
-          role: both("Desarrollador Full Stack", "Full-Stack Developer"),
-          text: both(
-            "Entregué una app con IA que convierte la foto de un producto en una página de venta de **hasta 9 secciones**, al construir su plataforma inicial.",
-            "Delivered an AI app that turns a product photo into a sales page of **up to 9 sections** by building its initial platform and bilingual website.",
-          ),
-          stack: both(
-            "TypeScript, React, Next.js, API de Gemini",
-            "TypeScript, React, Next.js, Gemini API",
-          ),
         },
       ],
     },
@@ -100,8 +97,8 @@ export const resume = {
     {
       label: both("Formación", "Education"),
       value: both(
-        "Ingeniería de Sistemas, Universidad de Medellín, 2023 a 2027, en curso",
-        "Systems Engineering, Universidad de Medellín, 2023 to 2027, in progress",
+        "Ingeniería de Sistemas, Universidad de Medellín, 2023 a 2027, en curso. Último semestre: 4,67 de 5",
+        "Systems Engineering, Universidad de Medellín, 2023 to 2027, in progress. Last semester: 4.67 of 5",
       ),
     },
     {
@@ -141,8 +138,8 @@ export const resume = {
     {
       label: both("Pruebas (QA)", "Testing (QA)"),
       value: both(
-        "Playwright, Cypress, JUnit, Vitest, Cucumber (BDD), pruebas de API, SonarQube",
-        "Playwright, Cypress, JUnit, Vitest, Cucumber (BDD), API testing, SonarQube",
+        "Playwright, Cypress, Jest, JUnit, pytest, Cucumber (BDD), Postman, SonarQube, pruebas de API y con IA",
+        "Playwright, Cypress, Jest, JUnit, pytest, Cucumber (BDD), Postman, SonarQube, API and AI-based testing",
       ),
     },
     {

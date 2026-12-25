@@ -20,6 +20,22 @@ export const quality: ChecksContent = {
   usedIn: both("Lo hice en", "I did it in"),
   checks: [
     {
+      id: "design",
+      name: both("Diseño de casos", "Test design"),
+      question: both("¿Qué debería pasar en cada caso?", "What should happen in each case?"),
+      text: both(
+        "Antes de automatizar escribo los casos. Con caja negra miro lo que ve el usuario, y con caja blanca recorro cada camino del código.",
+        "Before automating, I write the cases. Black-box ones cover what users see, and white-box ones follow every path in the code.",
+      ),
+      marks: [[21.2, 1.2, 43.2, 6.2]],
+      cases: [
+        both("Busca «Tacos» y solo salen tacos", "Search “Tacos” and only tacos come up"),
+        both("Busca algo que no existe y lo dice", "Search for nothing real and it says so"),
+        both("Un diagrama y todos sus caminos", "One diagram, and every path through it"),
+      ],
+      projectIds: ["cocina-compartida", "xwiki"],
+    },
+    {
       id: "unit",
       name: both("Unitarias", "Unit"),
       question: both("¿Cada pieza hace bien su trabajo?", "Does each piece do its job?"),
@@ -98,19 +114,51 @@ export const quality: ChecksContent = {
       projectIds: ["tienda", "xwiki", "cocina-compartida", "portafolio"],
     },
     {
+      id: "regression",
+      name: both("Regresión", "Regression"),
+      question: both("¿Lo que servía sigue sirviendo?", "Does what worked still work?"),
+      text: both(
+        "Un arreglo puede dañar otra cosa. Por eso repito las pruebas de siempre después de cada cambio.",
+        "A fix can break something else, so I run the same tests again after every change.",
+      ),
+      marks: [[1.6, 10.8, 96.8, 81.2]],
+      cases: [
+        both("Al recargar, el «me gusta» sigue ahí", "After a reload, the like is still there"),
+        both("Los «me gusta» nunca bajan de cero", "Likes never drop below zero"),
+        both("Al quitar el filtro, vuelve todo", "Clear the filter and everything comes back"),
+      ],
+      projectIds: ["cocina-compartida", "tienda"],
+    },
+    {
+      id: "security",
+      name: both("Seguridad", "Security"),
+      question: both("¿Aguanta si alguien la ataca?", "Does it hold up under attack?"),
+      text: both(
+        "Hago lo que haría alguien con malas intenciones: meter código en el buscador, usar una sesión falsa o cambiar algo que no es mío.",
+        "I do what someone with bad intentions would: put code in the search box, use a fake session or change what isn’t mine.",
+      ),
+      marks: [[21.2, 1.2, 43.2, 6.2]],
+      cases: [
+        both("El código en el buscador no se ejecuta", "Code in the search box doesn’t run"),
+        both("Con una sesión falsa, no deja entrar", "A fake session is turned away"),
+        both("Editar lo de otra persona da error 403", "Editing someone else’s data gives a 403"),
+      ],
+      projectIds: ["cocina-compartida"],
+    },
+    {
       id: "ai",
       name: both("Con inteligencia artificial", "With AI"),
       question: both("¿Se entiende sin instrucciones?", "Is it clear without instructions?"),
       text: both(
-        "Con Stagehand le digo a la IA qué hacer en una frase y ella busca cómo. También le pido casos que se me hayan pasado.",
-        "With Stagehand I tell the AI what to do in one sentence and it finds how. I also ask it for cases I missed.",
+        "Con Stagehand le digo a la IA qué hacer en una frase y ella busca cómo. Con DeepEval, un modelo Llama califica si el contenido es fiel, viene al caso y no ofende.",
+        "With Stagehand I tell the AI what to do in one sentence and it finds how. With DeepEval, a Llama model grades whether content is faithful, relevant and inoffensive.",
       ),
       marks: [[56.4, 67.4, 18.6, 6.7]],
       cases: [
         both("«Haz clic en el botón para iniciar sesión»", "“Click the button to log in”"),
         both(
-          "Encuentra en pantalla el dato recién creado",
-          "Finds the newly created record on screen",
+          "Los pasos de la receta usan sus ingredientes",
+          "The recipe’s steps use its ingredients",
         ),
         both(
           "Propuso un caso que no tenía y lo agregué",
@@ -131,7 +179,7 @@ export const quality: ChecksContent = {
       cases: [
         both("Leer un dato tarda menos de 2 segundos", "Reading a record takes under 2 seconds"),
         both("Leer la lista tarda menos de 2 segundos", "Reading the list takes under 2 seconds"),
-        both("El promedio de 10 lecturas también", "So does the average of 10 reads"),
+        both("La lista sale en una sola consulta", "The list comes from a single query"),
       ],
       projectIds: ["xwiki", "cocina-compartida"],
     },

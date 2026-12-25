@@ -78,6 +78,13 @@ export const education: EducationContent = {
   ),
   facts: [
     {
+      label: both("Promedio del último semestre", "Last semester’s average"),
+      value: both(
+        "4,67 de 5, con 5,0 en Redes y 4,9 en Análisis Predictivo de Datos",
+        "4.67 out of 5, with 5.0 in Networking and 4.9 in Predictive Data Analysis",
+      ),
+    },
+    {
       label: both("En curso", "In progress"),
       value: both("Certificación de inglés B2", "B2 English certification"),
     },

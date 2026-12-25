@@ -35,15 +35,12 @@ try {
     });
     await page.goto(`http://localhost:4623/resume.html?lang=${language}`);
     await page.waitForSelector("[data-ready]");
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    if (height > 1056) throw new Error(`La hoja de vida (${language}) se pasa de una página.`);
     await page.screenshot({ path: join(PUBLIC, content.preview[language]), quality: 82 });
-    await page.pdf({
-      path: join(PUBLIC, content.file[language]),
-      printBackground: true,
-      preferCSSPageSize: true,
-      tagged: true,
-    });
+    const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: true });
+    // En pantalla puede medir una hoja e imprimir dos: se cuentan las del PDF.
+    const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length;
+    if (pages !== 1) throw new Error(`La hoja de vida (${language}) tiene ${pages} páginas.`);
+    await writeFile(join(PUBLIC, content.file[language]), pdf);
   }
   await writeFile(VERSION_FILE, `${await resumeVersion(renderResume)}\n`);
 } finally {
