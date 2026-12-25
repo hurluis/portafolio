@@ -78,9 +78,15 @@ function drawingFigure({ id, height, pieces, arrows }: Drawing, t: Translator): 
         <path d="M0 0 10 5 0 10z" />
       </marker>
       ${arrows.map(([from, to]) => {
-        const line = route(areaOf(from), areaOf(to));
+        const start = areaOf(from);
+        const line = route(start, areaOf(to));
         return html`<path d="${line}" marker-end="url(#${tip})" />
-          <path class="drawing__pulse" d="${line}" pathLength="1" />`;
+          <path
+            class="drawing__pulse"
+            style="--i: ${(start[1] / 100).toFixed(1)}"
+            d="${line}"
+            pathLength="1"
+          />`;
       })}
     </svg>
     <ul>
@@ -95,7 +101,7 @@ export const drawingsSection = (content: DrawingsContent, t: Translator): Markup
     <div class="wide">
       <h2>${t(content.title)}</h2>
       <p class="lead">${t(content.lead)}</p>
-      <div class="drawings">
+      <div class="drawings" data-reveal>
         ${content.drawings.map(
           (drawing, index) =>
             html`<details name="drawing" id="${drawing.id}" ${index === 0 && html`open`}>

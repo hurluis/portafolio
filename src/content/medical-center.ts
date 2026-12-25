@@ -106,12 +106,12 @@ const context: Drawing = {
   ],
 };
 
-const ROW = [450, 531, 612, 693, 774, 855] as const;
-const service = (id: string, row: number, name: Text) => part(id, [330, row, 280, 66], name);
+const ROW = [450, 542, 634, 726, 818, 910] as const;
+const service = (id: string, row: number, name: Text) => part(id, [286, row, 258, 78], name);
 const adapter = (id: string, row: number) =>
-  focus(id, [656, row + 8, 116, 50], both("Adaptador", "Adapter"));
+  focus(id, [584, row + 10, 166, 58], both("Adaptador", "Adapter"));
 const external = (id: string, row: number, name: Text, detail?: Text) =>
-  outside(id, [800, row, 200, 66], name, detail);
+  outside(id, [778, row, 222, 78], name, detail);
 
 const inside: Drawing = {
   id: "plano-por-dentro",
@@ -139,7 +139,7 @@ const inside: Drawing = {
     "Para técnicos: nivel 2 del modelo C4, contenedores. Microservicios con una base de datos cada uno, eventos en Kafka y una capa anticorrupción frente a los dos sistemas heredados.",
     "For engineers: C4 model level 2, containers. Microservices with a database each, Kafka events and an anti-corruption layer in front of the two legacy systems.",
   ),
-  height: 1130,
+  height: 1250,
   pieces: [
     person("patient", [0, 0, 313, 80], PATIENT),
     person("professional", [343, 0, 314, 80], PROFESSIONAL),
@@ -158,17 +158,17 @@ const inside: Drawing = {
     ),
     frame(
       "services",
-      [0, 398, 632, 545],
+      [0, 398, 558, 612],
       both("Diez servicios, cada uno en su contenedor", "Ten services, each in its own container"),
     ),
-    part("patients", [22, 450, 280, 80], both("Pacientes", "Patients")),
-    part("appointments", [22, 547, 280, 80], both("Citas", "Appointments")),
-    part("care", [22, 645, 280, 80], both("Atención médica", "Medical care")),
-    part("chronic", [22, 743, 280, 80], both("Pacientes crónicos", "Chronic patients")),
-    part("analytics", [22, 841, 280, 80], both("Analítica e IA", "Analytics and AI")),
+    part("patients", [14, 450, 258, 92], both("Pacientes", "Patients")),
+    part("appointments", [14, 561, 258, 92], both("Citas", "Appointments")),
+    part("care", [14, 673, 258, 92], both("Atención médica", "Medical care")),
+    part("chronic", [14, 784, 258, 92], both("Pacientes crónicos", "Chronic patients")),
+    part("analytics", [14, 896, 258, 92], both("Analítica e IA", "Analytics and AI")),
     service("identity", ROW[0], both("Identidad", "Identity")),
-    part("prescriptions", [330, ROW[1], 280, 66], both("Recetas", "Prescriptions")),
-    part("invoicing", [330, ROW[2], 280, 147], both("Facturación", "Billing")),
+    part("prescriptions", [286, ROW[1], 258, 78], both("Recetas", "Prescriptions")),
+    part("invoicing", [286, ROW[2], 258, 170], both("Facturación", "Billing")),
     service("exchange", ROW[4], both("Interoperabilidad", "Interoperability")),
     service("notifications", ROW[5], both("Avisos", "Notifications")),
     adapter("medicines-adapter", ROW[1]),
@@ -179,21 +179,22 @@ const inside: Drawing = {
     external("payments", ROW[3], both("Pagos", "Payments")),
     external("hospitals", ROW[4], both("Hospitales", "Hospitals"), "HL7 / FHIR"),
     external("messages", ROW[5], both("Mensajes", "Messages")),
+    frame("data", [0, 1070, 1000, 180], both("Datos y avisos", "Data and events")),
     part(
       "database",
-      [0, 1010, 313, 120],
+      [16, 1124, 300, 110],
       "PostgreSQL",
       both("Una base por servicio", "One database per service"),
     ),
     part(
       "events",
-      [343, 1010, 314, 120],
+      [350, 1124, 300, 110],
       "Kafka",
       both("Avisos entre servicios", "Service events"),
     ),
     part(
       "lake",
-      [687, 1010, 313, 120],
+      [684, 1124, 300, 110],
       "Amazon S3",
       both("Historial para analizar", "History for analytics"),
     ),
@@ -214,9 +215,7 @@ const inside: Drawing = {
     ["invoicing", "payments"],
     ["exchange", "hospitals"],
     ["notifications", "messages"],
-    ["services", "database"],
-    ["services", "events"],
-    ["services", "lake"],
+    ["services", "data"],
   ],
 };
 
