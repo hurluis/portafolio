@@ -1,0 +1,134 @@
+header {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -2.5rem;
+  background: linear-gradient(rgb(11 12 13 / 0.72), rgb(11 12 13 / 0));
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.header--solid,
+html:not(.has-3d) header {
+  border-color: var(--line);
+  background: var(--page);
+}
+.header--solid::before {
+  opacity: 0;
+}
+.skip {
+  position: absolute;
+  z-index: 4;
+  top: -5rem;
+  left: var(--gutter);
+  padding: 0.7rem 1.2rem;
+  border-radius: 99px;
+  background: var(--text);
+  color: var(--page);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand img {
+  width: 2.25rem;
+  border-radius: 50%;
+}
+.header__sections {
+  display: flex;
+  gap: 1.5rem;
+}
+.header__sections a {
+  padding: 0.7rem 0;
+  font-size: 0.97rem;
+  text-decoration: none;
+}
+.header__contact {
+  display: flex;
+  font-size: 1.05rem;
+}
+.header__language {
+  min-height: 2.75rem;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--text-quiet);
+  font-size: 0.97rem;
+  cursor: pointer;
+}
+.header__menu {
+  display: none;
+  margin-right: -0.7rem;
+  font-size: 1.25rem;
+}
+.drawer {
+  position: fixed;
+  inset: var(--bar) 0 auto;
+  width: 100%;
+  max-width: none;
+  padding: 0.5rem var(--gutter) 1.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+  color: inherit;
+}
+.drawer nav {
+  display: grid;
+}
+.drawer nav a {
+  padding: 0.75rem 0;
+  font-size: 1.35rem;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .header__sections a:hover {
+    text-decoration: underline;
+  }
+  .header__language:hover {
+    color: var(--text);
+  }
+}
+@media (max-width: 1120px) {
+  .header__sections {
+    display: none;
+  }
+  .header__menu {
+    display: grid;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    gap: 0.6rem;
+  }
+  .header__contact a:not([data-channel="email"]) {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .brand span {
+    display: none;
+  }
+}

@@ -1,0 +1,177 @@
+.lights {
+  margin: 2rem 0 1.4rem;
+}
+.lights > p:first-child {
+  margin-bottom: 0.7rem;
+  color: var(--text-quiet);
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.area {
+  padding: 1.4rem 1.2rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+/* Cada panel tiene las columnas justas para que sus filas queden llenas. */
+@media (min-width: 1021px) {
+  .area--web {
+    --columns: 5;
+    grid-column: span 7;
+  }
+  .area--testing {
+    --columns: 4;
+    grid-column: span 5;
+  }
+  .area--infrastructure {
+    --columns: 3;
+    grid-row: span 2;
+    grid-column: span 4;
+  }
+  .area--databases,
+  .area--architecture {
+    --columns: 5;
+    grid-column: span 8;
+  }
+  .area--ai {
+    --columns: 2;
+    grid-column: span 4;
+  }
+  .area--commerce {
+    --columns: 6;
+    grid-column: span 8;
+  }
+}
+.area h3 {
+  margin: 0 0.4rem 1rem;
+}
+.area > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, auto-fill), minmax(5rem, 1fr));
+  gap: 0.6rem 0;
+}
+
+/* Cada tecnología es un disco del muro: una cara oscura y otra encendida. */
+.technology {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem 0.2rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  perspective: 22rem;
+}
+.flip {
+  position: relative;
+  width: 3.6rem;
+  height: 3.6rem;
+  transform-style: preserve-3d;
+  transition: rotate 0.55s var(--ease-out) calc(var(--i) * 14ms);
+}
+.flip__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #2b2e31, #1b1d1f 70%);
+  box-shadow: inset 0 0 0 1px #35383b;
+  font-size: 1.4rem;
+  backface-visibility: hidden;
+}
+.flip__face--lit {
+  background: radial-gradient(circle at 35% 25%, #f7f4ec, #dcd7ca 80%);
+  box-shadow: none;
+  color: #131415;
+  rotate: 1 1 0 180deg;
+}
+[data-lit] .flip,
+li:has(:popover-open) .flip {
+  rotate: 1 1 0 180deg;
+}
+[data-filtering] li:not([data-lit]) .technology {
+  color: var(--text-quiet);
+}
+[data-filtering] li:not([data-lit]) .flip__face {
+  background: #191b1d;
+  color: #6d7073;
+}
+
+/* Proyectos donde se usó: junto al disco, o abajo en pantallas pequeñas. */
+.evidence {
+  inset: auto 1rem 1rem;
+  width: min(19rem, calc(100vw - 2rem));
+  margin: 0 auto;
+  padding: 1.1rem 1.3rem 0.9rem;
+  border: 1px solid #44474a;
+  border-radius: var(--radius);
+  background: #1c1e20;
+  box-shadow: 0 1.2rem 3rem rgb(0 0 0 / 0.45);
+  color: var(--text);
+  font-size: 0.97rem;
+  transition:
+    opacity 0.16s,
+    translate 0.16s var(--ease-out),
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+.evidence:not(:popover-open) {
+  opacity: 0;
+  translate: 0 0.4rem;
+}
+@starting-style {
+  .evidence:popover-open {
+    opacity: 0;
+    translate: 0 0.4rem;
+  }
+}
+.evidence p {
+  color: var(--text-quiet);
+}
+.evidence a {
+  display: block;
+  padding: 0.6rem 0;
+  line-height: 1.35;
+}
+@supports (position-area: block-end) {
+  @media (min-width: 641px) {
+    .evidence {
+      inset: auto;
+      margin: 0.3rem;
+      position-area: block-end;
+      position-try-fallbacks:
+        flip-block,
+        block-end span-inline-start,
+        block-end span-inline-end;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .technology:hover {
+    background: rgb(237 237 236 / 0.07);
+  }
+}
+@media (max-width: 1020px) {
+  .area {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 480px) {
+  .area {
+    padding-inline: 0.7rem;
+  }
+  .technology {
+    font-size: 0.875rem;
+  }
+}

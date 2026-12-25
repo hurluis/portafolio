@@ -1,0 +1,189 @@
+@font-face {
+  font-family: Archivo;
+  src: url("/fonts/Archivo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Lo que se toca es redondo, como los discos del muro. Lo que se mira tiene esquinas de 10px. */
+:root {
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+  --page: #0b0c0d;
+  --raised: #141517;
+  --line: #292b2e;
+  --edge: #55585c;
+  --text: #ededec;
+  --text-soft: #c3c5c7;
+  --text-quiet: #a3a5a8;
+  --radius: 10px;
+  --gutter: max(clamp(1.25rem, 4.5vw, 4.5rem), calc((100vw - 90rem) / 2));
+  --bar: 4rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--page);
+  scroll-behavior: smooth;
+  scrollbar-color: #3a3d40 var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  color: var(--text);
+  caret-color: var(--text);
+  font:
+    400 1.0625rem/1.55 Geist,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--text);
+  color: var(--page);
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+.caption h3,
+.figure-title {
+  font-family: Archivo, sans-serif;
+  font-stretch: 116%;
+  font-weight: 640;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 14ch;
+  font-size: clamp(2.05rem, 4.1vw, 3.6rem);
+}
+h2 {
+  font-size: clamp(1.8rem, 3.3vw, 2.9rem);
+}
+h3,
+h4 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.subtitle {
+  font:
+    620 clamp(1.3rem, 2vw, 1.7rem)/1.2 Archivo,
+    sans-serif;
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+}
+p {
+  text-wrap: pretty;
+}
+.lead {
+  max-width: 54ch;
+  margin-top: 0.9rem;
+  color: #cfd0d2;
+  font-size: clamp(1.1rem, 1.5vw, 1.22rem);
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+dt,
+figcaption,
+.note {
+  color: var(--text-quiet);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+dd,
+figure {
+  margin: 0;
+}
+figcaption {
+  margin-top: 0.8rem;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #6b6d70;
+  text-underline-offset: 0.22em;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las secciones con contenido suben como un telón sobre la escena anterior. */
+main {
+  position: relative;
+  z-index: 1;
+}
+.solid {
+  position: relative;
+  padding: clamp(5rem, 10vw, 8.5rem) 0;
+  background: var(--page);
+}
+.has-3d .scene + .solid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 100lvh;
+}
+main > .solid + .solid {
+  padding-top: 0;
+  scroll-margin-top: 7rem;
+}
+.wide {
+  padding: 0 var(--gutter);
+}
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+}

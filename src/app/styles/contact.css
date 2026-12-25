@@ -1,0 +1,151 @@
+.channels {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 0.9rem;
+  margin: 2.2rem 0 clamp(3.5rem, 7vw, 6rem);
+}
+.channel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: var(--raised);
+  transition: background-color 0.2s;
+}
+.channel > a {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.channel > a .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-bottom: 1.6rem;
+}
+.channel b {
+  font:
+    620 1.3rem/1.25 Archivo,
+    sans-serif;
+  font-stretch: 110%;
+}
+.channel span {
+  color: var(--text-quiet);
+}
+.channel [data-address] {
+  font-size: clamp(0.8rem, 3.8vw, 1.0625rem);
+}
+.channel--main {
+  background: var(--text);
+  color: var(--page);
+}
+.channel--main span {
+  color: #3f4246;
+}
+.channel--main :focus-visible {
+  outline-color: var(--page);
+  outline-offset: -4px;
+}
+.channel--main .text-button {
+  position: absolute;
+  top: 0.9rem;
+  right: 1.5rem;
+  font-size: 0.95rem;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+/* El mensaje se queda a la vista mientras se marcan las opciones. */
+.letter {
+  position: sticky;
+  top: calc(var(--bar) + 1.5rem);
+}
+.composer .lead {
+  margin: 0.6rem 0 1.6rem;
+  font-size: 1.0625rem;
+}
+fieldset {
+  min-width: 0;
+  margin-top: 1.9rem;
+  padding: 0;
+  border: 0;
+}
+legend,
+.field > span {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-weight: 550;
+}
+.field {
+  display: block;
+}
+fieldset + .field {
+  max-width: 26rem;
+  margin-top: 1.9rem;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.45rem;
+  background: rgb(11 12 13 / 0.72);
+  font-size: 1rem;
+}
+.field textarea {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius);
+  line-height: 1.55;
+  field-sizing: content;
+  min-height: 13rem;
+  resize: vertical;
+}
+.letter .row {
+  margin-top: 1rem;
+}
+.letter .note {
+  min-height: 1.5em;
+  margin-top: 0.9rem;
+}
+
+@media (hover: hover) {
+  .channel:not(.channel--main):hover {
+    background: #1d1f21;
+  }
+  .channel--main:hover {
+    background: #fff;
+  }
+}
+@media (max-width: 1020px) {
+  .channels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .channel--main {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 820px) {
+  .composer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .letter {
+    position: static;
+  }
+}
+@media (max-width: 480px) {
+  .channel > a {
+    padding: 1.2rem;
+  }
+  .channel > a .icon {
+    margin-bottom: 1.2rem;
+  }
+}
