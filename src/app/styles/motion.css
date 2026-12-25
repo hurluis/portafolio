@@ -14,8 +14,7 @@
     animation: check-time 6s linear both;
   }
   [data-stopped] .check__timer,
-  [data-away] .check__timer,
-  .checks:hover .check__timer {
+  [data-away] .check__timer {
     animation-play-state: paused !important;
   }
   [data-stopped] .check__timer {

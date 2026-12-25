@@ -46,6 +46,23 @@ test("los planos del centro médico se abren uno a la vez", async ({ page }) => 
     .toBeLessThan(4);
 });
 
+test("el encabezado dice en qué sección se va", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const here = page.locator("[data-here]");
+  const current = page.locator('.header__sections [aria-current="true"]');
+  await expect(here).toHaveText("");
+  for (const [section, name] of [
+    [".checks", "Testing"],
+    ["#ventas", "Commerce"],
+    ["#planos", "Architecture"],
+  ] as const) {
+    await page.locator(section).evaluate((element) => element.scrollIntoView());
+    await expect(current).toHaveText(name);
+    if (isMobile) await expect(here).toBeVisible();
+    await expect(here).toHaveText(name);
+  }
+});
+
 test("filtra los proyectos por tipo", async ({ page }) => {
   await page.goto("/#proyectos");
   const visible = page.locator(".project:visible");

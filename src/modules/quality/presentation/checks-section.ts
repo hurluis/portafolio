@@ -90,10 +90,10 @@ export function checksSection(
           ${checks.map((check, index) => inspection(check, index, t))}
         </div>
         <div class="checks__list">
-          ${checks.map(row)}
           <button type="button" class="text-button" data-play="${t(deps.labels.play)}" hidden>
             ${t(deps.labels.pause)}
           </button>
+          ${checks.map(row)}
         </div>
       </div>
     </div>
@@ -102,7 +102,8 @@ export function checksSection(
 
 /**
  * El tiempo de cada revisión lo lleva la animación de su barra: al terminar, se abre la siguiente.
- * Escoger una con la mano detiene el avance, y con menos movimiento nunca empieza.
+ * Escoger una con la mano detiene el avance hasta que la persona vuelva a la sección. Con menos
+ * movimiento nunca empieza.
  */
 export function mountChecks(root: ParentNode, still: boolean, signal: AbortSignal): void {
   const section = find(".checks", root);
@@ -133,9 +134,14 @@ export function mountChecks(root: ParentNode, still: boolean, signal: AbortSigna
 
   if (still) return;
   button.hidden = false;
-  button.addEventListener("click", () => stop(!section.hasAttribute("data-stopped")));
+  let paused = false;
+  button.addEventListener("click", () => {
+    paused = !section.hasAttribute("data-stopped");
+    stop(paused);
+  });
   stop(false);
-  observe([section], { signal, threshold: 0.35 }, ({ isIntersecting }) =>
-    section.toggleAttribute("data-away", !isIntersecting),
-  );
+  observe([section], { signal, threshold: [0, 0.35] }, ({ isIntersecting, intersectionRatio }) => {
+    section.toggleAttribute("data-away", intersectionRatio < 0.35);
+    if (!isIntersecting) stop(paused);
+  });
 }
