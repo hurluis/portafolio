@@ -167,3 +167,127 @@
     font-size: 0.97rem;
   }
 }
+
+/* Recuento: una ficha por prueba, y a su lado la lista que las enciende. */
+.tally {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  margin-top: clamp(1.8rem, 3vw, 2.8rem);
+}
+.tally__tiles {
+  position: sticky;
+  top: calc(var(--bar) + 2rem);
+  width: 100%;
+}
+.tally__tiles path {
+  fill: #2f3235;
+  transition: fill 0.35s;
+}
+.tally__tiles path:nth-of-type(even) {
+  fill: #3e4144;
+}
+.tally__tiles path[data-lit] {
+  fill: var(--text);
+}
+.tally details {
+  border-top: 1px solid var(--line);
+}
+.tally details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.tally summary {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  gap: 0 0.8rem;
+  align-items: baseline;
+  padding: 0.72rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+.tally summary::-webkit-details-marker {
+  display: none;
+}
+.tally data {
+  font:
+    620 1.3rem/1.2 Archivo,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tally summary b {
+  font-weight: 600;
+}
+.tally summary span {
+  color: var(--text-quiet);
+  font-size: 0.97rem;
+  text-align: right;
+}
+.tally h3 {
+  margin: 2.6rem 0 0.8rem;
+}
+.tally__open {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  padding: 0.1rem 0 1.5rem 4.2rem;
+}
+.tally__open p {
+  max-width: 52ch;
+  color: var(--text-soft);
+}
+.tally__open ul {
+  display: grid;
+  gap: 0.45rem;
+}
+.tally__open li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  line-height: 1.4;
+}
+.tally__open .icon {
+  flex: none;
+  translate: 0 0.12em;
+}
+.tally__open a {
+  padding: 0.3rem 0;
+}
+.tally details::details-content {
+  overflow: clip;
+  block-size: 0;
+  opacity: 0;
+  transition:
+    block-size 0.28s var(--ease-out),
+    opacity 0.2s,
+    content-visibility 0.28s allow-discrete;
+}
+.tally details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+@media (max-width: 1020px) {
+  /* Una franja baja que se queda arriba, para ver cuáles se encienden al abrir cada tipo. */
+  .tally {
+    display: block;
+  }
+  .tally__tiles {
+    z-index: 1;
+    top: var(--bar);
+    height: 8.5rem;
+    padding: 0.8rem 0;
+    background: var(--page);
+  }
+}
+@media (max-width: 640px) {
+  .tally summary {
+    grid-template-columns: 2.9rem minmax(0, 1fr);
+  }
+  .tally summary span {
+    grid-column: 2;
+    text-align: left;
+  }
+  .tally__open {
+    padding-left: 3.7rem;
+  }
+}

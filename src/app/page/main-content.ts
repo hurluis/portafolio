@@ -6,7 +6,7 @@ import { landingforge } from "@/content/landingforge";
 import { medicalCenter } from "@/content/medical-center";
 import { profile } from "@/content/profile";
 import { projects, projectsContent } from "@/content/projects";
-import { quality, testRun } from "@/content/quality";
+import { quality, tally, testRun } from "@/content/quality";
 import { resume } from "@/content/resume";
 import { doors, hero, posters, site, wall } from "@/content/site";
 import { blueprints, orderJourney } from "@/content/systems";
@@ -21,7 +21,7 @@ import {
   projectHref,
   projectsSection,
 } from "@/modules/portfolio";
-import { checksSection } from "@/modules/quality";
+import { checksSection, tallySection } from "@/modules/quality";
 import { showcaseSection } from "@/modules/showcase";
 import { caption, captionList, fixedPanel, sceneSection } from "@/modules/stage";
 import { blueprintDetails, drawingsSection } from "@/modules/systems";
@@ -162,7 +162,7 @@ const qualitySection = (t: Translator): Markup => {
       poster: { src: t(posters.tests), alt: "" },
     },
     captionList(testRun.captions, t),
-  )}${checksSection(quality, { projectLink, labels: site.labels }, t)}`;
+  )}${tallySection(tally, t)}${checksSection(quality, { projectLink, labels: site.labels }, t)}`;
 };
 
 const workSection = (t: Translator): Markup =>

@@ -13,7 +13,7 @@ import {
   sessionActivityCache,
   showLatestWork,
 } from "@/modules/portfolio";
-import { mountChecks } from "@/modules/quality";
+import { mountChecks, mountTally } from "@/modules/quality";
 import { mountShowcase } from "@/modules/showcase";
 import type { SceneSignal } from "@/modules/stage";
 import type { Language } from "@/shared/kernel/language";
@@ -52,6 +52,7 @@ export function mountPage(
     onVisitorName: (name) => sendToStage({ type: "visitor", name }),
   });
   mountProjects(root, signal);
+  mountTally(root);
   mountChecks(root, still, signal);
   mountShowcase(root, {
     chapters: landingforge.chapters,
