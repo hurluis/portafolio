@@ -1,12 +1,13 @@
 import type { Text, Translator } from "@/shared/kernel/language";
 import { find, findAll } from "@/shared/ui/dom";
-import { buttonLink, icon } from "@/shared/ui/elements";
+import { buttonLink, icon, type ActionLink } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 import {
   projectAnchor,
   type Project,
   type ProjectKind,
+  type ProjectLink,
   type ProjectStatus,
 } from "../domain/project";
 import type { TechnologyArea } from "../domain/technology";
@@ -24,6 +25,7 @@ export interface ProjectsContent {
 export interface ProjectLabels {
   readonly visitSite: Text;
   readonly viewCode: Text;
+  readonly viewDiagram: Text;
 }
 
 const statusDisc = (status: ProjectStatus): Markup =>
@@ -57,6 +59,12 @@ export function projectsSection(
   const tag = (id: string): Markup | null => {
     const technology = technologies.get(id);
     return technology ? html`<li>${icon(technology.icon)}${t(technology.name)}</li>` : null;
+  };
+
+  const linkStyles: Record<ProjectLink["kind"], Omit<ActionLink, "url">> = {
+    site: { label: labels.visitSite },
+    code: { label: labels.viewCode, icon: "github" },
+    diagram: { label: labels.viewDiagram },
   };
 
   const row = (project: Project): Markup =>
@@ -94,11 +102,7 @@ export function projectsSection(
         ${
           project.links.length > 0 &&
           html`<div class="row">
-            ${project.links.map(({ kind, url }) =>
-              kind === "site"
-                ? buttonLink({ label: labels.visitSite, url }, t)
-                : buttonLink({ label: labels.viewCode, url, icon: "github" }, t),
-            )}
+            ${project.links.map(({ kind, url }) => buttonLink({ ...linkStyles[kind], url }, t))}
           </div>`
         }
       </div>

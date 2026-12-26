@@ -5,7 +5,7 @@ export type ProjectKind =
   "web" | "commerce" | "mobile" | "testing" | "infrastructure" | "data" | "design";
 
 export interface ProjectLink {
-  readonly kind: "site" | "code";
+  readonly kind: "site" | "code" | "diagram";
   readonly url: string;
 }
 

@@ -356,11 +356,11 @@ export const projects: readonly Project[] = [
       "Enterprise architecture for a course platform, in four views.",
     ),
     role: both(
-      "Vistas de negocio, de aplicaciones y datos, de tecnología y la consolidada. Ejercicio académico.",
-      "Business, applications and data, technology, and consolidated views. Academic exercise.",
+      "Vistas de negocio, de aplicaciones y datos, de tecnología y la consolidada. Ejercicio académico. El diagrama es la vista de tecnología.",
+      "Business, applications and data, technology, and consolidated views. Academic exercise. The diagram is the technology view, in Spanish.",
     ),
     technologies: ["archimate"],
-    links: [],
+    links: [{ kind: "diagram", url: "images/archimate-technology.jpg" }],
   },
   {
     id: "saint",

@@ -32,6 +32,7 @@ export const site = {
     skip: both("Ir al contenido", "Skip to content"),
     visitSite: both("Ver sitio", "Visit site"),
     viewCode: both("Ver código", "View code"),
+    viewDiagram: both("Ver diagrama", "View diagram"),
     play: both("Reproducir", "Play"),
     pause: both("Pausar", "Pause"),
     email: both("Correo", "Email"),
