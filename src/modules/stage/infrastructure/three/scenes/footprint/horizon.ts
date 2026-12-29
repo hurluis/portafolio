@@ -4,6 +4,7 @@ import { clamp, lerp, progressIn } from "@/shared/kernel/interpolation";
 
 import { NOISE_GLSL } from "../../noise.glsl";
 import { ATMOSPHERE_GLSL } from "./atmosphere.glsl";
+import { CLOUD_GLSL } from "./clouds";
 import { fieldMaterial, type FieldUniforms } from "./field";
 
 export function sky(uniforms: FieldUniforms): THREE.Mesh {
@@ -23,22 +24,29 @@ export function sky(uniforms: FieldUniforms): THREE.Mesh {
           uniform float time;
           ${NOISE_GLSL}
           ${ATMOSPHERE_GLSL}
+          ${CLOUD_GLSL}
+          float lobe(float mu, float g) {
+            return (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5) * .0796;
+          }
           void main() {
-            vec3 dir = normalize(vDirection);
-            vec3 color = skyColor(dir);
+            vec3 dir = normalize(vDirection), color = skyColor(dir);
+            float mu = dot(dir, sun);
+            // Velos altos de hielo, por encima de las nubes con volumen.
             vec2 at = dir.xz / (dir.y + .12);
-            float toSun = pow(max(dot(dir, sun), 0.), 4.), light = mix(.35, 1., day);
+            float veil = smoothstep(.44, .86, fbm(at * vec2(.5, 1.7) + vec2(time * .003, 3.)));
+            veil *= smoothstep(.04, .22, dir.y);
+            color += mix(vec3(.10, .09, .12), vec3(.95, .46, .24), pow(max(mu, 0.), 5.)) * veil * .30 * mix(.12, 1., day);
 
-            float high = smoothstep(.46, .86, fbm(at * vec2(.55, 1.5) + vec2(time * .004, 3.)));
-            high *= smoothstep(.03, .2, dir.y);
-            float bank = smoothstep(.5, .78, fbm(at * vec2(.22, .9) + 11.));
-            bank *= smoothstep(.015, .06, dir.y) * smoothstep(.34, .1, dir.y);
-            vec3 highColor = mix(vec3(.11, .12, .17), vec3(.95, .50, .30), toSun);
-            vec3 bankColor = mix(vec3(.05, .06, .09), vec3(.75, .33, .18), toSun);
-            color = mix(color, highColor * light, high * .42);
-            color = mix(color, bankColor * light, bank * .65);
+            // El disco se apaga hacia el borde, como el de verdad.
+            float disc = smoothstep(.99993, .999955, mu);
+            color += vec3(1., .72, .44) * disc * mix(14., 46., smoothstep(.99993, 1., mu)) * day;
 
-            color += SUNLIGHT * smoothstep(.99986, .99993, dot(dir, sun)) * 26. * day;
+            vec4 cloud = cloudsAt(dir);
+            float glow = lobe(mu, .72) * .5 + lobe(mu, .25) * .9 + lobe(mu, -.2) * .25;
+            vec3 lit = SUNLIGHT * vec3(1., .93, .86) * cloud.r * glow * mix(.3, 7., day);
+            lit += skyBase(normalize(vec3(dir.x, .55, dir.z))) * cloud.g * 1.15;
+            vec3 air = skyBase(normalize(vec3(dir.x, max(dir.y, .05), dir.z)));
+            color = color * cloud.a + mix(air * (1. - cloud.a), lit, cloud.b);
             gl_FragColor = vec4(color, 1.);
           }`,
       },
@@ -103,25 +111,38 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 vWorld, vNormal_;
+        uniform float time;
         ${NOISE_GLSL}
         ${ATMOSPHERE_GLSL}
+        // Relieve que la malla no alcanza a tener: quebradas, copas de árboles y rocas.
+        float relief(vec2 p) {
+          float crest = 1. - abs(noise(p * .23) * 2. - 1.);
+          return crest * crest * 1.7 + fbm(p * .62) * 1.3 + noise(p * 3.1) * .22 + noise(p * 7.3) * .11;
+        }
         void main() {
-          vec2 at = vWorld.xz * 1.1;
-          vec3 bumps = vec3(noise(at), noise(at + 9.), noise(at + 5.)) - .5;
-          vec3 n = normalize(vNormal_ + bumps * .7);
-          float forest = fbm(vWorld.xz * .5);
-          vec3 color = mix(vec3(.010, .028, .017), vec3(.055, .085, .032), forest * n.y);
-          color *= SUNLIGHT * 6. * max(dot(n, sun) + .12, 0.) * day
-            + vec3(.24, .32, .45) * (.5 + .5 * n.y);
-
+          vec2 at = vWorld.xz + vWorld.y * vec2(.31, .47);
           vec3 dir = vWorld - cameraPosition;
-          float distance_ = length(dir);
+          float distance_ = length(dir), e = .10 + distance_ * .0012, here = relief(at);
           dir /= distance_;
-          vec3 air = skyBase(normalize(vec3(dir.x, .035, dir.z)));
-          float mist = 1. - exp(-(distance_ - 20.) * .0072);
-          float low = vWorld.y + (fbm(vWorld.xz * .06) - .5) * 6.;
-          mist = max(mist, (1. - smoothstep(-1.5, 6.5, low)) * .9);
-          gl_FragColor = vec4(mix(color, air * vec3(.72, .82, .88), mist), 1.);
+          vec2 slope = vec2(here - relief(at + vec2(e, 0.)), here - relief(at + vec2(0., e))) / e;
+          vec3 n = normalize(normalize(vNormal_) + vec3(slope.x, 0., slope.y) * .55);
+
+          float bare = smoothstep(.55, .30, n.y + (noise(at * .4) - .5) * .3);
+          vec3 forest = mix(vec3(.007, .017, .010), vec3(.036, .058, .022), noise(at * 3.1) * n.y);
+          vec3 color = mix(forest, vec3(.085, .075, .066), bare * .7);
+          float open = clamp(.35 + here * .28, .25, 1.);
+          float edge = pow(1. - max(dot(n, -dir), 0.), 4.) * pow(max(dot(dir, sun), 0.), 6.);
+          color *= SUNLIGHT * 5. * max(dot(n, sun), 0.) * day * open
+            + skyBase(normalize(n + vec3(0., .6, 0.))) * 2.2 * open;
+          color += SUNLIGHT * edge * .16 * day;
+
+          // Perspectiva aérea: el aire tapa primero lo lejano y se asienta en los valles.
+          vec3 air = skyBase(normalize(vec3(dir.x, max(dir.y, .02) + .30, dir.z)));
+          air += SUNLIGHT * pow(max(dot(dir, sun), 0.), 14.) * .30 * day;
+          float mist = 1. - exp(-max(distance_ - 24., 0.) * .0050);
+          float low = vWorld.y + (fbm(vWorld.xz * .07 + time * vec2(.02, .01)) - .5) * 5.;
+          mist = max(mist, exp(-max(low, 0.) * .42) * .72 * smoothstep(38., 62., distance_));
+          gl_FragColor = vec4(mix(color, air * vec3(.80, .86, .90), mist), 1.);
         }`,
     }),
   );

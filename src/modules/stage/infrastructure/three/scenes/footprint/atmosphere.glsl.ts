@@ -1,22 +1,18 @@
-/** Amanecer con aire húmedo: color del cielo y neblina pegada al suelo, dorada hacia el sol. */
+/** Amanecer con aire húmedo: el cielo ya calculado, las nubes y la neblina pegada al suelo. */
 export const ATMOSPHERE_GLSL = /* glsl */ `
+  uniform sampler2D skyMap;
   uniform vec3 sun;
   uniform float day, haze;
-  const vec3 SUNLIGHT = vec3(1., .60, .31);
+  const vec3 SUNLIGHT = vec3(1., .68, .42);
 
+  // El mapa del cielo guarda más detalle cerca del sol y del horizonte.
   vec3 skyBase(vec3 dir) {
-    float up = max(dir.y, 0.), toSun = max(dot(dir, sun), 0.), near = pow(toSun, 13.);
-    vec3 horizon = mix(vec3(.115, .150, .185), vec3(.62, .33, .16), near * .8 + .1 * day);
-    vec3 middle = mix(vec3(.060, .100, .160), vec3(.17, .17, .21), near);
-    vec3 color = mix(horizon, middle, smoothstep(0., .17, up));
-    color = mix(color, vec3(.022, .042, .09), smoothstep(.08, .75, up));
-    return color * mix(.38, 1., day);
+    float turn = acos(clamp(dot(normalize(dir.xz + 1e-5), normalize(sun.xz)), -1., 1.)) / 3.14159265;
+    return textureLod(skyMap, vec2(sqrt(turn), sqrt(clamp((dir.y + .05) / 1.05, 0., 1.))), 0.).rgb;
   }
-
   vec3 skyColor(vec3 dir) {
     float toSun = max(dot(dir, sun), 0.);
-    float glow = pow(toSun, 20.) * .16 + pow(toSun, 220.) * .7;
-    return skyBase(dir) + SUNLIGHT * glow * mix(.3, 1., day);
+    return skyBase(dir) + SUNLIGHT * (pow(toSun, 60.) * .26 + pow(toSun, 700.) * .9) * mix(.2, 1., day);
   }
 
   vec3 throughAir(vec3 color, vec3 at) {
@@ -25,10 +21,11 @@ export const ATMOSPHERE_GLSL = /* glsl */ `
     dir /= distance_;
     float far = max(distance_ - 3., 0.), k = .42, up = abs(dir.y) < .001 ? .001 : dir.y;
     float low = exp(-max(cameraPosition.y, 0.) * k) * (1. - exp(-far * up * k)) / (up * k);
-    float fog = 1. - exp(-(far * .0075 + low * .034 * haze));
-    vec3 air = skyBase(normalize(vec3(dir.x, max(dir.y, .03), dir.z)));
-    air += SUNLIGHT * pow(max(dot(dir, sun), 0.), 12.) * .07 * day;
-    return mix(color, air * vec3(.66, .74, .78), clamp(fog, 0., 1.));
+    float fog = 1. - exp(-(far * .0030 + low * .012 * haze));
+    // La bruma refleja el cielo de arriba, que es azul, y solo se entibia de cara al sol.
+    vec3 air = skyBase(normalize(vec3(dir.x, max(dir.y, .30), dir.z)));
+    air += SUNLIGHT * pow(max(dot(dir, sun), 0.), 12.) * .10 * day;
+    return mix(color, air * vec3(.74, .80, .84), clamp(fog, 0., 1.));
   }`;
 
 /** El viento cruza el campo en oleadas. */

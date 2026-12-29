@@ -7,6 +7,7 @@ import { ATMOSPHERE_GLSL, WIND_GLSL } from "./atmosphere.glsl";
 import { fieldMaterial, type FieldUniforms } from "./field";
 import { GROUND_GLSL } from "./ground";
 import { valueNoise } from "./horizon";
+import { shoreAt } from "./lake";
 import { stepAt, type Footprints, type Step } from "./trail";
 
 type Vec4 = readonly [number, number, number, number];
@@ -122,8 +123,8 @@ const GRASS_FRAGMENT = /* glsl */ `
     float cloud = .55 + .6 * smoothstep(.28, .66, noise(vWorld.xz * .14 + time * .045));
     float facing = max(dot(n, sun) * .7 + .3, 0.);
     float behind = pow(max(dot(-view, sun), 0.), 3.);
-    vec3 light = SUNLIGHT * mix(1.6, 5., day) * cloud * sunny;
-    vec3 ambient = mix(vec3(.20, .27, .38), vec3(.30, .36, .40), day) * open * (.6 + .4 * n.y);
+    vec3 light = SUNLIGHT * mix(2.6, 5., day) * cloud * sunny;
+    vec3 ambient = mix(vec3(.34, .40, .46), vec3(.32, .38, .44), day) * open * (.6 + .4 * n.y);
     vec3 lit = color * (light * facing * .8 + ambient);
     // Luz que atraviesa la hoja.
     lit += color * vec3(1.35, 1.2, .38) * light * (.16 + 1.15 * behind * (1. - vInFoot * .55)) * up;
@@ -131,6 +132,10 @@ const GRASS_FRAGMENT = /* glsl */ `
     lit += SUNLIGHT * spark * .35 * sunny * day * open;
     gl_FragColor = vec4(throughAir(lit, vWorld), 1.);
   }`;
+
+/** Lo que caería en el agua crece en la orilla. */
+const onLand = (x: number, z: number, chance: number): number =>
+  z > shoreAt(x) ? z : shoreAt(x) + chance * 2.5;
 
 const BLADES_PER_CLUMP = 14;
 
@@ -161,8 +166,9 @@ export function grass(garden: Garden): THREE.Mesh {
   let clump = { x: 0, z: 0, size: 0 };
   function newClump() {
     const depth = random() ** 1.7;
-    const z = 4.4 - depth * 30;
-    const x = (random() - 0.5) * (upright ? 5 + depth * 22 : 13 + depth * 42);
+    const reach = 4.4 - depth * 21;
+    const x = (random() - 0.5) * (upright ? 5 + depth * 16 : 13 + depth * 34);
+    const z = onLand(x, reach, random());
     const patch = 0.55 + valueNoise(x * 0.55 + 9, z * 0.55) * 0.95;
     return { x, z, size: patch * (0.85 + random() * 0.3) + depth * 0.25 };
   }
@@ -343,7 +349,9 @@ export function spikes({ uniforms, random, compact }: Garden): THREE.Mesh {
     spikeShape(),
     compact ? 260 : 800,
     () => {
-      const [x, z] = openField(random, 1.3, 7);
+      const [side, z] = openField(random, 1.3, 7);
+      // Por aquí pasa la cámara: una espiga pegada al lente taparía todo.
+      const x = z > -1.6 && side > -0.6 && side < 1.6 ? side + 2.4 : side;
       const patch = 0.7 + valueNoise(x * 0.4, z * 0.4 + 5) * 0.7;
       const size = (0.42 + random() * 0.34) * patch;
       const birth = bloomTime(x, z, random()) + 0.05;
@@ -358,7 +366,8 @@ export function spikes({ uniforms, random, compact }: Garden): THREE.Mesh {
 
 const openField = (random: Random, density: number, width: number): readonly [number, number] => {
   const depth = random() ** density;
-  return [(random() - 0.5) * (width + depth * 24), 0.9 - depth * 17];
+  const x = (random() - 0.5) * (width + depth * 24);
+  return [x, onLand(x, 0.9 - depth * 14, random())];
 };
 
 export function flowers(garden: Garden): THREE.Mesh {
@@ -434,13 +443,13 @@ export function flowers(garden: Garden): THREE.Mesh {
   );
 }
 
-/** Polen que brilla contra el sol. */
+/** Polen: miles de motas que el viento arremolina y que se encienden contra el sol. */
 export function pollen({ uniforms, random, compact }: Garden): THREE.Points {
-  const count = compact ? 70 : 220;
+  const count = compact ? 260 : 1100;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++)
     positions.set(
-      [(random() - 0.5) * 12, random() * random() * 2.6 + 0.08, 3 - random() * 15],
+      [(random() - 0.5) * 16, random() * random() * 3 + 0.08, 3 - random() * 17],
       i * 3,
     );
   const points = new THREE.Points(
@@ -453,14 +462,16 @@ export function pollen({ uniforms, random, compact }: Garden): THREE.Points {
           varying float vAlpha;
           varying vec3 vWorld;
           void main() {
-            vec3 at = position;
-            at.x += sin(time * .3 + position.z * 3.) * .4 + time * .07;
-            at.x = mod(at.x + 6., 12.) - 6.;
-            at.y += sin(time * .5 + position.x * 5.) * .16;
+            float seed = fract(position.x * 7.13 + position.z * 3.71);
+            vec3 q = position * 1.3 + time * vec3(.10, .06, .08);
+            vec3 at = position + vec3(sin(q.z) + cos(q.y), sin(q.x) + cos(q.z), sin(q.y) + cos(q.x)) * vec3(.32, .13, .32);
+            at.x = mod(at.x + time * (.08 + seed * .16) + 8., 16.) - 8.;
+            at.y += sin(time * (.4 + seed) + seed * 40.) * .06;
             vWorld = at;
             vec4 view = viewMatrix * vec4(at, 1.);
-            vAlpha = smoothstep(.4, 2., -view.z) * smoothstep(13., 4., -view.z);
-            gl_PointSize = clamp(20. / -view.z, 1.5, 12.);
+            vAlpha = smoothstep(.4, 2., -view.z) * smoothstep(16., 4., -view.z) * (.25 + seed);
+            vAlpha *= .5 + .5 * sin(time * (.7 + seed * 2.) + seed * 60.);
+            gl_PointSize = clamp((6. + 16. * seed * seed) / -view.z, 1.5, 14.);
             gl_Position = projectionMatrix * view;
           }`,
         fragmentShader: /* glsl */ `

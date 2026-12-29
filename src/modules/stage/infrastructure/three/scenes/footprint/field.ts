@@ -13,16 +13,26 @@ export interface FieldUniforms {
   /** Cuánto se ha hundido cada huella. */
   readonly pressed: THREE.IUniform<Float32Array>;
   readonly ground: THREE.IUniform<THREE.Texture>;
+  /** Color del cielo para cada dirección. */
+  readonly skyMap: THREE.IUniform<THREE.Texture>;
+  readonly cloudMap: THREE.IUniform<THREE.Texture>;
+  readonly cloudSpan: THREE.IUniform<number>;
 }
 
-export const fieldUniforms = (sun: THREE.Vector3, ground: THREE.Texture): FieldUniforms => ({
+export const fieldUniforms = (
+  sun: THREE.Vector3,
+  maps: { ground: THREE.Texture; sky: THREE.Texture; clouds: { map: THREE.Texture; span: number } },
+): FieldUniforms => ({
   time: { value: 0 },
   progress: { value: 0 },
   sun: { value: sun },
   day: { value: 0 },
   haze: { value: 1 },
   pressed: { value: new Float32Array(STEP_COUNT) },
-  ground: { value: ground },
+  ground: { value: maps.ground },
+  skyMap: { value: maps.sky },
+  cloudMap: { value: maps.clouds.map },
+  cloudSpan: { value: maps.clouds.span },
 });
 
 export const fieldMaterial = (

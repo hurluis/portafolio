@@ -4,6 +4,7 @@ import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { NOISE_GLSL } from "../../noise.glsl";
 import { ATMOSPHERE_GLSL } from "./atmosphere.glsl";
 import { fieldMaterial, type FieldUniforms } from "./field";
+import { SHORE_GLSL } from "./lake";
 import { STEP_COUNT, TRAIL } from "./trail";
 
 /** Pedazo de suelo que se esculpe una vez y se repite en espejo. */
@@ -11,7 +12,7 @@ const TILE = { x: -4.5, z: -11.5, width: 9, length: 16.5 } as const;
 
 const vec2 = (x: number, y: number): string => `vec2(${x.toFixed(2)}, ${y.toFixed(2)})`;
 
-/** Lee el suelo esculpido: r altura, g pisada, b grieta, a tono (más de 1 es piedra). */
+/** Lee el suelo esculpido: r altura, g pisada, b grieta, a tono de la placa. */
 export const GROUND_GLSL = /* glsl */ `
   uniform sampler2D ground;
   uniform float pressed[${STEP_COUNT}], progress;
@@ -36,10 +37,41 @@ export const GROUND_GLSL = /* glsl */ `
     return soil.r * mix(1., .3, smoothstep(-.01, -.06, foot)) + foot;
   }`;
 
+// Piedras: bultos sueltos, por grupos, cada una con su forma. El mismo cálculo talla el relieve, que
+// les da sombra, y las dibuja al detalle de cada píxel, que les da un borde limpio.
+const STONES_GLSL = /* glsl */ `
+  struct Stone { float height, inside, tone; vec3 normal; };
+  Stone stonesOf(vec2 at, float scale, float amount) {
+    vec2 c = at * scale, cell = floor(c), f = fract(c);
+    Stone found = Stone(0., 0., 0., vec3(0., 1., 0.));
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(x, y), id = cell + o;
+      if (hash21(id + 2.3) > amount * smoothstep(.36, .74, noise(id * .21 + scale))) continue;
+      float turn = hash21(id + 1.7) * 6.28, radius = .15 + .27 * hash21(id + 6.1);
+      mat2 spin = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
+      vec2 v = spin * (f - o - vec2(hash21(id), hash21(id + 4.4)));
+      v *= .82 + .42 * noise(v * 1.5 / radius + id * 3.);
+      vec2 wide = radius * vec2(.62 + .3 * hash21(id + 9.1), 1.);
+      float inside = 1. - dot(v / wide, v / wide), tall = radius * (.5 + .3 * hash21(id + 5.3));
+      float height = sqrt(max(inside, 0.)) * tall;
+      if (height <= found.height) continue;
+      vec2 lean = (v / (wide * wide)) * spin;
+      found = Stone(height, inside, hash21(id + 8.8), vec3(lean.x, sqrt(inside) / tall, lean.y));
+    }
+    found.height /= scale;
+    return found;
+  }
+  Stone stonesAt(vec2 at) {
+    Stone big = stonesOf(at, 5.5, .42), small = stonesOf(at + 3., 14., .62);
+    if (small.height > big.height) return small;
+    return big;
+  }`;
+
 const SCULPT = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D feet;
   ${NOISE_GLSL}
+  ${STONES_GLSL}
 
   // Placas de barro seco: distancia a la grieta, tono de la placa e inclinación.
   vec3 plates(vec2 at, float scale, float seed) {
@@ -60,26 +92,6 @@ const SCULPT = /* glsl */ `
     return vec3(crack, hash21(id + 3.1), dot(toNearest, slope));
   }
 
-  // Piedras: bultos sueltos con forma propia. Altura y tono.
-  vec2 stones(vec2 at, float scale, float amount) {
-    vec2 c = at * scale, cell = floor(c), f = fract(c);
-    float height = 0., tone = 0.;
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      vec2 o = vec2(x, y), id = cell + o;
-      if (hash21(id + 2.3) > amount) continue;
-      vec2 v = o + vec2(hash21(id), hash21(id + 4.4)) - f;
-      float turn = hash21(id + 1.7) * 6.28, radius = .16 + .26 * hash21(id + 6.1);
-      v = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * v;
-      v.x *= 1.35;
-      v += (noise(at * scale * 5. + id) - .5) * .12;
-      float inside = 1. - dot(v, v) / (radius * radius);
-      if (inside <= 0.) continue;
-      float z = sqrt(inside) * radius * .75;
-      if (z > height) { height = z; tone = .35 + .65 * hash21(id + 8.8); }
-    }
-    return vec2(height / scale, tone);
-  }
-
   void main() {
     vec2 at = ${vec2(TILE.x, TILE.z)} + vUv * ${vec2(TILE.width, TILE.length)};
     vec2 onTrail = (at - ${vec2(TRAIL.x, TRAIL.z)}) / ${vec2(TRAIL.width, TRAIL.length)};
@@ -92,18 +104,13 @@ const SCULPT = /* glsl */ `
     float fineCrack = (1. - smoothstep(.0, .06, small.x)) * smoothstep(.45, .7, noise(at * .8 + 9.));
 
     float height = (fbm(at * 1.1) - .5) * .12 + big.z * .11 + small.z * .018;
-    height += smoothstep(.22, .05, big.x) * .016 + (fbm(at * 7.) - .5) * .035;
-    height += (noise(at * 38.) - .5) * .006 + (noise(at * 74.) - .5) * .0045;
+    // El labio de cada placa se levanta distinto: unas veces nada, otras bastante.
+    height += smoothstep(.22, .05, big.x) * .026 * smoothstep(.35, .8, noise(at * 1.9 + 21.));
+    height += (fbm(at * 7.) - .5) * .024 + (noise(at * 38.) - .5) * .005;
     height -= deepCrack * (.075 + .03 * noise(at * 3.)) + fineCrack * .02;
 
-    vec2 stone = stones(at, 5.5, .16);
-    vec2 medium = stones(at + 3., 15., .3), gravel = stones(at + 7., 34., .42);
-    if (medium.x > stone.x) stone = medium;
-    if (gravel.x > stone.x) stone = gravel;
-    stone *= (1. - deepCrack * .8) * (1. - smoothstep(-.004, -.03, foot));
-
-    float tone = stone.x > .004 ? 1. + stone.y : big.y * .9;
-    gl_FragColor = vec4(height + stone.x, foot, max(deepCrack, fineCrack * .7), tone);
+    height += stonesAt(at).height * (1. - deepCrack) * (1. - smoothstep(-.004, -.03, foot));
+    gl_FragColor = vec4(height, foot, max(deepCrack, fineCrack * .7), big.y);
   }`;
 
 /** El suelo se esculpe una sola vez en la tarjeta gráfica: altura, pisada, grieta y tono. */
@@ -143,6 +150,7 @@ const SOIL_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
   ${GROUND_GLSL}
   ${NOISE_GLSL}
+  ${STONES_GLSL}
   ${ATMOSPHERE_GLSL}
   float heightAt(vec2 at) { return groundHeight(at, texture2D(ground, groundUv(at))); }
 
@@ -166,7 +174,7 @@ const SOIL_FRAGMENT = /* glsl */ `
     for (int i = 0; i < 18; i++) {
       float k = (float(i) + jitter) / 18., d = .006 + k * k * .75;
       float above = heightAt(at + toSun * d) - (height + d * climb + .001);
-      light = min(light, 1. - smoothstep(0., .012 + d * .045, above));
+      light = min(light, 1. - smoothstep(0., .016 + d * .075, above));
     }
     return light;
   }
@@ -177,27 +185,33 @@ const SOIL_FRAGMENT = /* glsl */ `
     vec4 soil = texture2D(ground, groundUv(at));
     float foot = footDepth(at, soil), height = groundHeight(at, soil);
     vec3 n = surfaceNormal(at, distance_, closeUp);
-    float light = selfShadow(at, height, distance_);
+
+    Stone rock = stonesAt(at);
+    float stone = smoothstep(0., .07 * distance_, rock.inside) * (1. - soil.b);
+    stone *= (1. - smoothstep(-.004, -.03, foot)) * (1. - smoothstep(7., 12., distance_));
+    vec2 chips = vec2(noise(at * 46.), noise(at * 46. + 9.)) + vec2(noise(at * 130.), noise(at * 130. + 5.)) * .6 - .8;
+    n = normalize(mix(n, normalize(normalize(rock.normal) + vec3(chips.x, 0., chips.y) * .55), stone));
+    float light = selfShadow(at, height + stone * .006, distance_);
     float hollow = textureLod(ground, groundUv(at), 5.).r - soil.r - min(foot, 0.) * .8;
     float open = clamp(1. - hollow * 7., .16, 1.15);
 
     float green = smoothstep(.40, .58, progress - length(at - vec2(0., -2.5)) * .009);
-    float wet = smoothstep(-.008, -.035, foot), stone = step(1., soil.a);
-    float tone = stone > .5 ? soil.a - 1. : soil.a / .9, stain = fbm(at * 2.3 + 4.);
+    float wet = smoothstep(-.008, -.035, foot);
+    float tone = soil.a, stain = fbm(at * 2.3 + 4.);
 
     vec3 dry = mix(vec3(.20, .125, .078), vec3(.47, .335, .225),
       smoothstep(.2, .8, stain * .6 + tone * .5));
     vec3 color = dry * (.8 + .4 * noise(at * 55.));
     color = mix(color, vec3(.55, .42, .30), smoothstep(.0, .05, height) * .25);
-    vec3 rock = mix(vec3(.16, .14, .12), vec3(.46, .41, .35), tone);
-    color = mix(color, rock * (.75 + .5 * noise(at * 70.)), stone);
+    vec3 mineral = mix(vec3(.21, .165, .125), vec3(.45, .38, .30), rock.tone);
+    color = mix(color, mineral * (.7 + .6 * noise(at * 70.)), stone);
     color = mix(color, vec3(.045, .028, .018), soil.b * .75);
     color = mix(color, color * vec3(.34, .29, .26), wet * .85);
     color = mix(color, vec3(.020, .032, .009) * (.7 + .8 * noise(at * 30.)), green * .95);
 
     vec3 view = normalize(cameraPosition - vWorld);
     vec3 direct = SUNLIGHT * mix(2.2, 5.2, day) * max(dot(n, sun), 0.) * light;
-    vec3 ambient = mix(vec3(.23, .30, .42), vec3(.36, .38, .44), day) * .85 * open;
+    vec3 ambient = mix(vec3(.29, .31, .36), vec3(.36, .39, .46), day) * .85 * open;
     vec3 lit = color * (direct + ambient * (.55 + .45 * n.y) + SUNLIGHT * .05 * open);
     float shine = wet * (.05 + .95 * pow(1. - max(dot(n, view), 0.), 4.)) * (1. - green);
     float spark = pow(max(dot(n, normalize(view + sun)), 0.), 90.) * 2.5 * light;
@@ -219,9 +233,11 @@ export function soil(uniforms: FieldUniforms, compact: boolean): THREE.Mesh {
       vertexShader: /* glsl */ `
         varying vec3 vWorld;
         ${GROUND_GLSL}
+        ${SHORE_GLSL}
         void main() {
           vWorld = position;
           vWorld.y = groundHeight(vWorld.xz, textureLod(ground, groundUv(vWorld.xz), 3.6));
+          vWorld.y -= smoothstep(0., 5., shoreAt(vWorld.x) - vWorld.z) * 1.6;
           gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
         }`,
       fragmentShader: SOIL_FRAGMENT,
