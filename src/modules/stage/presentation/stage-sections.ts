@@ -5,6 +5,7 @@ import { captionVisibility } from "../domain/captions";
 import type { SceneName } from "../domain/scene";
 
 const CAPTION_SHIFT = 20;
+const CAPTION_BLUR = 7;
 
 /** Une cada sección de la página con el escenario, que no conoce el navegador. */
 export function stageSections(root: ParentNode, still: boolean): readonly StageSection[] {
@@ -35,10 +36,10 @@ export function stageSections(root: ParentNode, still: boolean): readonly StageS
           const direction = progress < (item.from + item.to) / 2 ? 1 : -1;
           style.opacity = String(visibility);
           style.visibility = visibility > 0.01 ? "visible" : "hidden";
-          style.transform =
-            still || visibility === 1
-              ? ""
-              : `translateY(${(1 - visibility) * CAPTION_SHIFT * direction}px)`;
+          const away = still ? 0 : 1 - visibility;
+          style.transform = away ? `translateY(${away * CAPTION_SHIFT * direction}px)` : "";
+          // Entra en foco, igual que la escena que lo acompaña.
+          style.filter = away ? `blur(${away * CAPTION_BLUR}px)` : "";
         }
       },
     };

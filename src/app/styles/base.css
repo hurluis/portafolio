@@ -139,6 +139,11 @@ video {
   border-radius: var(--radius);
   background: var(--raised);
 }
+/* Un filo claro por dentro, para que una captura oscura no se pierda en el fondo. */
+:is(figure, .clip, .screen) :is(img, video) {
+  outline: 1px solid rgb(255 255 255 / 0.1);
+  outline-offset: -1px;
+}
 button,
 input,
 textarea {
@@ -158,6 +163,23 @@ main {
   position: relative;
   padding: clamp(5rem, 10vw, 8.5rem) 0;
   background: var(--page);
+}
+/* La escena se apaga hasta el color de la página donde empieza y termina una sección: sin corte. */
+.has-3d .scene:has(+ .solid)::after,
+.has-3d .solid + .scene::before {
+  --fade: rgb(11 12 13 / 0), rgb(11 12 13 / 0.2) 30%, rgb(11 12 13 / 0.72) 68%, var(--page);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Un pixel de más: si la sección cae en medio pixel, no asoma una línea. */
+  inset: auto 0 -1px;
+  height: 38vh;
+  background: linear-gradient(var(--fade));
+  pointer-events: none;
+}
+.has-3d .solid + .scene::before {
+  inset: -1px 0 auto;
+  background: linear-gradient(to top, var(--fade));
 }
 .has-3d .scene + .solid {
   display: grid;

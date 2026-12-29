@@ -25,6 +25,11 @@
 .caption h3 {
   font-size: clamp(1.8rem, 3.1vw, 2.75rem);
 }
+/* El título puede pasarse del ancho del texto antes que dejar una palabra sola. */
+.has-3d [data-align="middle"] .caption h3 {
+  width: max-content;
+  max-width: min(34rem, 38vw);
+}
 .caption p {
   max-width: 38ch;
   margin-top: 0.9rem;
@@ -52,6 +57,7 @@
   opacity: 1;
 }
 .has-3d .scene {
+  isolation: isolate;
   height: calc(var(--screens) * 100lvh);
 }
 .has-3d .scene__view {
@@ -181,11 +187,15 @@
     translate: none;
   }
   .has-3d .hero,
-  .has-3d .closing {
+  .has-3d .closing,
+  .has-3d [data-align="middle"] .caption h3 {
+    width: auto;
     max-width: none;
   }
   /* La imagen se apaga detrás del texto. */
-  .has-3d :is([data-scene="portrait"], [data-scene="systems"]) .caption::before {
+  .has-3d
+    :is([data-scene="portrait"], [data-scene="systems"], [data-scene="sales"], [data-scene="store"])
+    .caption::before {
     content: "";
     position: absolute;
     z-index: -1;
