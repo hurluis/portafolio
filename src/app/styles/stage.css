@@ -148,7 +148,13 @@
 .facts--ruled > div + div {
   border-top: 1px solid var(--line);
 }
+/* La fila que llega de GitHub guarda su puesto: si apareciera de golpe, correría la página. */
+.facts--ruled > [hidden] {
+  display: grid !important;
+  visibility: hidden;
+}
 .facts--ruled dd {
+  min-height: 1lh;
   text-wrap: pretty;
 }
 
