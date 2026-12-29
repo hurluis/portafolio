@@ -62,7 +62,7 @@ export function orderBoxes(
 
   const mesh = new THREE.InstancedMesh(
     new RoundedBoxGeometry(BOX.width, BOX.height, BOX.depth, 2, 0.012),
-    new THREE.MeshStandardMaterial({ map: cardboard(), roughness: 0.82 }),
+    cardboard(),
     boxes.length,
   );
   mesh.castShadow = mesh.receiveShadow = true;

@@ -150,6 +150,7 @@ export const buildWall: SceneBuilder = (context) => {
       finish.aperture.value = lerp(upright ? 1.1 : 1.9, 1.75, closeness);
       finish.vignette.value = 0.42;
       finish.bloom.value = 0.1;
+      finish.occlusion.value = 0.8;
       finish.exposure.value =
         lerp(0.5, 1, progressIn(entrance, 0, 0.35)) * lerp(1.12, 0.92, closeness);
       finish.filmic.value = 1;

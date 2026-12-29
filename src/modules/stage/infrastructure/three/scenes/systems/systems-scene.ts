@@ -5,6 +5,7 @@ import { seededRandom } from "@/shared/kernel/random";
 
 import { cameraPath, openLens } from "../../camera-path";
 import type { SceneBuilder } from "../../scene-view";
+import { addStudio, type StudioOptions } from "../../studio";
 import { createMessageTraffic } from "./message-traffic";
 import { CATALOG, FAULTY_MODULE, ORDERS, orderRoute, TIMES } from "./order-route";
 import { systemsLayout } from "./systems-layout";
@@ -15,9 +16,25 @@ import {
   addOrder,
   addPearls,
   addPhones,
-  addStudio,
   type Block,
 } from "./systems-set";
+
+const STUDIO: StudioOptions = {
+  environment: {
+    background: "#0a0b0d",
+    panels: [
+      { at: [0, 15, -4], size: [18, 6], power: 7 },
+      { at: [-15, 7, 4], size: [2.6, 14], power: 8, color: "#e8f0ff" },
+      { at: [15, 6, -4], size: [2.6, 14], power: 6, color: "#fff1e2" },
+      { at: [2, 6, 16], size: [14, 2.4], power: 2 },
+    ],
+    intensity: 0.8,
+  },
+  floor: { color: "#232529", pool: { at: [0, 0], reach: 12 }, strength: 0.7 },
+  lights: { power: 1.55, area: 8.2, radius: 20, far: 44, direction: [-6, 9, 5], softness: 11 },
+  air: { color: "#b4bcc8", power: 0.022, from: [0.5, -0.8] },
+  beam: { at: [-1, 0, -2], height: 13, radius: 6.5, power: 0.05 },
+};
 
 const MODULES = 4;
 /** El servicio que falla solo al final, para que se vea su fila de mensajes. */
@@ -77,7 +94,7 @@ export const buildSystems: SceneBuilder = async (context) => {
   const layout = systemsLayout(parts, upright);
   const storePage = await loadTexture("images/store-phone.jpg");
 
-  addStudio(context);
+  const clock = addStudio(context, STUDIO);
   const blocks = addBlocks(scene, systems, compact);
   const tray = addMonolithTray(scene);
   const phones = addPhones(scene, storePage, systems.chat);
@@ -179,12 +196,14 @@ export const buildSystems: SceneBuilder = async (context) => {
 
     update({ progress, elapsed }) {
       seconds += elapsed;
+      if (!still) clock.value = seconds;
       finish.focus.value = distance * 0.98;
       finish.aperture.value = upright ? 0.25 : 0.6;
       finish.vignette.value = 0.3;
-      finish.bloom.value = 0.07;
+      finish.bloom.value = 0.09;
+      finish.occlusion.value = 1;
       finish.exposure.value = 1;
-      finish.filmic.value = 0;
+      finish.filmic.value = 0.7;
 
       const split = progressIn(progress, ...TIMES.splits);
       const storeFailed = progress > TIMES.fails && split < 0.3;

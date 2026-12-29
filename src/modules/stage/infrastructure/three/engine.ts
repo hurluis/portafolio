@@ -38,7 +38,7 @@ export function createThreeEngine(options: ThreeEngineOptions): StageEngine {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
-  const optics = createOpticalCamera(renderer, compact);
+  const optics = createOpticalCamera(renderer, options);
   const loader = new THREE.TextureLoader();
   const viewport = { width: 1, height: 1 };
 

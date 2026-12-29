@@ -26,9 +26,9 @@ const TRAVEL = {
     [0, [3.2, -1.2, 30], [0, 0.2, 0], 30],
     [0.4, [1.2, 0.2, 28], [0, 0.2, 0], 30],
     [0.46, [0.9, 0.2, 28.5], [0, 0.2, 0], 30],
-    [0.56, [0.4, 0.3, 33], [0, 0.2, 0], 30],
-    [0.8, [-1, 0.4, 33], [0, 0.2, 0], 30],
-    [1, [-2, 0.6, 34], [0, 0.6, 0], 30],
+    [0.56, [0.4, 0.3, 40], [0, 0.2, 0], 30],
+    [0.8, [-1, 0.4, 40], [0, 0.2, 0], 30],
+    [1, [-2, 0.6, 41], [0, 0.4, 0], 30],
   ]),
 };
 
@@ -45,10 +45,12 @@ export const buildPortrait: SceneBuilder = async (context) => {
 
   const portrait = discPortrait({ photo, relief, compact, random });
   const dust = dustCloud({
-    count: compact ? 40 : 110,
-    place: () => [(random() - 0.5) * 24, (random() - 0.5) * 13, 2 + random() * 12],
-    drift: 0.4,
-    size: 46,
+    finish,
+    count: compact ? 36 : 150,
+    place: () => [(random() - 0.5) * 24, (random() - 0.5) * 13, 2 + random() * 7],
+    drift: 0.6,
+    size: 0.022,
+    power: 0.35,
   });
   scene.add(portrait.mesh, dust.points);
   const { time, reveal, merge, leave } = portrait.uniforms;
@@ -74,7 +76,7 @@ export const buildPortrait: SceneBuilder = async (context) => {
     pose: travel,
     // En una pantalla vertical la cara va arriba y deja libre la mitad del texto.
     offset: (aspect) =>
-      aspect > 1.15 ? [-0.2, 0] : [0, lerp(0.13, 0.19, easeBetween(progress, 0.44, 0.58))],
+      aspect > 1.15 ? [-0.2, 0] : [0, lerp(0.13, 0.225, easeBetween(progress, 0.44, 0.58))],
 
     // El retrato se vuelve a armar cada vez que la persona llega desde arriba.
     enter() {
@@ -87,12 +89,14 @@ export const buildPortrait: SceneBuilder = async (context) => {
       dust.clock.value = time.value;
       reveal.value = still ? 99 : reveal.value + elapsed;
       merge.value = still ? 1 : easeBetween(progress, 0.08, 0.5);
-      leave.value = still ? 0 : progressIn(progress, 0.86, 1);
+      // Al irse vuelve a ser puntos, sin perder la cara: la tapa la sección que sigue.
+      leave.value = still ? 0 : progressIn(progress, 0.9, 1) * 0.2;
 
       finish.focus.value = camera.position.length() - 0.7;
       finish.aperture.value = compact ? 0.6 : lerp(1.5, 0.9, merge.value);
       finish.vignette.value = 0;
       finish.bloom.value = 0.035;
+      finish.occlusion.value = 0;
       finish.exposure.value = 1;
       finish.filmic.value = 0;
 

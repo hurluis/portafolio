@@ -15,9 +15,9 @@ import { castAndReceive } from "../../geometry";
 
 const ROW_STEP = 0.27;
 const COLORS = {
-  body: "#2c2e33",
+  body: "#3b3e45",
   back: "#d3d6d8",
-  passed: "#2fbf5a",
+  passed: "#22c55e",
   failed: "#ff3b20",
 } as const;
 
@@ -33,13 +33,22 @@ const dominoShape = (segments: number) =>
     0,
   );
 
-const glaze = (color: string) =>
-  new THREE.MeshPhysicalMaterial({
+function glaze(color: string): THREE.MeshPhysicalMaterial {
+  const material = new THREE.MeshPhysicalMaterial({
     color,
     roughness: 0.32,
     clearcoat: 1,
     clearcoatRoughness: 0.1,
   });
+  // Visto de lejos, el filo mide menos de un píxel: sin tope, su brillo parpadea como una línea de puntos.
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "outgoingLight = min(outgoingLight, vec3(1.4));\n#include <opaque_fragment>",
+    );
+  };
+  return material;
+}
 /** Mate, para que el reflejo de las luces no lave el dibujo visto desde arriba. */
 const matte = () => new THREE.MeshPhysicalMaterial({ roughness: 0.62, specularIntensity: 0.45 });
 

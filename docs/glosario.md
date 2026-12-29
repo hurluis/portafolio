@@ -8,6 +8,8 @@ El código está en inglés y los textos en español. Estas son las parejas.
 | Escena             | `scene`         | Un tramo del recorrido: muro, retrato, tienda, huella, ventas o sistemas |
 | Recorrido, avance  | `progress`      | Cuánto se ha bajado dentro de una escena, de 0 a 1                       |
 | Señal              | `SceneSignal`   | Algo que la página le cuenta a una escena                                |
+| Estudio            | `studio`        | El piso, el aire y las luces que comparten las escenas de fondo negro    |
+| Revelado           | `finish`        | Lo que la cámara le hace a la imagen: halo, enfoque, grano y contraste   |
 | Muro               | `wall`          | El tablero de discos de la portada y del cierre                          |
 | Puerta             | `door`          | Entrada a lo que construyo, lo que pruebo y lo que vendo                 |
 | Revisión           | `check`         | Un tipo de prueba, con sus casos y los proyectos donde se hizo           |

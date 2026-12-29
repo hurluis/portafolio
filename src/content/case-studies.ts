@@ -7,7 +7,7 @@ export const storeCase = {
   captions: [
     {
       from: 0,
-      to: 0.13,
+      to: 0.17,
       title: both("Tienda Jorge H. Restrepo", "Jorge H. Restrepo store"),
       text: both(
         "Equipos de impresión, fotocopiado y papelería en Medellín. Baja despacio: se abre, se desarma y se vuelve a armar.",
@@ -16,7 +16,7 @@ export const storeCase = {
     },
     {
       from: 0.18,
-      to: 0.47,
+      to: 0.49,
       title: both("Lo que ve el cliente", "What the customer sees"),
       text: both(
         "Busca, mira el precio y pide por WhatsApp. Cada pieza está pensada por separado.",
@@ -43,7 +43,7 @@ export const storeCase = {
     },
     {
       from: 0.76,
-      to: 0.87,
+      to: 0.9,
       title: both("Las pruebas", "The tests"),
       text: both(
         "Más de 1.400 revisiones automáticas antes de publicar un cambio.",
@@ -101,7 +101,7 @@ export const footprintCase = {
   captions: [
     {
       from: 0,
-      to: 0.15,
+      to: 0.2,
       title: both("No toda huella hace daño", "Not every footprint does harm"),
       text: both(
         "Baja y camina. Donde pisas, crece.",
@@ -109,8 +109,8 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.24,
-      to: 0.46,
+      from: 0.22,
+      to: 0.5,
       title: "Huella Verde SAS",
       text: both(
         "Una empresa de servicios sociales y ambientales que necesitaba explicar lo que hace.",
@@ -118,8 +118,8 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.56,
-      to: 0.76,
+      from: 0.52,
+      to: 0.8,
       title: both("Le hice su página", "I built their website"),
       text: both(
         "Con dominio propio y preparada para que Google la entienda.",
@@ -127,7 +127,7 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.86,
+      from: 0.82,
       to: 2,
       title: both("Está en línea hoy", "It’s live today"),
       text: both(

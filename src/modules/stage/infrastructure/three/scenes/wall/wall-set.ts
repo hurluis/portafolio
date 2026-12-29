@@ -5,8 +5,8 @@ import type { Random } from "@/shared/kernel/random";
 import { castAndReceive, roundedPlate } from "../../geometry";
 import { studioEnvironment } from "../../lighting";
 import { dustCloud } from "../../dust";
-import { mirrorFloor } from "../../mirror-floor";
 import { NOISE_GLSL } from "../../noise.glsl";
+import { polishedFloor } from "../../polished-floor";
 import type { SceneContext } from "../../scene-view";
 import { grainTexture } from "../../textures";
 import { DISC_COUNT, type BoardLayout } from "./board-layout";
@@ -23,7 +23,7 @@ export interface WallSet {
 
 /** Monta la sala: tablero, marco, pared de hormigón, piso y polvo en el aire. */
 export function buildWallSet(
-  { scene, renderer, compact, upright }: SceneContext,
+  { scene, renderer, finish, compact, upright }: SceneContext,
   layout: BoardLayout,
   random: Random,
 ): WallSet {
@@ -61,24 +61,34 @@ export function buildWallSet(
   addFrame(board, layout);
   scene.add(board, backWall(layout, floorLevel));
 
-  const floor = mirrorFloor({
+  const floor = polishedFloor(
+    renderer,
     compact,
-    width: 320,
-    depth: 130,
-    y: floorLevel,
-    color: "#060607",
-    pool: { color: "#1c1c1e", at: [0, 6], radius: 26 },
-    strength: 1.15,
-    blur: 1.1,
-    falloff: 60,
-    samples: 16,
-  });
+    {
+      width: 320,
+      depth: 130,
+      y: floorLevel,
+      color: "#1a1a1d",
+      pool: { at: [0, 6], reach: 46 },
+      strength: 0.7,
+      scale: 4.5,
+    },
+    { air: "vec3 airColor(vec3 dir) { return vec3(.0009, .0009, .0012); }", airUniforms: {} },
+  );
   floor.position.z = 50;
   scene.add(floor);
 
   const dust = dustCloud({
-    count: compact ? 70 : 200,
-    place: () => [(random() - 0.5) * columns, (random() - 0.45) * rows * 1.3, 1 + random() * 20],
+    finish,
+    count: compact ? 110 : 480,
+    place: () => [
+      (random() - 0.5) * columns * 1.2,
+      (random() - 0.5) * rows * 1.5,
+      1 + random() * 30,
+    ],
+    drift: 1.6,
+    size: 0.05,
+    power: 0.7,
   });
   scene.add(dust.points);
   return { discs, keyLight, dustClock: dust.clock };

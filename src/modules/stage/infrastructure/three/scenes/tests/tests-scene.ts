@@ -6,9 +6,8 @@ import { seededRandom } from "@/shared/kernel/random";
 import { DOMINO, dominoRows, fallenCount, fullWave } from "../../../../domain/domino-run";
 import { cameraPath, openLens } from "../../camera-path";
 import { castAndReceive } from "../../geometry";
-import { addDomeLights, studioEnvironment } from "../../lighting";
-import { mirrorFloor } from "../../mirror-floor";
-import type { SceneBuilder, SceneContext } from "../../scene-view";
+import type { SceneBuilder } from "../../scene-view";
+import { addStudio, type StudioOptions } from "../../studio";
 import { aluminium } from "../../textures";
 import { counter } from "./counter";
 import { columnX, dominoes, FIELD_DEPTH } from "./dominoes";
@@ -29,13 +28,13 @@ const TRAVEL = {
   landscape: cameraPath([
     [0, [-9.5, 1.5, 3.7], [-6.35, 0.25, 0], 28],
     [0.13, [-9.2, 1.5, 3.9], [-6.15, 0.25, 0], 28],
-    [0.29, [-4.6, 6.6, 12.6], [-0.5, 0, 1.1], 28],
-    [0.39, [-1.8, 7.6, 12.8], [-0.2, 0, 1.1], 28],
+    [0.29, [-0.6, 7.2, 13.2], [-0.4, 0, 1.3], 28],
+    [0.39, [2.6, 7.8, 13], [-0.1, 0, 1.3], 28],
     [0.5, [3.1, 3.5, 2], [0.72, 0.2, 0], 28],
     [0.68, [2.7, 3.3, 1.7], [0.72, 0.2, 0], 28],
-    [0.8, [0.9, 11.5, 11.4], [0, 0, 1], 28],
-    [0.92, [0, 16.8, 5.4], [0, 0, 0.55], 28],
-    [1, [0, 16.5, 5.1], [0, 0, 0.55], 28],
+    [0.8, [2.6, 11.5, 11.4], [0, 0, 1], 28],
+    [0.92, [2.5, 15.2, 9.4], [0.1, 0, 0.7], 28],
+    [1, [2.1, 15.4, 9], [0.1, 0, 0.7], 28],
   ]),
   upright: cameraPath([
     [0, [-9.6, 2.6, 6.6], [-6.1, 0.25, 0], 30],
@@ -50,9 +49,8 @@ const TRAVEL = {
   ]),
 };
 
-function addStudio({ scene, renderer, compact }: SceneContext): void {
-  scene.background = new THREE.Color("#050506");
-  scene.environment = studioEnvironment(renderer, {
+const STUDIO: StudioOptions = {
+  environment: {
     background: "#0a0b0d",
     panels: [
       { at: [0, 15, -5], size: [18, 5], power: 6 },
@@ -60,30 +58,13 @@ function addStudio({ scene, renderer, compact }: SceneContext): void {
       { at: [15, 6, -3], size: [2.6, 14], power: 7, color: "#fff1e2" },
       { at: [3, 5, 16], size: [14, 2.4], power: 3 },
     ],
-  });
-  scene.environmentIntensity = 0.9;
-  scene.add(
-    mirrorFloor({
-      compact,
-      width: 110,
-      depth: 90,
-      color: "#08090a",
-      pool: { color: "#34363a", at: [0, 0], radius: 7 },
-      strength: 0.45,
-      blur: 1.2,
-      falloff: 16,
-    }),
-  );
-  addDomeLights(scene, {
-    compact,
-    power: 1.5,
-    area: 7,
-    radius: 18,
-    far: 40,
-    direction: [-5, 9, 6],
-    softness: 8,
-  });
-}
+    intensity: 0.9,
+  },
+  floor: { color: "#232529", pool: { at: [0, 0], reach: 11 }, strength: 0.7 },
+  lights: { power: 1.5, area: 7, radius: 18, far: 40, direction: [-5, 9, 6], softness: 8 },
+  air: { color: "#b4bcc8", power: 0.022, from: [0.7, -0.7] },
+  beam: { at: [-2, 0, -2], height: 12, radius: 6, power: 0.05 },
+};
 
 /**
  * Una ficha por prueba. Un cambio en el código, la bola, empuja la primera; una que falla detiene a
@@ -92,7 +73,7 @@ function addStudio({ scene, renderer, compact }: SceneContext): void {
 export const buildTests: SceneBuilder = (context) => {
   const { scene, finish, upright, compact, still, labels } = context;
   const { count } = labels.tests;
-  addStudio(context);
+  const clock = addStudio(context, STUDIO);
 
   const rows = dominoRows(count);
   const leadColumn = Math.min(...rows.map(({ firstColumn }) => firstColumn));
@@ -132,12 +113,14 @@ export const buildTests: SceneBuilder = (context) => {
 
     update({ progress, elapsed }) {
       seconds += elapsed;
+      if (!still) clock.value = seconds;
       finish.focus.value = distance * 0.98;
       finish.aperture.value = upright ? 0.3 : 0.7;
       finish.vignette.value = 0.3;
-      finish.bloom.value = 0.07;
+      finish.bloom.value = 0.08;
+      finish.occlusion.value = 1;
       finish.exposure.value = 1;
-      finish.filmic.value = 0;
+      finish.filmic.value = 0.7;
 
       const target = waveAt(progress);
       wave = still ? target : lerp(wave, target, damping(10, elapsed));
@@ -150,7 +133,7 @@ export const buildTests: SceneBuilder = (context) => {
         easeBetween(progress, TIMES.fails, TIMES.fails + 0.02) *
         (1 - easeBetween(progress, ...TIMES.fixed));
       const passed = fallenCount(rows, wave);
-      run.setGlow(easeBetween(progress, TIMES.done, 0.96) * 0.16);
+      run.setGlow(easeBetween(progress, TIMES.done, 0.96) * 0.3);
       const blink = failing * (still ? 1 : 0.8 + Math.sin(seconds * 6) * 0.2);
       run.setFailure(blink);
       alarm.intensity = blink * 2.4;

@@ -45,6 +45,26 @@ export function laptop(screenshot: THREE.Texture, compact: boolean): Laptop {
   return { group, lid, setBrightness: (amount) => display.color.setScalar(amount) };
 }
 
+/** Base de aluminio: un disco pesado y un respaldo inclinado donde se recuesta el teléfono. */
+export function phoneStand(smartphone: THREE.Group, height: number): THREE.Group {
+  const metal = aluminium("#b9bdc0", { roughness: 0.36 });
+  const stand = new THREE.Group();
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.41, 0.05, 64), metal);
+  foot.position.set(0, 0.025, -0.12);
+  const leaning = new THREE.Group();
+  leaning.position.set(0, 0.075, 0.02);
+  leaning.rotation.x = -0.2;
+  const rest = new THREE.Mesh(roundedPlate(0.3, 0.92, 0.06, 0.035, { bevel: 0.01 }), metal);
+  rest.position.set(0, 0.44, -0.06);
+  const lip = new THREE.Mesh(roundedPlate(0.3, 0.16, 0.03, 0.03, { bevel: 0.01 }), metal);
+  lip.rotation.x = -Math.PI / 2;
+  lip.position.set(0, -0.016, 0);
+  smartphone.position.y = height / 2;
+  leaning.add(castAndReceive(rest), castAndReceive(lip), smartphone);
+  stand.add(castAndReceive(foot), leaning);
+  return stand;
+}
+
 function topDeck(compact: boolean): THREE.Group {
   const deck = new THREE.Group();
   deck.rotation.x = -Math.PI / 2;

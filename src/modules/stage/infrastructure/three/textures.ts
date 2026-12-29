@@ -58,19 +58,50 @@ export function grainTexture(): THREE.DataTexture {
   return grain;
 }
 
-/** Cartón de una caja de envío, con su cinta. */
-export function cardboard(): THREE.CanvasTexture {
+/** Cartón de una caja de envío: fibras, las ondas que se marcan por debajo y la cinta. */
+export function cardboard(): THREE.MeshPhysicalMaterial {
   const random = seededRandom(3);
-  return canvasTexture(256, 256, (canvas, width, height) => {
-    canvas.fillStyle = "#c1905c";
+  const map = canvasTexture(512, 512, (canvas, width, height) => {
+    canvas.fillStyle = "#b98a58";
     canvas.fillRect(0, 0, width, height);
-    for (let i = 0; i < 900; i++) {
-      canvas.fillStyle = random() > 0.5 ? "rgb(255 235 205 / 0.07)" : "rgb(70 40 15 / 0.08)";
-      canvas.fillRect(random() * width, random() * height, 8 + random() * 26, 1);
+    for (let y = 0; y < height; y += 8) {
+      canvas.fillStyle = `rgb(60 34 12 / ${0.05 + random() * 0.05})`;
+      canvas.fillRect(0, y, width, 3);
     }
-    canvas.fillStyle = "rgb(236 214 178 / 0.85)";
+    for (let i = 0; i < 3200; i++) {
+      canvas.fillStyle = random() > 0.5 ? "rgb(255 235 205 / 0.09)" : "rgb(70 40 15 / 0.11)";
+      canvas.fillRect(random() * width, random() * height, 6 + random() * 40, 1);
+    }
+    // La cinta tapa las ondas y deja ver su borde.
+    canvas.fillStyle = "rgb(228 205 168 / 0.9)";
     canvas.fillRect(width * 0.41, 0, width * 0.18, height);
+    canvas.fillStyle = "rgb(90 60 30 / 0.35)";
+    for (const edge of [0.41, 0.587]) canvas.fillRect(width * edge, 0, 2, height);
   });
+  return new THREE.MeshPhysicalMaterial({
+    map,
+    bumpMap: map,
+    bumpScale: 1.4,
+    roughness: 0.78,
+    sheen: 0.35,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color("#f0d3ab"),
+  });
+}
+
+/** Parte un texto en renglones que caben en `width`, con la letra que tenga puesta el lienzo. */
+export function wrapText(
+  canvas: CanvasRenderingContext2D,
+  text: string,
+  width: number,
+): readonly string[] {
+  return text.split(" ").reduce<string[]>((lines, word) => {
+    const last = lines.at(-1);
+    const next = last === undefined ? word : `${last} ${word}`;
+    if (last !== undefined && canvas.measureText(next).width <= width)
+      return [...lines.slice(0, -1), next];
+    return last === undefined ? [word] : [...lines, word];
+  }, []);
 }
 
 export function aluminium(

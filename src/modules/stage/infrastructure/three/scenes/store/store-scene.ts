@@ -3,11 +3,10 @@ import * as THREE from "three";
 import { easeBetween, lerp, progressIn } from "@/shared/kernel/interpolation";
 
 import { cameraPath } from "../../camera-path";
-import { addDomeLights, studioEnvironment } from "../../lighting";
-import { mirrorFloor } from "../../mirror-floor";
-import { phone, PHONE_SCREEN } from "../../phone";
-import type { SceneBuilder, SceneContext } from "../../scene-view";
-import { laptop } from "./devices";
+import { PHONE, phone, PHONE_SCREEN } from "../../phone";
+import type { SceneBuilder } from "../../scene-view";
+import { addStudio, type StudioOptions } from "../../studio";
+import { laptop, phoneStand } from "./devices";
 import { codeLayer, dataLayer, interfaceLayer, testsLayer } from "./layers";
 
 /** Cuándo se cuenta cada capa: interfaz, código, datos y pruebas. */
@@ -29,14 +28,13 @@ const travel = cameraPath([
   [0.55, [6.6, 3.3, 7.4], [0.2, 1.55, 0.35], 27],
   [0.68, [6.1, 3.1, 7.2], [0.1, 1.6, 0], 27],
   [0.82, [5.5, 2.9, 7], [0, 1.65, -0.4], 27],
-  [0.96, [-1.9, 2.1, 10.2], [0.5, 0.95, -0.2], 26],
-  [1, [-1.6, 1.9, 9.9], [0.5, 0.95, -0.2], 26],
+  [0.96, [-1.9, 2.2, 10.9], [0.62, 0.95, -0.2], 26],
+  [1, [-1.6, 2, 10.6], [0.62, 0.95, -0.2], 26],
 ]);
 
-/** Estudio negro: el metal se dibuja solo con los reflejos de cuatro cajas de luz. */
-function addStudio({ scene, renderer, compact }: SceneContext): void {
-  scene.background = new THREE.Color("#050506");
-  scene.environment = studioEnvironment(renderer, {
+/** Estudio a oscuras: el metal se dibuja solo con los reflejos de cuatro cajas de luz. */
+const STUDIO: StudioOptions = {
+  environment: {
     background: "#08090a",
     panels: [
       { at: [0, 13, -3], size: [16, 5], power: 7 },
@@ -44,42 +42,31 @@ function addStudio({ scene, renderer, compact }: SceneContext): void {
       { at: [14, 5, -3], size: [2.6, 13], power: 7, color: "#fff1e2" },
       { at: [3, 6, 15], size: [14, 2.4], power: 2.2 },
     ],
-  });
-  scene.environmentIntensity = 1.75;
-  scene.add(
-    mirrorFloor({
-      compact,
-      width: 90,
-      depth: 70,
-      y: -0.012,
-      color: "#070708",
-      pool: { color: "#3a3b3e", at: [0, 0.4], radius: 4.6 },
-      strength: 0.5,
-      blur: 1.3,
-      falloff: 13,
-    }),
-  );
-  addDomeLights(scene, {
-    compact,
+    intensity: 1.75,
+  },
+  floor: { color: "#1b1c1f", pool: { at: [0, 0.2], reach: 7.5 }, strength: 0.75, y: -0.012 },
+  lights: {
     power: 3,
     area: 4.4,
     center: [0, 0.8, 0],
     direction: [-5, 9, 6],
     softness: 13,
-  });
-}
+  },
+  air: { color: "#b4bcc8", power: 0.022, from: [-0.45, -1] },
+  beam: { at: [-0.6, 0, -1.4], height: 9, radius: 4.2, power: 0.05 },
+};
 
 /** Una tienda por dentro: el portátil abre, la pantalla se separa en capas y vuelve a armarse. */
 export const buildStore: SceneBuilder = async (context) => {
-  const { scene, finish, compact, loadTexture } = context;
+  const { scene, finish, compact, still, loadTexture } = context;
   const [desktop, mobile] = await Promise.all([
     loadTexture("images/store-desktop.jpg"),
     loadTexture("images/store-phone.jpg"),
   ]);
-  addStudio(context);
+  const clock = addStudio(context, STUDIO);
 
   const computer = laptop(desktop, compact);
-  const smartphone = phone(mobile, Math.min(PHONE_CROP, 1)).group;
+  const smartphone = phoneStand(phone(mobile, Math.min(PHONE_CROP, 1)).group, PHONE.height);
   const layers = [
     interfaceLayer(desktop as THREE.Texture<HTMLImageElement>),
     codeLayer(),
@@ -120,7 +107,7 @@ export const buildStore: SceneBuilder = async (context) => {
   let wide = true;
 
   return {
-    animated: false,
+    animated: !still,
 
     // En pantallas angostas la cámara retrocede para que el objeto quepa completo.
     pose(progress, aspect) {
@@ -133,13 +120,15 @@ export const buildStore: SceneBuilder = async (context) => {
     },
     offset: (aspect) => (aspect > 1.15 ? [-0.15, 0] : [0, 0.13]),
 
-    update({ progress }) {
+    update({ progress, now }) {
+      if (!still) clock.value = now;
       finish.focus.value = back.length() * 0.97;
       finish.aperture.value = wide ? 0.7 : 0.3;
       finish.vignette.value = 0.3;
-      finish.bloom.value = 0.05;
+      finish.bloom.value = 0.06;
+      finish.occlusion.value = 0.85;
       finish.exposure.value = 1;
-      finish.filmic.value = 0;
+      finish.filmic.value = 0.35;
 
       const lidOpen = easeBetween(progress, 0.02, 0.17);
       const opened = easeBetween(progress, 0.28, 0.4) * (1 - easeBetween(progress, 0.905, 0.96));
@@ -150,8 +139,8 @@ export const buildStore: SceneBuilder = async (context) => {
 
       const arrival = easeBetween(progress, 0.93, 0.985);
       smartphone.visible = arrival > 0.001;
-      smartphone.position.set(lerp(6.5, 1.78, arrival), 0.805, lerp(1.6, 0.95, arrival));
-      smartphone.rotation.set(-0.03, lerp(-2.4, -0.3, arrival), 0);
+      smartphone.position.set(lerp(6.8, 2.2, arrival), 0, lerp(1.9, 1.05, arrival));
+      smartphone.rotation.y = lerp(-2.4, -0.32, arrival);
     },
   };
 };

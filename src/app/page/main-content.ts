@@ -44,7 +44,7 @@ function heroSection(t: Translator): Markup {
     },
     [
       caption(
-        { from: 0, to: 0.3 },
+        { from: 0, to: 0.42 },
         html`<div>
             <h1>${site.name}</h1>
             <p>${t(hero.lead)}</p>
@@ -73,7 +73,7 @@ function heroSection(t: Translator): Markup {
         "hero",
       ),
       caption(
-        { from: 0.62, to: 2 },
+        { from: 0.56, to: 2 },
         html`<h2>${t(hero.discs.title)}</h2>
           <p>${t(hero.discs.text)}</p>`,
         "caption--shaded",
@@ -93,12 +93,12 @@ const profileSection = (t: Translator): Markup =>
     },
     [
       caption(
-        { from: 0, to: 0.44 },
+        { from: 0, to: 0.47 },
         html`<h2>${t(profile.title)}</h2>
           <p>${t(profile.lead)}</p>`,
       ),
       caption(
-        { from: 0.5, to: 2 },
+        { from: 0.49, to: 2 },
         html`${profileFacts(profile, t)}
           <div class="row">
             ${buttonLink({ label: resume.open, url: t(resume.file), icon: "file" }, t)}

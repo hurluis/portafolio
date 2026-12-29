@@ -52,7 +52,7 @@ export const orderJourney = {
   captions: [
     {
       from: 0,
-      to: 0.12,
+      to: 0.15,
       title: both("El viaje de un pedido", "An order’s journey"),
       text: both(
         "Alguien toca «Pedir por WhatsApp» en la tienda que hice para Jorge H. Restrepo. Sigue la caja para ver quién la atiende por dentro.",
@@ -61,7 +61,7 @@ export const orderJourney = {
     },
     {
       from: 0.16,
-      to: 0.31,
+      to: 0.33,
       title: both("Pedidos lo recibe", "Orders receives it"),
       text: both(
         "Por dentro, la tienda se reparte como una empresa: cada área hace una sola cosa. Esta recibe qué producto es y cuántos. El precio no, para que nadie pueda cambiarlo.",
@@ -71,7 +71,7 @@ export const orderJourney = {
     },
     {
       from: 0.34,
-      to: 0.46,
+      to: 0.5,
       title: both("Catálogo pone el precio", "Catalog sets the price"),
       text: both(
         "Es el área que sabe cuánto vale hoy cada producto y si la oferta sigue vigente.",
@@ -79,8 +79,8 @@ export const orderJourney = {
       ),
     },
     {
-      from: 0.53,
-      to: 0.645,
+      from: 0.52,
+      to: 0.655,
       title: both("El dueño lo ve en su WhatsApp", "The owner sees it on WhatsApp"),
       text: both(
         "El mensaje ya va escrito, con el producto y el total. El cliente solo toca enviar, y la tienda no guarda datos de más.",
@@ -90,7 +90,7 @@ export const orderJourney = {
     },
     {
       from: 0.67,
-      to: 0.79,
+      to: 0.81,
       title: both("¿Y si una parte falla?", "What if one part fails?"),
       text: both(
         "Aquí las cuatro áreas comparten un solo programa: si una cae, se detiene todo. Para una tienda pequeña vale la pena, porque hay una sola cosa que cuidar.",
@@ -99,7 +99,7 @@ export const orderJourney = {
       link: { label: readDecision, url: decision("0003-clean-architecture-monolito-modular") },
     },
     {
-      from: 0.88,
+      from: 0.83,
       to: 2,
       title: both("En un sistema grande, las separo", "In a large system, I split them"),
       text: both(

@@ -3,121 +3,22 @@ import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
 import { progressIn } from "@/shared/kernel/interpolation";
 
-const VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }`;
+import {
+  BLUR,
+  DEVELOP,
+  DOWNSAMPLE,
+  EXPOSE,
+  OCCLUDE,
+  PRINT,
+  SMOOTH_OCCLUSION,
+  SUN_RAYS,
+  VERTEX,
+} from "./optics.glsl";
 
-// Desenfoque de lente real: crece con la distancia al plano enfocado.
-const DEPTH_GLSL = /* glsl */ `
-  uniform sampler2D depthMap;
-  uniform float near, far, focus, aperture;
-  float metres(vec2 uv) {
-    float d = texture2D(depthMap, uv).r;
-    return near * far / (far - d * (far - near));
-  }
-  float circleOfConfusion(float z) {
-    return clamp(aperture * (z - focus) / max(z, .001), -1., 1.);
-  }`;
-
-const DOWNSAMPLE = /* glsl */ `
-  varying vec2 vUv;
-  uniform sampler2D sharp;
-  ${DEPTH_GLSL}
-  void main() {
-    vec3 color = min(texture2D(sharp, vUv).rgb, vec3(24.));
-    gl_FragColor = vec4(color, circleOfConfusion(metres(vUv)));
-  }`;
-
-// Un solo recorrido en espiral (Gustafsson): lo cercano desborda sobre lo nítido y lo nítido no
-// mancha el fondo.
-const BLUR = /* glsl */ `
-  varying vec2 vUv;
-  uniform sampler2D half_;
-  uniform vec2 size;
-  uniform float blurRadius;
-  void main() {
-    vec4 center = texture2D(half_, vUv);
-    float own = abs(center.a) * blurRadius, r = STEP, front = 0., n = 1., angle = 0.;
-    vec3 sum = center.rgb;
-    vec2 pixel = 2. / size;
-    for (int i = 0; i < 160; i++) {
-      if (r >= blurRadius) break;
-      angle += 2.39996323;
-      vec4 tap = texture2D(half_, vUv + vec2(cos(angle), sin(angle)) * pixel * r);
-      float reach = abs(tap.a) * blurRadius;
-      if (tap.a > center.a) reach = min(reach, own * 2.);
-      float m = smoothstep(r - .7, r + .7, reach);
-      sum += mix(sum / n, tap.rgb, m);
-      front += m * step(tap.a, center.a - .03) * step(tap.a, 0.);
-      n += 1.;
-      r += STEP / r;
-    }
-    gl_FragColor = vec4(sum / n, max(smoothstep(.35, 1.5, own), clamp(front / n * 2.4, 0., 1.)));
-  }`;
-
-const SUN_RAYS = /* glsl */ `
-  varying vec2 vUv;
-  uniform sampler2D blurred, depthMap;
-  uniform vec3 sun;
-  void main() {
-    vec3 color = texture2D(blurred, vUv).rgb, rays = vec3(0.);
-    if (sun.z > .001) {
-      vec2 stride = (sun.xy - vUv) / 28. * .9;
-      vec2 at = vUv + stride * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-      float fade = 1.;
-      for (int i = 0; i < 28; i++) {
-        float sky = step(.99999, texture2D(depthMap, at).r);
-        rays += min(texture2D(blurred, at).rgb, vec3(6.)) * sky * fade;
-        fade *= .955;
-        at += stride;
-      }
-      rays *= sun.z / 28.;
-    }
-    gl_FragColor = vec4(color + rays * 6., 1.);
-  }`;
-
-const DEVELOP = /* glsl */ `
-  varying vec2 vUv;
-  uniform sampler2D sharp, blurred, glow;
-  uniform vec2 size;
-  uniform vec3 sun;
-  uniform float time, vignette, grain, bloom, exposure, filmic, aperture, fade;
-  #include <tonemapping_pars_fragment>
-  float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
-  vec3 expose(vec2 uv) {
-    vec3 color = texture2D(sharp, uv).rgb;
-    if (aperture > .0001) {
-      vec4 soft = texture2D(blurred, uv);
-      color = mix(color, soft.rgb, soft.a);
-    }
-    return color;
-  }
-  void main() {
-    vec2 e = vUv - .5;
-    vec3 color = expose(vUv);
-
-    // Aberración cromática: solo en las esquinas, como en un lente de verdad.
-    float edge = dot(e, e) * .0032;
-    color.r = expose(vUv + e * edge).r;
-    color.b = expose(vUv - e * edge).b;
-
-    vec3 halo = vec3(0.);
-    float turn = random(vUv) * 6.283;
-    for (int i = 0; i < 5; i++) {
-      float level = 1.5 + float(i);
-      vec2 r = vec2(cos(turn + level * 2.4), sin(turn + level * 2.4)) * exp2(level) * 2. / size;
-      halo += textureLod(glow, vUv + r, level).rgb + textureLod(glow, vUv - r, level).rgb;
-    }
-    color = mix(color, halo * .1, bloom + sun.z * .22);
-
-    vec2 q = e * vec2(min(size.x / size.y, 1.7), 1.);
-    color *= (1. - vignette * smoothstep(.2, 1.05, length(q))) * exposure;
-    color = filmic > .5 ? ACESFilmicToneMapping(color) : NeutralToneMapping(color);
-    color = linearToOutputTexel(vec4(color, 1.)).rgb;
-    float speck = random(vUv * 1.7) + random(vUv * 2.3 + .7) - 1.;
-    color += speck * grain * (1. - .6 * dot(color, vec3(.333)));
-    gl_FragColor = vec4(mix(color, PAGE, fade), 1.);
-  }`;
+/** Tiempo de obturador del cine: 24 cuadros por segundo a 180 grados. */
+const SHUTTER_SECONDS = 1 / 48;
+/** Si pasó más tiempo entre dos cuadros, la cámara no se movió: cambió de escena o estaba quieta. */
+const LONGEST_SWEEP = 0.12;
 
 /** Ajustes de revelado que cada escena mueve a su gusto. */
 export interface FinishUniforms {
@@ -126,6 +27,8 @@ export interface FinishUniforms {
   readonly vignette: THREE.IUniform<number>;
   readonly bloom: THREE.IUniform<number>;
   readonly exposure: THREE.IUniform<number>;
+  /** Cuánto se oscurecen los rincones y los contactos entre piezas, entre 0 y 1. */
+  readonly occlusion: THREE.IUniform<number>;
   /** 1: película (ACES). 0: colores fieles, para capturas de pantalla. */
   readonly filmic: THREE.IUniform<number>;
   readonly fade: THREE.IUniform<number>;
@@ -144,10 +47,13 @@ export interface OpticalCamera {
   shoot(scene: THREE.Scene, camera: THREE.PerspectiveCamera, now: number, sun?: Sun): void;
 }
 
-/** La cámara: exposición en alto rango, desenfoque óptico, halo, rayos de sol y revelado de película. */
+/**
+ * La cámara: exposición en alto rango, rincones oscuros, desenfoque óptico y de movimiento, halo, rayos
+ * de sol y revelado de película.
+ */
 export function createOpticalCamera(
   renderer: THREE.WebGLRenderer,
-  compact: boolean,
+  { compact, still }: { compact: boolean; still: boolean },
 ): OpticalCamera {
   const light = { type: THREE.HalfFloatType, depthBuffer: false };
   const exposure = new THREE.WebGLRenderTarget(1, 1, {
@@ -155,6 +61,10 @@ export function createOpticalCamera(
     samples: compact ? 2 : 4,
     depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
   });
+  const film = new THREE.WebGLRenderTarget(1, 1, light);
+  const developed = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const shade = new THREE.WebGLRenderTarget(1, 1, light);
+  const corners = new THREE.WebGLRenderTarget(1, 1, light);
   const half = new THREE.WebGLRenderTarget(1, 1, light);
   const soft = new THREE.WebGLRenderTarget(1, 1, light);
   const glow = new THREE.WebGLRenderTarget(1, 1, {
@@ -166,13 +76,21 @@ export function createOpticalCamera(
   const uniforms = {
     sharp: { value: exposure.texture },
     depthMap: { value: exposure.depthTexture },
+    film: { value: film.texture },
+    tDiffuse: { value: developed.texture },
+    shade: { value: shade.texture },
+    corners: { value: corners.texture },
     half_: { value: half.texture },
     blurred: { value: soft.texture },
     glow: { value: glow.texture },
+    lens: { value: new THREE.Matrix4() },
+    before: { value: new THREE.Matrix4() },
+    shutter: { value: 0 },
     near: { value: 0.1 },
     far: { value: 400 },
     focus: { value: 8 },
     aperture: { value: 0 },
+    occlusion: { value: 0 },
     blurRadius: { value: 10 },
     size: { value: new THREE.Vector2(1, 1) },
     time: { value: 0 },
@@ -198,11 +116,15 @@ export function createOpticalCamera(
         toneMapped: false,
       }),
     );
+  const occlude = pass(OCCLUDE, { SLICES: compact ? "1" : "2", STEPS: compact ? "4" : "6" });
+  const smoothOcclusion = pass(SMOOTH_OCCLUSION);
   const downsample = pass(DOWNSAMPLE);
   const blur = pass(BLUR, { STEP: compact ? "2.2" : "1.25" });
   const sunRays = pass(SUN_RAYS);
+  const expose = pass(EXPOSE, { SWEEP: compact ? "5" : "9" });
+  const develop = pass(DEVELOP);
   // El cambio de escena termina en el color de fondo de la página, no en negro puro.
-  const develop = pass(DEVELOP, { PAGE: "vec3(.0431, .0471, .0510)" });
+  const print = pass(PRINT, { PAGE: "vec3(.0431, .0471, .0510)" });
 
   const paint = (quad: FullScreenQuad, target: THREE.WebGLRenderTarget | null) => {
     renderer.setRenderTarget(target);
@@ -220,13 +142,29 @@ export function createOpticalCamera(
     uniforms.sun.value.set(projected.x * 0.5 + 0.5, projected.y * 0.5 + 0.5, strength);
   }
 
+  const seen = new THREE.Matrix4();
+  const lastSeen = new THREE.Matrix4();
+  let lastCamera: THREE.Camera | null = null;
+  let lastShot = 0;
+  /** Compara la cámara con la del cuadro anterior: de ahí sale cuánto se barre cada punto. */
+  function openShutter(camera: THREE.PerspectiveCamera, now: number): void {
+    const elapsed = now - lastShot;
+    const moving = camera === lastCamera && elapsed > 0 && elapsed < LONGEST_SWEEP;
+    seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    uniforms.shutter.value = moving && !still ? SHUTTER_SECONDS / elapsed : 0;
+    uniforms.before.value.copy(seen).invert().premultiply(lastSeen);
+    lastSeen.copy(seen);
+    lastCamera = camera;
+    lastShot = now;
+  }
+
   return {
     finish: uniforms,
     target: exposure,
     resize(width, height, pixelRatio) {
       const [w, h] = [Math.round(width * pixelRatio), Math.round(height * pixelRatio)];
-      exposure.setSize(w, h);
-      for (const target of [half, soft, glow]) target.setSize(w >> 1, h >> 1);
+      for (const target of [exposure, film, developed]) target.setSize(w, h);
+      for (const target of [shade, corners, half, soft, glow]) target.setSize(w >> 1, h >> 1);
       uniforms.size.value.set(w, h);
       uniforms.blurRadius.value = Math.max(3, h * 0.5 * (compact ? 0.013 : 0.017));
     },
@@ -237,11 +175,17 @@ export function createOpticalCamera(
       placeSun(sun, camera);
       renderer.setRenderTarget(exposure);
       renderer.render(scene, camera);
+      uniforms.lens.value.copy(camera.projectionMatrix);
+      openShutter(camera, now);
+      paint(occlude, shade);
+      paint(smoothOcclusion, corners);
       const sharpEverywhere = uniforms.aperture.value <= 0.0001;
       paint(downsample, sharpEverywhere ? soft : half);
       if (!sharpEverywhere) paint(blur, soft);
       paint(sunRays, glow);
-      paint(develop, null);
+      paint(expose, film);
+      paint(develop, developed);
+      paint(print, null);
     },
   };
 }

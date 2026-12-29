@@ -276,7 +276,7 @@ export const testRun = {
   captions: [
     {
       from: 0,
-      to: 0.16,
+      to: 0.19,
       title: both("Cada ficha es una prueba mía", "Every domino is a test I wrote"),
       text: both(
         "Son 561, todas de CocinaCompartida. Un cambio en el código empuja la primera, y la que pasa empuja a la siguiente.",
@@ -285,7 +285,7 @@ export const testRun = {
     },
     {
       from: 0.2,
-      to: 0.42,
+      to: 0.46,
       title: both("Las rápidas van primero", "Fast ones go first"),
       text: both(
         "388 revisan la interfaz pieza por pieza, en medio segundo. Otras 79 abren la página y la usan como una persona.",
@@ -294,7 +294,7 @@ export const testRun = {
     },
     {
       from: 0.48,
-      to: 0.67,
+      to: 0.71,
       title: both("Si una falla, todo se detiene", "If one fails, everything stops"),
       text: both(
         "El error se arregla aquí, antes de que lo vea alguien que usa la página.",
@@ -302,7 +302,7 @@ export const testRun = {
       ),
     },
     {
-      from: 0.76,
+      from: 0.73,
       to: 2,
       title: both("Pasan todas, y se publica", "They all pass, and it ships"),
       text: both(

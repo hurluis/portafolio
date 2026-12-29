@@ -3,12 +3,9 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 import type { SystemsLabels } from "../../../../application/ports";
 import { castAndReceive, roundedPlate } from "../../geometry";
-import { addDomeLights, studioEnvironment } from "../../lighting";
-import { mirrorFloor } from "../../mirror-floor";
-import type { SceneContext } from "../../scene-view";
 import { phone, type Phone } from "../../phone";
-import { canvasTexture, cardboard, labelTexture } from "../../textures";
-import { CABLES, CUSTOMER, OWNER } from "./order-route";
+import { aluminium, canvasTexture, cardboard, labelTexture, wrapText } from "../../textures";
+import { CABLES, CUSTOMER, OWNER, PHONE_SCALE, PHONE_TURN } from "./order-route";
 import { BLOCK_GAP, BLOCK_HEIGHT, BLOCK_SIDE, type SystemsLayout } from "./systems-layout";
 
 type Decal = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
@@ -38,41 +35,6 @@ function decal(texture: THREE.Texture, width: number, height: number): Decal {
   mesh.rotation.x = -Math.PI / 2;
   mesh.receiveShadow = true;
   return mesh;
-}
-
-export function addStudio({ scene, renderer, compact }: SceneContext): void {
-  scene.background = new THREE.Color("#050506");
-  scene.environment = studioEnvironment(renderer, {
-    background: "#0a0b0d",
-    panels: [
-      { at: [0, 15, -4], size: [18, 6], power: 7 },
-      { at: [-15, 7, 4], size: [2.6, 14], power: 8, color: "#e8f0ff" },
-      { at: [15, 6, -4], size: [2.6, 14], power: 6, color: "#fff1e2" },
-      { at: [2, 6, 16], size: [14, 2.4], power: 2 },
-    ],
-  });
-  scene.environmentIntensity = 0.8;
-  scene.add(
-    mirrorFloor({
-      compact,
-      width: 110,
-      depth: 90,
-      color: "#08090a",
-      pool: { color: "#34363a", at: [0, 0], radius: 7 },
-      strength: 0.45,
-      blur: 1.4,
-      falloff: 18,
-    }),
-  );
-  addDomeLights(scene, {
-    compact,
-    power: 1.55,
-    area: 8.2,
-    radius: 20,
-    far: 44,
-    direction: [-6, 9, 5],
-    softness: 11,
-  });
 }
 
 /** Bloques de cerámica esmaltada con su nombre encima y una luz de estado. */
@@ -142,21 +104,29 @@ export function addMonolithTray(scene: THREE.Scene): THREE.Group {
   base.position.y = 0.15;
   tray.add(castAndReceive(base));
 
-  const rubber = new THREE.MeshPhysicalMaterial({
-    color: "#e8ecf5",
-    roughness: 0.45,
-    clearcoat: 0.4,
-  });
+  const rubber = new THREE.MeshStandardMaterial({ color: "#8d9297", roughness: 0.6 });
+  const tip = aluminium("#c9cdd0", { roughness: 0.3 });
+  const grip = new THREE.CapsuleGeometry(0.066, 0.22, 6, 16).rotateX(Math.PI / 2);
+  const metal = new THREE.BoxGeometry(0.1, 0.045, 0.16);
   for (const path of Object.values(CABLES)) {
-    const cable = new THREE.Mesh(new THREE.TubeGeometry(path, 60, 0.07, 12), rubber);
-    cable.castShadow = true;
-    tray.add(cable);
+    tray.add(castAndReceive(new THREE.Mesh(new THREE.TubeGeometry(path, 90, 0.034, 12), rubber)));
+    // Un conector en cada punta: el agarre de caucho y la lengüeta de metal que entra al puerto.
+    for (const end of [0, 1]) {
+      const plug = new THREE.Group();
+      const [body, tongue] = [new THREE.Mesh(grip, rubber), new THREE.Mesh(metal, tip)];
+      body.scale.y = 0.72;
+      body.position.z = 0.24;
+      tongue.position.z = 0.04;
+      plug.add(castAndReceive(body), tongue);
+      plug.position.copy(path.getPointAt(end));
+      plug.lookAt(path.getPointAt(end === 0 ? 0.03 : 0.97));
+      tray.add(plug);
+    }
   }
   scene.add(tray);
   return tray;
 }
 
-const PHONE_SCALE = 1.75;
 const CHAT = { width: 720, height: 1546 } as const;
 
 /** La conversación del dueño, vacía o con el pedido ya escrito. */
@@ -175,13 +145,19 @@ const chatTexture = ({ sender, message }: SystemsLabels["chat"], arrived: boolea
     canvas.font = "600 46px Geist, sans-serif";
     canvas.fillText(sender, 184, 138);
     if (!arrived) return;
+    // El globo mide lo que ocupa el texto ya partido en renglones.
+    canvas.font = "480 43px Geist, sans-serif";
+    const paragraphs = message.join(" ").split("  ");
+    const lines = paragraphs.flatMap((text, i) => [
+      ...(i > 0 ? [""] : []),
+      ...wrapText(canvas, text, width - 200),
+    ]);
     canvas.fillStyle = "#ffffff";
     canvas.beginPath();
-    canvas.roundRect(40, 268, width - 110, 92 + message.length * 72, 34);
+    canvas.roundRect(40, 268, width - 110, 92 + lines.length * 64, 34);
     canvas.fill();
     canvas.fillStyle = "#1a1c1b";
-    canvas.font = "480 43px Geist, sans-serif";
-    message.forEach((line, i) => canvas.fillText(line, 84, 350 + i * 72));
+    lines.forEach((line, i) => canvas.fillText(line, 84, 346 + i * 64));
   });
 
 export interface Phones {
@@ -215,7 +191,7 @@ export function addPhones(
   customer.group.add(ripple);
 
   const group = new THREE.Group();
-  group.add(lay(customer, CUSTOMER, 0.12), lay(owner, OWNER, -0.12));
+  group.add(lay(customer, CUSTOMER, PHONE_TURN), lay(owner, OWNER, -PHONE_TURN));
   scene.add(group);
   return {
     group,
@@ -230,10 +206,7 @@ export function addPhones(
 
 /** El pedido que viaja: una caja como las de la escena de ventas. */
 export function addOrder(scene: THREE.Scene): THREE.Mesh {
-  const box = new THREE.Mesh(
-    new RoundedBoxGeometry(0.46, 0.3, 0.46, 2, 0.02),
-    new THREE.MeshStandardMaterial({ map: cardboard(), roughness: 0.8 }),
-  );
+  const box = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.3, 0.46, 2, 0.02), cardboard());
   scene.add(castAndReceive(box));
   return box;
 }
