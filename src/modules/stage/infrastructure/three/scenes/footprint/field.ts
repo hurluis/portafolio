@@ -7,6 +7,8 @@ export interface FieldUniforms {
   readonly time: THREE.IUniform<number>;
   readonly progress: THREE.IUniform<number>;
   readonly sun: THREE.IUniform<THREE.Vector3>;
+  /** Color del sol: dorado al salir, casi blanco cuando sube. */
+  readonly sunlight: THREE.IUniform<THREE.Color>;
   /** 0 es de noche, 1 es el amanecer completo. */
   readonly day: THREE.IUniform<number>;
   readonly haze: THREE.IUniform<number>;
@@ -17,15 +19,28 @@ export interface FieldUniforms {
   readonly skyMap: THREE.IUniform<THREE.Texture>;
   readonly cloudMap: THREE.IUniform<THREE.Texture>;
   readonly cloudSpan: THREE.IUniform<number>;
+  readonly fjord: THREE.IUniform<THREE.Texture>;
+  /** Lo que hace sombra y cuánto cielo ve cada punto del fiordo. */
+  readonly tops: THREE.IUniform<THREE.Texture>;
+  readonly openSky: THREE.IUniform<THREE.Texture>;
+  readonly rockSkin: THREE.IUniform<THREE.Texture>;
+  readonly turfSkin: THREE.IUniform<THREE.Texture>;
 }
 
 export const fieldUniforms = (
   sun: THREE.Vector3,
-  maps: { ground: THREE.Texture; sky: THREE.Texture; clouds: { map: THREE.Texture; span: number } },
+  maps: {
+    ground: THREE.Texture;
+    sky: THREE.Texture;
+    clouds: { map: THREE.Texture; span: number };
+    fjord: { relief: THREE.Texture; tops: THREE.Texture; openSky: THREE.Texture };
+    skins: { rock: THREE.Texture; turf: THREE.Texture };
+  },
 ): FieldUniforms => ({
   time: { value: 0 },
   progress: { value: 0 },
   sun: { value: sun },
+  sunlight: { value: new THREE.Color() },
   day: { value: 0 },
   haze: { value: 1 },
   pressed: { value: new Float32Array(STEP_COUNT) },
@@ -33,6 +48,11 @@ export const fieldUniforms = (
   skyMap: { value: maps.sky },
   cloudMap: { value: maps.clouds.map },
   cloudSpan: { value: maps.clouds.span },
+  fjord: { value: maps.fjord.relief },
+  tops: { value: maps.fjord.tops },
+  openSky: { value: maps.fjord.openSky },
+  rockSkin: { value: maps.skins.rock },
+  turfSkin: { value: maps.skins.turf },
 });
 
 export const fieldMaterial = (

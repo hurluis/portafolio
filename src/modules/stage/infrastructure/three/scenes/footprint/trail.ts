@@ -16,12 +16,17 @@ export interface Step {
   readonly at: number;
 }
 
-export const STEPS: readonly Step[] = Array.from({ length: STEP_COUNT }, (_, i) => {
+/** Nadie camina parejo: a cada paso el pie cae un poco corrido y girado. */
+const WOBBLE = [0.01, -0.03, 0.035, 0.015, -0.03, 0.02] as const;
+
+export const STEPS: readonly Step[] = WOBBLE.map((wobble, i) => {
   const left = i % 2 === 1;
+  const side = left ? -1 : 1;
   return {
-    x: left ? -0.42 : 0.42,
-    z: 1.1 - i * 1.45,
-    turn: left ? 0.12 : -0.12,
+    x: side * 0.37 + wobble,
+    z: 1.1 - i * 1.45 + wobble * 1.4,
+    // La punta mira un poco hacia afuera, como al andar.
+    turn: side * 0.11 + wobble,
     left,
     at: i ? 0.03 + i * 0.075 : -0.3,
   };
@@ -33,32 +38,77 @@ export const stepAt = (index: number): Step => {
   return step;
 };
 
+type Spot = readonly [x: number, y: number];
+
+/** Contorno de una planta derecha: talón en el origen, dedos hacia arriba y el arco a la izquierda. */
+const SOLE: readonly Spot[] = [
+  [0.01, 0],
+  [0.105, 0.03],
+  [0.132, 0.14],
+  [0.118, 0.3],
+  [0.142, 0.46],
+  [0.186, 0.62],
+  [0.165, 0.72],
+  [0.06, 0.78],
+  [-0.08, 0.8],
+  [-0.185, 0.765],
+  [-0.205, 0.68],
+  [-0.15, 0.565],
+  [-0.03, 0.475],
+  [0.022, 0.38],
+  [-0.01, 0.28],
+  [-0.092, 0.2],
+  [-0.115, 0.11],
+  [-0.08, 0.025],
+];
+/** Donde el pie carga el peso: talón, base del dedo gordo y borde de afuera. */
+const LOADS = [
+  [0.008, 0.12, 0.15],
+  [-0.1, 0.69, 0.14],
+  [0.085, 0.655, 0.14],
+] as const;
 const TOES = [
-  [-0.155, 0.9, 0.08, 0.096],
-  [0.005, 0.925, 0.048, 0.06],
-  [0.108, 0.892, 0.043, 0.053],
-  [0.198, 0.838, 0.04, 0.048],
-  [0.275, 0.765, 0.036, 0.042],
+  [-0.138, 0.91, 0.06, 0.074, -0.08],
+  [-0.026, 0.945, 0.034, 0.046, 0.02],
+  [0.054, 0.918, 0.031, 0.041, 0.12],
+  [0.126, 0.872, 0.029, 0.037, 0.24],
+  [0.186, 0.808, 0.028, 0.034, 0.38],
 ] as const;
 
-/** Planta de un pie derecho, con el talón en el origen y los dedos hacia arriba. */
+/** Un pie derecho descalzo: gris donde apenas toca, blanco donde pesa. */
 function drawFoot(canvas: CanvasRenderingContext2D, size: number): void {
-  const oval = (x: number, y: number, rx: number, ry: number, tilt: number) => {
+  const press = (x: number, y: number, radius: number, edge: number) => {
+    const glow = canvas.createRadialGradient(
+      x * size,
+      -y * size,
+      0,
+      x * size,
+      -y * size,
+      radius * size,
+    );
+    glow.addColorStop(0, "#fff");
+    glow.addColorStop(1, `rgb(255 255 255 / ${edge})`);
+    canvas.fillStyle = glow;
+  };
+  canvas.beginPath();
+  SOLE.forEach(([x, y], i) => {
+    const [nextX, nextY] = SOLE[(i + 1) % SOLE.length] ?? [x, y];
+    const middle = [((x + nextX) / 2) * size, (-(y + nextY) / 2) * size] as const;
+    canvas.quadraticCurveTo(x * size, -y * size, ...middle);
+  });
+  canvas.closePath();
+  canvas.fillStyle = "rgb(255 255 255 / 0.58)";
+  canvas.fill();
+  for (const [x, y, radius] of LOADS) {
+    press(x, y, radius, 0);
+    canvas.fill();
+  }
+  for (const [x, y, rx, ry, tilt] of TOES) {
+    press(x, y, ry, 0.55);
     canvas.beginPath();
     canvas.ellipse(x * size, -y * size, rx * size, ry * size, tilt, 0, 7);
     canvas.fill();
-  };
-  oval(0, 0.15, 0.155, 0.155, 0);
-  oval(0.01, 0.63, 0.235, 0.135, 0.16);
-  for (const [x, y, rx, ry] of TOES) oval(x, y, rx, ry, 0.1);
-
-  const s = size;
-  canvas.beginPath();
-  canvas.moveTo(-0.15 * s, -0.17 * s);
-  canvas.bezierCurveTo(-0.13 * s, -0.34 * s, -0.02 * s, -0.4 * s, -0.2 * s, -0.6 * s);
-  canvas.lineTo(0.235 * s, -0.6 * s);
-  canvas.bezierCurveTo(0.24 * s, -0.42 * s, 0.17 * s, -0.3 * s, 0.155 * s, -0.15 * s);
-  canvas.fill();
+  }
 }
 
 /** Promedio de los vecinos en un cuadrado, hecho dos veces: se parece a un desenfoque suave. */
@@ -104,7 +154,6 @@ export function footprints(): Footprints {
   if (!canvas) throw new Error("Este navegador no puede dibujar las huellas");
   canvas.fillStyle = "#000";
   canvas.fillRect(0, 0, width, height);
-  canvas.fillStyle = "#fff";
   for (const step of STEPS) {
     canvas.save();
     canvas.translate(
@@ -119,11 +168,11 @@ export function footprints(): Footprints {
 
   const pixels = canvas.getImageData(0, 0, width, height).data;
   const foot = Float32Array.from({ length: width * height }, (_, i) => (pixels[i * 4] ?? 0) / 255);
-  const edge = boxBlur(foot, width, height, 4);
+  const edge = boxBlur(foot, width, height, 3);
   const pressure = boxBlur(foot, width, height, 15);
   const heights = Uint16Array.from({ length: width * height }, (_, i) => {
     const [near, wide] = [edge[i] ?? 0, pressure[i] ?? 0];
-    const sunk = -near * (0.03 + 0.055 * wide);
+    const sunk = -near * (0.04 + 0.06 * wide);
     return THREE.DataUtils.toHalfFloat(sunk + Math.max(0, wide - near) * 0.05);
   });
   const depth = new THREE.DataTexture(heights, width, height, THREE.RedFormat, THREE.HalfFloatType);
@@ -136,7 +185,7 @@ export function footprints(): Footprints {
       const column = Math.floor((x - TRAIL.x) * PIXELS_PER_UNIT);
       const row = Math.floor((z - TRAIL.z) * PIXELS_PER_UNIT);
       if (column < 0 || column >= width || row < 0 || row >= height) return false;
-      return (foot[row * width + column] ?? 0) > 0.5;
+      return (foot[row * width + column] ?? 0) > 0.3;
     },
   };
 }

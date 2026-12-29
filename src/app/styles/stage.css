@@ -109,12 +109,17 @@
   position: absolute;
   z-index: -1;
   inset: -6rem -9rem -9rem -8rem;
-  background: radial-gradient(closest-side, rgb(8 9 9 / 0.74), rgb(8 9 9 / 0));
+  background: radial-gradient(closest-side, rgb(8 9 9 / 0.72) 15%, rgb(8 9 9 / 0));
   pointer-events: none;
 }
 .has-3d :is(.caption--shaded, [data-scene="tests"] .caption)::before {
   inset: -14rem -22rem -16rem -18rem;
   background: radial-gradient(closest-side, rgb(8 9 10 / 0.95) 25%, rgb(8 9 10 / 0));
+}
+
+/* La pradera del final se ve completa: el fundido con la sección siguiente es más corto. */
+.has-3d .scene[data-scene="footprint"]:has(+ .solid)::after {
+  height: 13svh;
 }
 
 /* Portada */
@@ -209,6 +214,11 @@
     width: 100vw;
     background: linear-gradient(transparent, var(--page) 6rem);
     pointer-events: none;
+  }
+  .has-3d [data-scene="footprint"] .caption::before {
+    inset: -4.5rem auto -6rem calc(var(--gutter) * -1);
+    width: 100vw;
+    background: linear-gradient(transparent, rgb(8 9 9 / 0.6) 8rem);
   }
   .has-3d [data-scene="portrait"] .scene__poster {
     inset: var(--bar) 0 auto;

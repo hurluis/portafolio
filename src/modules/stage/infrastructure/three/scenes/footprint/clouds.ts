@@ -23,7 +23,9 @@ export const CLOUD_GLSL = /* glsl */ `
   vec4 cloudsAt(vec3 dir) {
     float turn = (atan(dir.x, -dir.z) + ${VIEW_TURN.toFixed(2)}) / cloudSpan;
     vec4 cloud = textureLod(cloudMap, vec2(turn + .5, sqrt(clamp(dir.y / HIGHEST, 0., 1.))), 0.);
-    return mix(cloud, vec4(0., 0., 0., 1.), smoothstep(.42, .5, abs(turn)));
+    // Se deshacen en la bruma antes de tocar el mar.
+    float gone = max(smoothstep(.42, .5, abs(turn)), 1. - smoothstep(.012, .11, dir.y));
+    return mix(cloud, vec4(0., 0., 0., 1.), gone);
   }`.replace("HIGHEST", HIGHEST.toFixed(2));
 
 // Ruido en 3D que se repite: rojo son bultos (Perlin con Worley), verde es el detalle de los bordes.
@@ -79,8 +81,12 @@ const MARCH = /* glsl */ `
     if (h < 0. || h > 1.) return 0.;
     vec3 drift = vec3(time * .0035, 0., time * .0012);
     vec3 at = p + vec3(4.2, 0., 9.4);
-    float cover = texture(carved, at * vec3(.040, 0., .055) + drift * .2 + vec3(0., .37, 0.)).b;
-    cover = smoothstep(.36, .62, cover) * .78;
+    float cover = texture(carved, at * vec3(.066, 0., .085) + drift * .3 + vec3(.21, .37, .05)).b;
+    // Los cúmulos se quedan lejos, sobre las montañas: arriba el cielo es de los cirros.
+    cover = max(smoothstep(.44, .66, cover) * .84 * smoothstep(6.5, 11.5, length(p.xz)), .001);
+    // Por donde sale el sol el cielo está abierto.
+    cover *= 1. - .95 * smoothstep(.955, .992, dot(normalize(p), sun));
+    cover = max(cover, .001);
     float shape = texture(carved, at * vec3(.17, .24, .19) + drift).r;
     shape *= smoothstep(0., .10, h) * smoothstep(1., .28, h);
     float d = clamp((shape - (1. - cover)) / cover, 0., 1.);

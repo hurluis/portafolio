@@ -56,16 +56,16 @@ const SCATTER = /* glsl */ `
       light += through * stride * (sunny * (RAYLEIGH * air.x * rayleigh + MIE * air.y * mie) + bounced);
       through *= stays;
     }
+    // Al amanecer, lejos del sol, el aire húmedo del mar lo vuelve todo verde azulado.
+    float teal = smoothstep(.0, .10, climb) * smoothstep(.36, .16, climb) * smoothstep(1., .45, mu);
+    light *= mix(vec3(1.), vec3(.50, 1.02, .98), teal);
     gl_FragColor = vec4(light * 11. + vec3(.0045, .0075, .0150), 1.);
   }`;
 
-/** El sol del cielo empieza bajo el horizonte y termina rasante: ahí es cuando el aire se dora. */
-const CLIMB = { night: -0.06, morning: 0.11 } as const;
-
 export interface SkyLight {
   readonly map: THREE.Texture;
-  /** Vuelve a calcular el cielo si la hora cambió. */
-  update(day: number): void;
+  /** Vuelve a calcular el cielo si el sol cambió de altura (el seno; bajo cero es de noche). */
+  update(climb: number): void;
   dispose(): void;
 }
 
@@ -75,7 +75,7 @@ export function skyLight(renderer: THREE.WebGLRenderer, sun: THREE.Vector3): Sky
     type: THREE.HalfFloatType,
     depthBuffer: false,
   });
-  const climb = { value: 0 };
+  const climb = { value: Number.NaN };
   const quad = new FullScreenQuad(
     new THREE.ShaderMaterial({
       uniforms: { sun: { value: sun }, climb },
@@ -83,13 +83,11 @@ export function skyLight(renderer: THREE.WebGLRenderer, sun: THREE.Vector3): Sky
       fragmentShader: SCATTER,
     }),
   );
-  let drawn = Number.NaN;
   return {
     map: target.texture,
-    update(day) {
-      if (Math.abs(day - drawn) < 0.002) return;
-      drawn = day;
-      climb.value = THREE.MathUtils.lerp(CLIMB.night, CLIMB.morning, day);
+    update(height) {
+      if (Math.abs(height - climb.value) < 0.0004) return;
+      climb.value = height;
       renderer.setRenderTarget(target);
       quad.render(renderer);
     },

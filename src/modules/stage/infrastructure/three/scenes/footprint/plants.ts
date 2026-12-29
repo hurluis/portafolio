@@ -27,9 +27,11 @@ export interface Garden {
   readonly upright: boolean;
 }
 
+/** Avance en que nace la primera mata por fuera de las huellas. */
+const FIELD_BIRTH = 0.47;
 /** El campo se cubre desde las huellas hacia afuera. */
 const bloomTime = (x: number, z: number, chance: number): number =>
-  0.47 + Math.hypot(x, (z + 2.5) * 0.7) * 0.0085 + chance * 0.07;
+  FIELD_BIRTH + Math.hypot(x, (z + 2.5) * 0.7) * 0.0085 + chance * 0.07;
 
 /** Un punto al azar dentro de una pisada. */
 function insideStep(
@@ -83,7 +85,7 @@ const GRASS_VERTEX = /* glsl */ `
     vSeed = traits.y;
     vec2 root = site.xy;
     float distance_ = distance(cameraPosition.xz, root), size = site.w * grown;
-    float width = (.005 + site.w * .0135) * (1. - pow(vHeight, 2.2) * .96);
+    float width = (.005 + site.w * .0135 + vInFoot * .0018) * (1. - pow(vHeight, 2.2) * .96);
     width *= step(.001, grown) * (1. + distance_ * .075);
 
     vec2 side = vec2(cos(site.z), sin(site.z)), facing = vec2(-side.y, side.x);
@@ -108,13 +110,13 @@ const GRASS_FRAGMENT = /* glsl */ `
   ${ATMOSPHERE_GLSL}
   void main() {
     float up = clamp(vHeight, 0., 1.), clump = fbm(vWorld.xz * .75);
-    float dry = step(.90, vSeed) * (1. - vInFoot);
+    float dry = step(.955, vSeed) * (1. - vInFoot);
     vec3 view = normalize(cameraPosition - vWorld), n = normalize(vNormal_);
     if (dot(n, view) < 0.) n = -n;
 
-    vec3 color = mix(vec3(.050, .082, .016), vec3(.105, .150, .030),
+    vec3 color = mix(vec3(.040, .098, .010), vec3(.112, .205, .020),
       smoothstep(.25, .75, clump + (vSeed - .5) * .5));
-    color = mix(color, vec3(.085, .135, .026), vInFoot * .8);
+    color = mix(color, vec3(.080, .155, .020), vInFoot * .8);
     color = mix(color * .5, color * 1.25 + vec3(.018, .016, 0.), pow(up, .7));
     color = mix(color, vec3(.27, .205, .095) * (.5 + .6 * up), dry);
 
@@ -123,13 +125,13 @@ const GRASS_FRAGMENT = /* glsl */ `
     float cloud = .55 + .6 * smoothstep(.28, .66, noise(vWorld.xz * .14 + time * .045));
     float facing = max(dot(n, sun) * .7 + .3, 0.);
     float behind = pow(max(dot(-view, sun), 0.), 3.);
-    vec3 light = SUNLIGHT * mix(2.6, 5., day) * cloud * sunny;
+    vec3 light = sunlight * mix(mix(2.6, 5., day), 10.5, smoothstep(.2, .45, sun.y)) * cloud * sunny;
     vec3 ambient = mix(vec3(.34, .40, .46), vec3(.32, .38, .44), day) * open * (.6 + .4 * n.y);
     vec3 lit = color * (light * facing * .8 + ambient);
     // Luz que atraviesa la hoja.
     lit += color * vec3(1.35, 1.2, .38) * light * (.16 + 1.15 * behind * (1. - vInFoot * .55)) * up;
     float spark = pow(max(dot(n, normalize(view + sun)), 0.), 34.);
-    lit += SUNLIGHT * spark * .35 * sunny * day * open;
+    lit += sunlight * spark * .35 * sunny * day * open;
     gl_FragColor = vec4(throughAir(lit, vWorld), 1.);
   }`;
 
@@ -142,8 +144,8 @@ const BLADES_PER_CLUMP = 14;
 /** Pasto por matas: cada hoja sabe cuándo nace, a qué mata pertenece y si ya se secó. */
 export function grass(garden: Garden): THREE.Mesh {
   const { uniforms, prints, random, compact, upright } = garden;
-  const inFoot = compact ? 18_000 : 30_000;
-  const outside = compact ? 46_000 : 210_000;
+  const inFoot = compact ? 26_000 : 34_000;
+  const outside = compact ? 70_000 : 210_000;
   const blade = new THREE.PlaneGeometry(1, 1, 1, compact ? 3 : 5).translate(0, 0.5, 0);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = blade.index;
@@ -159,7 +161,8 @@ export function grass(garden: Garden): THREE.Mesh {
     const step = stepAt(index);
     const [x, z] = insideStep(step, garden, [0.9, 1.6]);
     const birth = step.at + 0.02 + random() * 0.07;
-    const size = 0.05 + random() * random() * 0.12;
+    // Corto, para que se distingan los dedos.
+    const size = 0.035 + random() * random() * 0.075;
     return { site: [x, z, random() * 6.283, size], traits: traits(birth, 1) };
   }
 
@@ -184,7 +187,7 @@ export function grass(garden: Garden): THREE.Mesh {
     return { site: [x, z, random() * 6.283, size * trampled], traits: traits(birth, 0) };
   }
 
-  return plantMesh(
+  const mesh = plantMesh(
     geometry,
     inFoot + outside,
     (i) => (i < inFoot ? footBlade(i) : fieldBlade(i)),
@@ -194,6 +197,11 @@ export function grass(garden: Garden): THREE.Mesh {
       { side: THREE.DoubleSide },
     ),
   );
+  // Antes de que nazca el campo solo hay pasto en las huellas: lo demás ni se calcula.
+  mesh.onBeforeRender = () => {
+    geometry.instanceCount = uniforms.progress.value < FIELD_BIRTH ? inFoot : inFoot + outside;
+  };
+  return mesh;
 }
 
 /** Malla de una planta. `extra` guarda qué parte es (tallo, pétalo, centro) y qué tan afuera está. */
@@ -298,7 +306,7 @@ const TURN_GLSL = /* glsl */ `
     return at + vec3(root.x, soilHeight, root.y);
   }`;
 
-/** Espigas: tallos altos que atrapan el contraluz. */
+/** Espigas de pasto y adelfillas rosadas, la flor silvestre del verano nórdico. */
 export function spikes({ uniforms, random, compact }: Garden): THREE.Mesh {
   const material = fieldMaterial(
     uniforms,
@@ -319,6 +327,7 @@ export function spikes({ uniforms, random, compact }: Garden): THREE.Mesh {
           vHeight = position.y;
           vSeed = traits.y;
           vec3 at = position;
+          at.xz *= 1. + extra.x * step(.45, vSeed) * 1.7;
           at.xz = turn(site.z) * at.xz;
           at *= size;
           vec2 lean = vec2(cos(site.z * 3.), sin(site.z * 3.)) * .16;
@@ -336,9 +345,10 @@ export function spikes({ uniforms, random, compact }: Garden): THREE.Mesh {
           vec3 view = normalize(cameraPosition - vWorld);
           float behind = pow(max(dot(-view, sun), 0.), 4.);
           vec3 stem = mix(vec3(.10, .13, .03), vec3(.20, .17, .07), vHeight);
-          vec3 grain = mix(vec3(.23, .19, .09), vec3(.30, .20, .13), vSeed);
+          vec3 grain = vSeed < .45 ? vec3(.26, .20, .10)
+            : mix(vec3(.46, .055, .30), vec3(.62, .16, .46), smoothstep(.70, .86, vHeight));
           vec3 color = mix(stem, grain, vGrain);
-          color *= SUNLIGHT * mix(.7, 2., day) * (.4 + 1.25 * behind * mix(.4, 1., vGrain))
+          color *= sunlight * mix(.7, 2., day) * (.4 + 1.25 * behind * mix(.4, 1., vGrain) + 1.1 * smoothstep(.2, .45, sun.y))
             + vec3(.26, .32, .40) * mix(.25, .8, vHeight);
           gl_FragColor = vec4(throughAir(color, vWorld), 1.);
         }`,
@@ -372,8 +382,8 @@ const openField = (random: Random, density: number, width: number): readonly [nu
 
 export function flowers(garden: Garden): THREE.Mesh {
   const { uniforms, random, compact } = garden;
-  const count = compact ? 220 : 620;
-  const inFoot = count * 0.16;
+  const count = compact ? 420 : 1300;
+  const inFoot = count * 0.08;
   const material = fieldMaterial(
     uniforms,
     {
@@ -382,7 +392,7 @@ export function flowers(garden: Garden): THREE.Mesh {
         attribute vec2 extra;
         uniform float time;
         varying vec2 vPart;
-        varying float vHeight;
+        varying float vHeight, vKind;
         varying vec3 vWorld;
         ${GROUND_GLSL}
         ${NOISE_GLSL}
@@ -390,6 +400,8 @@ export function flowers(garden: Garden): THREE.Mesh {
         ${TURN_GLSL}
         void main() {
           float size = site.w * smoothstep(traits.x, traits.x + .1, progress);
+          // Unas son margaritas y otras botones de oro.
+          vKind = step(.5, fract(site.x * 3.7 + site.y * 5.3));
           vPart = extra;
           vHeight = position.y;
           float head = extra.x > .5 ? 1. : 0.;
@@ -405,17 +417,18 @@ export function flowers(garden: Garden): THREE.Mesh {
         }`,
       fragmentShader: /* glsl */ `
         varying vec2 vPart;
-        varying float vHeight;
+        varying float vHeight, vKind;
         varying vec3 vWorld;
         ${ATMOSPHERE_GLSL}
         void main() {
           vec3 view = normalize(cameraPosition - vWorld);
           vec3 stem = vec3(.08, .12, .03) * (.4 + vHeight);
-          vec3 petal = vec3(.80, .78, .72) * (.45 + .55 * vPart.y);
+          vec3 petal = mix(vec3(.80, .78, .72), vec3(.86, .52, .015), vKind) * (.45 + .55 * vPart.y);
           vec3 center = mix(vec3(.75, .42, .04), vec3(.38, .18, .02), vPart.y);
           vec3 color = vPart.x < .5 ? stem : vPart.x < 1.5 ? petal : center;
           float behind = pow(max(dot(-view, sun), 0.), 3.);
-          color *= SUNLIGHT * mix(.35, 1.1, day) * (.5 + .8 * behind) + vec3(.30, .36, .44) * .6;
+          color *= sunlight * mix(.35, 1.1, day) * (.5 + .8 * behind + 2.2 * smoothstep(.2, .45, sun.y))
+            + vec3(.30, .36, .44) * .6;
           gl_FragColor = vec4(throughAir(color, vWorld), 1.);
         }`,
     },
@@ -483,7 +496,7 @@ export function pollen({ uniforms, random, compact }: Garden): THREE.Points {
             float speck = smoothstep(.5, .05, length(gl_PointCoord - .5));
             float behind = pow(max(dot(normalize(vWorld - cameraPosition), sun), 0.), 5.);
             float light = (.1 + 1.8 * behind) * day * smoothstep(.1, .5, progress);
-            gl_FragColor = vec4(SUNLIGHT * speck * vAlpha * light, 1.);
+            gl_FragColor = vec4(sunlight * speck * vAlpha * light, 1.);
           }`,
       },
       { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending },

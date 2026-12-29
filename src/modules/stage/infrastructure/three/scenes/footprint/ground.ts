@@ -32,9 +32,14 @@ export const GROUND_GLSL = /* glsl */ `
     bool onTrail = abs(at.x) < 1.6 && at.y > -8.4 && at.y < 2.4;
     return onTrail ? soil.g * pressAt(at) : 0.;
   }
+  // La pradera se ondula al alejarse del camino y sube hacia la derecha.
+  float rise(vec2 at) {
+    float away = smoothstep(-3., -11., at.y);
+    return away * (.34 * sin(at.x * .37 + 1.2) * sin(at.x * .13 + at.y * .22) + .08 * max(at.x - 1., 0.) + .03 * max(-6. - at.x, 0.) - .25);
+  }
   float groundHeight(vec2 at, vec4 soil) {
     float foot = footDepth(at, soil);
-    return soil.r * mix(1., .3, smoothstep(-.01, -.06, foot)) + foot;
+    return rise(at) + soil.r * mix(1., .3, smoothstep(-.01, -.06, foot)) + foot;
   }`;
 
 // Piedras: bultos sueltos, por grupos, cada una con su forma. El mismo cálculo talla el relieve, que
@@ -148,6 +153,7 @@ export function sculptGround(
 
 const SOIL_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
+  uniform sampler2D turfSkin;
   ${GROUND_GLSL}
   ${NOISE_GLSL}
   ${STONES_GLSL}
@@ -207,15 +213,21 @@ const SOIL_FRAGMENT = /* glsl */ `
     color = mix(color, mineral * (.7 + .6 * noise(at * 70.)), stone);
     color = mix(color, vec3(.045, .028, .018), soil.b * .75);
     color = mix(color, color * vec3(.34, .29, .26), wet * .85);
-    color = mix(color, vec3(.020, .032, .009) * (.7 + .8 * noise(at * 30.)), green * .95);
+    // Entre el pasto alto queda un tapete de musgo y brotes, con su propio relieve.
+    vec4 moss = texture2D(turfSkin, at * .42), sprouts = texture2D(turfSkin, at * 1.3 + .4);
+    vec3 lawn = mix(vec3(.024, .046, .008), vec3(.078, .128, .016), moss.a * .55 + sprouts.b * .45);
+    lawn = mix(lawn * (.35 + 1.3 * sprouts.b * moss.b * 2.), vec3(.070, .140, .014), smoothstep(7., 17., distance_));
+    color = mix(color, lawn, green * .95);
+    vec2 tufts = (moss.rg - .5) * 1.1 + (sprouts.rg - .5) * 1.5;
+    n = normalize(n + vec3(tufts.x, 0., tufts.y) * green * (1. - smoothstep(6., 14., distance_)));
 
     vec3 view = normalize(cameraPosition - vWorld);
-    vec3 direct = SUNLIGHT * mix(2.2, 5.2, day) * max(dot(n, sun), 0.) * light;
+    vec3 direct = sunlight * mix(2.2, 5.2, day) * max(dot(n, sun), 0.) * light;
     vec3 ambient = mix(vec3(.29, .31, .36), vec3(.36, .39, .46), day) * .85 * open;
-    vec3 lit = color * (direct + ambient * (.55 + .45 * n.y) + SUNLIGHT * .05 * open);
+    vec3 lit = color * (direct + ambient * (.55 + .45 * n.y) + sunlight * .05 * open);
     float shine = wet * (.05 + .95 * pow(1. - max(dot(n, view), 0.), 4.)) * (1. - green);
     float spark = pow(max(dot(n, normalize(view + sun)), 0.), 90.) * 2.5 * light;
-    lit += shine * (skyColor(reflect(-view, n)) * .5 * open + SUNLIGHT * spark);
+    lit += shine * (skyColor(reflect(-view, n)) * .5 * open + sunlight * spark);
     gl_FragColor = vec4(throughAir(lit, vWorld), 1.);
   }`;
 
@@ -237,7 +249,7 @@ export function soil(uniforms: FieldUniforms, compact: boolean): THREE.Mesh {
         void main() {
           vWorld = position;
           vWorld.y = groundHeight(vWorld.xz, textureLod(ground, groundUv(vWorld.xz), 3.6));
-          vWorld.y -= smoothstep(0., 5., shoreAt(vWorld.x) - vWorld.z) * 1.6;
+          vWorld.y -= smoothstep(0., 9., shoreAt(vWorld.x) - vWorld.z) * 8.;
           gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
         }`,
       fragmentShader: SOIL_FRAGMENT,
