@@ -44,7 +44,7 @@ main > .doors + .solid {
 }
 
 .area {
-  padding-bottom: clamp(4.5rem, 14svh, 8.5rem);
+  padding-bottom: clamp(3rem, 8svh, 5rem);
   scroll-margin-top: calc(var(--bar) + clamp(2rem, 9svh, 6rem));
 }
 .area:last-child {
@@ -64,9 +64,9 @@ main > .doors + .solid {
 }
 .area ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
-  gap: 1.9rem 0.5rem;
-  margin-top: 2.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(6.7rem, 1fr));
+  gap: 1.6rem 0.5rem;
+  margin-top: 1.7rem;
 }
 
 /* Cada tecnología es un disco del muro: una cara oscura y otra encendida. */
@@ -91,8 +91,8 @@ main > .doors + .solid {
 }
 .flip {
   position: relative;
-  width: 5.4rem;
-  height: 5.4rem;
+  width: 4.7rem;
+  height: 4.7rem;
   transform-style: preserve-3d;
   transition: rotate 0.6s var(--ease-out);
 }
@@ -104,7 +104,7 @@ main > .doors + .solid {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #2b2e31, #1b1d1f 70%);
   box-shadow: inset 0 0 0 1px #35383b;
-  font-size: 2.1rem;
+  font-size: 1.85rem;
   backface-visibility: hidden;
 }
 .flip__face--lit {
@@ -187,23 +187,23 @@ li:has(:popover-open) .flip {
     display: none;
   }
   .area {
-    padding-bottom: 3.6rem;
+    padding-bottom: 2.8rem;
   }
 }
 @media (max-width: 640px) {
   .area ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem 0.4rem;
-    margin-top: 1.6rem;
+    gap: 1.2rem 0.9rem;
+    margin-top: 1.3rem;
   }
   .technology {
     font-size: 0.97rem;
   }
   .flip {
-    width: 4.6rem;
-    height: 4.6rem;
+    width: 3.9rem;
+    height: 3.9rem;
   }
   .flip__face {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
   }
 }

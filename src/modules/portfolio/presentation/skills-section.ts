@@ -108,12 +108,12 @@ export function skillsSection(
   </section>`;
 }
 
-/** Marca en el índice el área que va por la mitad de la pantalla. */
+/** Marca en el índice el área que va arriba en la pantalla: ahí mismo queda al tocarla en el índice. */
 export function mountSkills(root: ParentNode, signal: AbortSignal): void {
   const section = find(".skills", root);
   observe(
     findAll(".area", section),
-    { signal, rootMargin: "-45% 0px -55% 0px" },
+    { signal, rootMargin: "-22% 0px -78% 0px" },
     ({ target, isIntersecting }) => {
       const link = find(`nav [href="#${target.id}"]`, section);
       if (isIntersecting) link.setAttribute("aria-current", "true");
