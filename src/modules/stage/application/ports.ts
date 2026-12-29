@@ -1,7 +1,7 @@
 import type { SceneName, ScenePointer, SceneSignal, CaptionRange } from "../domain/scene";
 import type { SectionBounds } from "../domain/focus";
 
-/** El anuncio, la página y los pedidos que cuenta la escena de ventas. */
+/** El anuncio, la página, la app de quien vende y los pedidos que cuenta la escena de ventas. */
 export interface SalesLabels {
   /** Frases del anuncio, una después de otra. */
   readonly ad: readonly string[];
@@ -10,10 +10,25 @@ export interface SalesLabels {
     readonly name: string;
     readonly price: string;
     readonly reasons: readonly string[];
+    readonly option: { readonly name: string; readonly values: readonly string[] };
+    readonly addToCart: string;
+    readonly buyNow: string;
   };
   readonly buy: string;
+  readonly store: string;
+  /** El ícono de Shopify que ya usa la página, como trazo de 24 × 24. */
+  readonly shopifyIcon: string;
+  readonly seller: {
+    readonly orders: string;
+    readonly newOrder: string;
+    readonly wholeDay: string;
+    readonly pickHour: string;
+    readonly busiest: string;
+    /** Marcas de la gráfica: las horas 0, 10 y 20. */
+    readonly axis: readonly string[];
+  };
   readonly ordersPerHour: readonly number[];
-  /** La primera hora, la del medio y la última. */
+  /** El nombre de cada hora de `ordersPerHour`, la última del día al final. */
   readonly hours: readonly string[];
 }
 

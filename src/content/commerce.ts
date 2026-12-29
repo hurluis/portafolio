@@ -1,12 +1,19 @@
 import type { CommerceContent } from "@/modules/portfolio";
 import { both } from "@/shared/kernel/language";
 
+/** De 11 de la mañana a 11 de la noche. */
+const hoursOfSale = (am: string, pm: string): readonly string[] => [
+  `11 ${am}`,
+  `12 ${pm}`,
+  ...Array.from({ length: 11 }, (_, i) => `${i + 1} ${pm}`),
+];
+
 /** La tienda es real. El producto que muestra la escena es un ejemplo. */
 export const sales = {
   captions: [
     {
       from: 0,
-      to: 0.16,
+      to: 0.19,
       title: both("También vendo", "I also sell"),
       text: both(
         "Desde enero de 2026 tengo mi propia tienda en Shopify. Así se consigue una venta, con un producto de ejemplo.",
@@ -14,8 +21,8 @@ export const sales = {
       ),
     },
     {
-      from: 0.19,
-      to: 0.33,
+      from: 0.2,
+      to: 0.37,
       title: both("Un anuncio que detiene el dedo", "An ad that stops the scroll"),
       text: both(
         "Escribo el guion, grabo y edito el video. Luego lo pongo en Meta, TikTok o Google y mido cuál funciona.",
@@ -23,8 +30,8 @@ export const sales = {
       ),
     },
     {
-      from: 0.37,
-      to: 0.58,
+      from: 0.38,
+      to: 0.62,
       title: both("Una página que convence", "A page that convinces"),
       text: both(
         "El anuncio lleva a una página hecha para ese producto: qué resuelve, cuánto cuesta y un botón claro.",
@@ -32,7 +39,7 @@ export const sales = {
       ),
     },
     {
-      from: 0.66,
+      from: 0.64,
       to: 2,
       title: both("171 pedidos en un solo día", "171 orders in a single day"),
       text: both(
@@ -54,12 +61,29 @@ export const sales = {
         ["Tres tonos de luz", "Batería recargable", "Pagas al recibir"],
         ["Three light tones", "Rechargeable battery", "Pay on delivery"],
       ),
+      option: {
+        name: both("Tono de luz", "Light tone"),
+        values: both(["Cálido", "Neutro", "Frío"], ["Warm", "Neutral", "Cool"]),
+      },
+      addToCart: both("Agregar al carrito", "Add to cart"),
+      buyNow: both("Comprar ahora", "Buy it now"),
     },
     buy: both("Comprar", "Buy"),
+    store: both("Mi tienda", "My store"),
+    /** Lo que ve quien vende en la app de Shopify. */
+    seller: {
+      orders: both("Pedidos", "Orders"),
+      newOrder: both("Pedido nuevo", "New order"),
+      wholeDay: both("Todo el día", "All day"),
+      pickHour: both("Elige una hora", "Pick an hour"),
+      busiest: both("Horas con más pedidos", "Busiest hours"),
+      /** Las mismas tres marcas de la gráfica real: la hora 0, la 10 y la 20. */
+      axis: both(["12 a. m.", "10 a. m.", "8 p. m."], ["12 am", "10 am", "8 pm"]),
+    },
   },
   /** Leídos de la gráfica del panel de Shopify, de 11 a. m. a 11 p. m. Antes no entró ninguno. */
   ordersPerHour: [10, 27, 19, 16, 18, 15, 13, 7, 11, 8, 12, 8, 7],
-  hours: both(["11 a. m.", "5 p. m.", "11 p. m."], ["11 am", "5 pm", "11 pm"]),
+  hours: both(hoursOfSale("a. m.", "p. m."), hoursOfSale("am", "pm")),
 } as const;
 
 export const commerce: CommerceContent = {
