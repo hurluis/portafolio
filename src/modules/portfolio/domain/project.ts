@@ -17,6 +17,8 @@ export interface Project {
   /** Solo cuando se conoce. */
   readonly date?: Text;
   readonly summary: Text;
+  /** Captura de 1120 × 700. Los proyectos que la tienen se muestran más grandes. */
+  readonly image?: string;
   readonly role: Text;
   /** Sin dato, la página no dice nada sobre el equipo. */
   readonly team?: "solo" | readonly Text[];

@@ -76,6 +76,17 @@ export function projectsSection(
     >
       <summary>
         ${statusDisc(project.status)}
+        ${
+          project.image &&
+          html`<img
+            class="project__shot"
+            src="${project.image}"
+            alt=""
+            width="1120"
+            height="700"
+            loading="lazy"
+          />`
+        }
         <span class="project__name"
           ><b>${t(project.name)}</b
           ><span class="visually-hidden">, ${t(content.statuses[project.status])}. </span

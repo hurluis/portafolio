@@ -23,6 +23,7 @@ export const projects: readonly Project[] = [
     status: "live",
     kinds: ["web", "testing"],
     date: both("oct a dic 2026", "Oct to Dec 2026"),
+    image: "images/store-poster.jpg",
     summary: both(
       "Tienda en línea con pedidos por WhatsApp y panel para el dueño.",
       "Online store with WhatsApp orders and an admin panel for the owner.",
@@ -53,6 +54,7 @@ export const projects: readonly Project[] = [
     status: "live",
     kinds: ["web"],
     date: both("feb a jun 2026", "Feb to Jun 2026"),
+    image: "images/footprint-poster.jpg",
     summary: both(
       "Sitio de una empresa de servicios sociales y ambientales.",
       "Website for a social and environmental services company.",
