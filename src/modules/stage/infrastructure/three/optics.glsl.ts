@@ -36,8 +36,11 @@ export const OCCLUDE = /* glsl */ `
     float depth = metres(vUv);
     gl_FragColor = vec4(1., depth, 0., 1.);
     if (occlusion <= 0. || depth > far * .5) return;
-    vec3 p = pointAt(vUv), v = normalize(-p), n = normalAt(p);
     float reach = focus * .055, onScreen = min(reach * lens[1][1] * .5 / depth, .16);
+    // De lejos la sombra mide menos que un píxel y solo quedaría el error de la profundidad.
+    float worth = smoothstep(4., 14., onScreen * size.y);
+    if (worth <= 0.) return;
+    vec3 p = pointAt(vUv), v = normalize(-p), n = normalAt(p);
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
     float open = 0.;
     for (int s = 0; s < SLICES; s++) {
@@ -60,7 +63,7 @@ export const OCCLUDE = /* glsl */ `
         open += weight * .25 * (cosine + 2. * h * sin(lean) - cos(2. * h - lean));
       }
     }
-    gl_FragColor.r = clamp(open / float(SLICES), 0., 1.);
+    gl_FragColor.r = mix(1., clamp(open / float(SLICES), 0., 1.), worth);
   }`;
 
 // Quita el ruido de la oclusión sin pasar por encima de los bordes.
@@ -161,6 +164,15 @@ export const SUN_RAYS = /* glsl */ `
         at += stride;
       }
       rays *= sun.z / 28.;
+      // Puntas de luz: el diafragma del lente abre el sol en rayos mientras no lo tape un cerro.
+      vec2 away = (vUv - sun.xy) * vec2(textureSize(blurred, 0)) / float(textureSize(blurred, 0).y);
+      float seen = 0., turn = atan(away.y, away.x), reach = length(away);
+      for (int i = 0; i < 6; i++) {
+        vec2 edge = vec2(cos(float(i) * 1.05), sin(float(i) * 1.05)) * .009;
+        seen += step(.99999, texture2D(depthMap, sun.xy + edge).r) / 6.;
+      }
+      float points = pow(abs(cos(turn * 4.5 + .35)), 22.) * (.65 + .35 * sin(turn * 3. + 1.));
+      rays += min(texture2D(blurred, sun.xy).rgb, vec3(3.)) * points * exp(-reach * 8.) * seen * sun.z * .14;
     }
     gl_FragColor = vec4(color + rays * 6., 1.);
   }`;
