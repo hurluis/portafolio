@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { captionVisibility, settleOnCaption } from "./captions";
 import { focusOn, travelProgress } from "./focus";
 import { planMounts, type SlotStatus } from "./mount-plan";
-import { adjustPixelRatio, startingPixelRatio } from "./pixel-ratio";
+import { adjustPixelRatio, SLOWEST_FRAME, startingPixelRatio } from "./pixel-ratio";
 
 describe("textos que acompañan la escena", () => {
   it("muestra el primero desde el comienzo y lo apaga al terminar su tramo", () => {
@@ -109,21 +109,66 @@ describe("escenas abiertas", () => {
 });
 
 describe("resolución", () => {
-  const run = (frames: number, elapsed: number, ratio = 2) => {
-    let state = startingPixelRatio(ratio);
-    for (let i = 0; i < frames; i++) state = adjustPixelRatio(state, elapsed, 2);
-    return state.ratio;
+  /** Un equipo al que cada cuadro le cuesta según cuántos píxeles dibuja. */
+  const drawing =
+    (atFull: number) =>
+    (ratio: number): number =>
+      atFull * (ratio / 2) ** 2;
+  const after = (
+    seconds: number,
+    frame: number | ((ratio: number, now: number) => number),
+    state = startingPixelRatio(2),
+    slowest?: number,
+  ) => {
+    let next = state;
+    for (let t = 0; t < seconds;) {
+      const elapsed = typeof frame === "number" ? frame : frame(next.ratio, t);
+      next = adjustPixelRatio(next, elapsed, 2, slowest);
+      t += elapsed;
+    }
+    return next;
   };
 
   it("baja solo si el equipo va lento de forma sostenida", () => {
-    expect(run(20, 0.03)).toBe(2);
-    expect(run(26, 0.03)).toBeCloseTo(1.7);
-    expect(run(2000, 0.05)).toBe(0.8);
+    expect(after(0.3, drawing(0.03)).ratio).toBe(2);
+    expect(after(0.5, drawing(0.03)).ratio).toBeCloseTo(1.52);
+    expect(after(40, drawing(1)).ratio).toBe(0.8);
+    expect(after(20, drawing(0.07)).ratio).toBeLessThan(1.4);
+    const hiccup = adjustPixelRatio(after(0.25, 0.016), 0.1, 2);
+    expect(after(5, 0.016, hiccup).ratio).toBe(2);
   });
 
-  it("se recupera cuando sobra tiempo, sin pasar del máximo", () => {
-    expect(run(502, 0.008, 1)).toBeCloseTo(1.1);
-    expect(run(9000, 0.008, 1)).toBe(2);
-    expect(run(600, 0.016, 1)).toBe(1);
+  it("si bajar no hizo más rápido al equipo, devuelve la nitidez", () => {
+    expect(after(0.7, 0.03).ratio).toBeLessThan(2);
+    expect(after(5, 0.03).ratio).toBe(2);
+    expect(after(5, 0.034).ratio).toBe(2);
+  });
+
+  it("si lo que cambia es el paisaje, no concluye que bajar no sirve", () => {
+    const heavier = (ratio: number, now: number) => drawing(0.028 + 0.02 * now)(ratio);
+    for (const seconds of [1.5, 2, 2.5, 3]) expect(after(seconds, heavier).ratio).toBeLessThan(1.7);
+  });
+
+  it("un tirón suelto, como el de cargar otra escena, no le quita nitidez", () => {
+    const stalled = adjustPixelRatio(startingPixelRatio(2), 0.3, 2);
+    expect(after(5, 1 / 60, stalled)).toMatchObject({ ratio: 2, patience: 2 });
+  });
+
+  it("se recupera en una pantalla de 60 Hz, sin pasar del máximo", () => {
+    expect(after(1, 1 / 60, startingPixelRatio(1)).ratio).toBeCloseTo(1.15);
+    expect(after(20, 1 / 60, startingPixelRatio(1)).ratio).toBe(2);
+    expect(after(20, 0.021, startingPixelRatio(1)).ratio).toBe(1);
+  });
+
+  it("si subió y no aguantó, espera más antes de volver a intentarlo", () => {
+    const tired = after(0.7, drawing(0.05));
+    expect(tired.patience).toBeGreaterThan(startingPixelRatio(2).patience);
+    expect(after(1, 1 / 60, tired).ratio).toBe(tired.ratio);
+  });
+
+  it("con la página quieta acepta cuadros más lentos a cambio de nitidez", () => {
+    const steady = drawing(0.03);
+    expect(after(5, steady, startingPixelRatio(2), SLOWEST_FRAME.resting).ratio).toBe(2);
+    expect(after(5, steady, startingPixelRatio(2), SLOWEST_FRAME.moving).ratio).toBeLessThan(2);
   });
 });

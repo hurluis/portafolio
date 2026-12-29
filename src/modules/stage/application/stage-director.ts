@@ -3,7 +3,7 @@ import { clamp, damping, lerp } from "@/shared/kernel/interpolation";
 import { settleOnCaption } from "../domain/captions";
 import { focusOn, travelProgress, type SectionBounds } from "../domain/focus";
 import { planMounts } from "../domain/mount-plan";
-import { adjustPixelRatio, startingPixelRatio } from "../domain/pixel-ratio";
+import { adjustPixelRatio, SLOWEST_FRAME, startingPixelRatio } from "../domain/pixel-ratio";
 import type { ScenePointer, SceneSignal } from "../domain/scene";
 import type { OpenScene, SceneLabels, StageEngine, StageSection } from "./ports";
 
@@ -12,6 +12,8 @@ const LONGEST_FRAME = 0.1;
 /** Tiempo en milisegundos que una escena quieta se sigue dibujando después de un cambio. */
 const WAKE = { enter: 1500, scroll: 900, resize: 400, open: 1500 };
 const REST_BETWEEN_MOUNTS = 900;
+/** Avance por cuadro que ya no se nota, y cuánto debe durar esa quietud para subir la nitidez. */
+const STILLNESS = { step: 2e-4, after: 250 };
 
 export interface Viewport {
   readonly width: number;
@@ -66,7 +68,15 @@ export function createStageDirector(deps: {
   let lastTick = 0;
   let lastTop = Number.NaN;
   let size = "";
-  let resolution = startingPixelRatio(maxPixelRatio);
+  let movedAt = 0;
+  let pace: keyof typeof SLOWEST_FRAME = "moving";
+  const resolution = {
+    moving: startingPixelRatio(maxPixelRatio),
+    resting: startingPixelRatio(maxPixelRatio),
+  };
+
+  /** En movimiento nunca pide más de lo que el equipo ya mostró que alcanza estando quieto. */
+  const sharpest = () => (pace === "moving" ? resolution.resting.ratio : maxPixelRatio);
 
   const wake = (now: number, duration: number) => {
     awakeUntil = Math.max(awakeUntil, now + duration);
@@ -116,10 +126,11 @@ export function createStageDirector(deps: {
   }
 
   function fit({ width, height }: Viewport, now: number): void {
-    const next = `${width}x${height}@${resolution.ratio}`;
+    const ratio = Math.min(resolution[pace].ratio, sharpest());
+    const next = `${width}x${height}@${ratio}`;
     if (next === size) return;
     size = next;
-    engine.resize({ width, height, pixelRatio: resolution.ratio });
+    engine.resize({ width, height, pixelRatio: ratio });
     wake(now, WAKE.resize);
   }
 
@@ -158,6 +169,8 @@ export function createStageDirector(deps: {
     }
     const progress = follow(slot, place, viewport.height, elapsed);
     if (progress !== slot.progress || place.top !== lastTop) wake(now, WAKE.scroll);
+    const step = Math.abs(progress - slot.progress);
+    if (entering || step > STILLNESS.step || place.top !== lastTop) movedAt = now;
     slot.progress = progress;
     lastTop = place.top;
     slot.section.showCaptions(progress);
@@ -171,7 +184,14 @@ export function createStageDirector(deps: {
       fade: focus.fade,
       panelTop: slot.section.panelTop(),
     });
-    if (!opening) resolution = adjustPixelRatio(resolution, elapsed, maxPixelRatio);
+    if (!opening && now > restUntil)
+      resolution[pace] = adjustPixelRatio(
+        resolution[pace],
+        elapsed,
+        sharpest(),
+        SLOWEST_FRAME[pace],
+      );
+    pace = now - movedAt > STILLNESS.after ? "resting" : "moving";
   }
 
   slots.forEach(({ section }) => section.showCaptions(0));

@@ -12,7 +12,7 @@ const canvas = document.querySelector("canvas");
 if (!canvas) throw new Error("Falta el lienzo");
 
 const { innerWidth: width, innerHeight: height } = window;
-const compact = width < 720;
+const compact = query.has("compact");
 const engine = await loadThreeEngine({ canvas, compact, still: false });
 engine.resize({ width, height, pixelRatio: devicePixelRatio });
 

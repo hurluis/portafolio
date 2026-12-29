@@ -1,5 +1,5 @@
 export interface Device {
-  /** Pantalla táctil o pequeña: escenas más livianas. */
+  /** Celular o tableta: escenas más livianas. Una ventana angosta en un computador no cuenta. */
   readonly compact: boolean;
   readonly touch: boolean;
   /** La persona pidió menos movimiento en su sistema. */
@@ -7,15 +7,12 @@ export interface Device {
   readonly maxPixelRatio: number;
 }
 
-const COMPACT_WIDTH = 720;
-
 export function readDevice(): Device {
   const touch = matchMedia("(pointer: coarse)").matches;
-  const compact = touch || window.innerWidth < COMPACT_WIDTH;
   return {
     touch,
-    compact,
+    compact: touch,
     still: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    maxPixelRatio: Math.min(window.devicePixelRatio, compact ? 1.75 : 2),
+    maxPixelRatio: Math.min(window.devicePixelRatio, touch ? 1.75 : 2),
   };
 }
