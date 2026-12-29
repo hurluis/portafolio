@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { clamp, easeBetween, lerp } from "@/shared/kernel/interpolation";
 import { seededRandom } from "@/shared/kernel/random";
 
-import { cameraPath } from "../../camera-path";
+import { glidePath } from "../../camera-path";
 import type { SceneBuilder } from "../../scene-view";
 import type { Sun } from "../../optical-camera";
 import { fieldUniforms } from "./field";
@@ -33,22 +33,40 @@ const SUN = {
 const GOLD = new THREE.Color(1, 0.66, 0.38);
 const DAYLIGHT = new THREE.Color(1, 0.9, 0.74);
 
+/** Hasta aquí se camina sobre la tierra; de aquí en adelante la cámara vuela por el fiordo. */
+const TAKEOFF = 0.42;
+
+/** De la pradera al agua, por el canal, bajo el puente y hasta el pie de las dos cumbres. */
 const TRAVEL = {
-  landscape: cameraPath([
+  landscape: glidePath([
     [0, [-0.3, 2.35, 2.95], [-0.46, 0, 0.92], 36],
-    [0.2, [-0.7, 1.75, 1.9], [-0.35, 0, -0.7], 36],
-    [0.42, [-0.5, 1.5, -0.9], [-0.7, 0, -4.4], 37],
-    [0.6, [0.1, 1.3, -0.9], [-1.9, 1.35, -8], 37],
-    [0.8, [0.6, 1.7, 0.9], [-1.9, 1.7, -8], 36],
-    [1, [1.3, 3.1, 3.2], [-2.3, 2.95, -9], 35],
+    [0.084, [-0.7, 1.75, 1.9], [-0.35, 0, -0.7], 36],
+    [0.176, [-0.5, 1.5, -0.9], [-0.7, 0, -4.4], 37],
+    [0.252, [0.1, 1.3, -0.9], [-1.9, 1.35, -8], 37],
+    [0.336, [0.6, 1.7, 0.9], [-1.9, 1.7, -8], 36],
+    [TAKEOFF, [1.3, 3.1, 3.2], [-2.3, 2.95, -9], 35],
+    [0.54, [0.4, 1.7, -4.5], [-2.8, 1.1, -16.5], 38],
+    [0.62, [-2, 0.9, -15], [-5.1, 0.4, -27], 42],
+    [0.7, [-5, -1.6, -26], [-8.6, -1.4, -38], 44],
+    [0.78, [-9, -2.4, -38.5], [-13, -1.7, -50.5], 44],
+    [0.87, [-12.9, -2.5, -53], [-17.2, -1.2, -65], 46],
+    [0.93, [-14.7, -2.4, -62.5], [-21.2, -0.4, -74], 47],
+    [1, [-18.5, -1.9, -73], [-26.1, 1.5, -84.7], 46],
   ]),
-  upright: cameraPath([
+  upright: glidePath([
     [0, [0.3, 3, 2.7], [0.2, 0, 1.15], 40],
-    [0.2, [0.05, 2.5, 1.7], [0, 0, -0.5], 42],
-    [0.42, [-0.1, 1.9, -0.7], [-0.3, 0.1, -4.6], 44],
-    [0.6, [0.1, 1.4, -0.7], [-2.6, 1.3, -8], 46],
-    [0.8, [0.2, 1.4, 0.9], [-2.9, 1.5, -8], 46],
-    [1, [0.6, 3.1, 3], [-3.3, 2.5, -9], 44],
+    [0.084, [0.05, 2.5, 1.7], [0, 0, -0.5], 42],
+    [0.176, [-0.1, 1.9, -0.7], [-0.3, 0.1, -4.6], 44],
+    [0.252, [0.1, 1.4, -0.7], [-2.6, 1.3, -8], 46],
+    [0.336, [0.2, 1.4, 0.9], [-2.9, 1.5, -8], 46],
+    [TAKEOFF, [0.6, 3.1, 3], [-3.3, 2.5, -9], 44],
+    [0.54, [0.2, 1.7, -4.5], [-3.6, 1, -16.5], 47],
+    [0.62, [-2, 0.9, -15], [-5.8, 0.2, -27], 50],
+    [0.7, [-5, -1.6, -26], [-9.2, -1.4, -38], 52],
+    [0.78, [-9, -2.4, -38.5], [-13.4, -1.5, -50.5], 54],
+    [0.87, [-12.9, -2.5, -53], [-17.8, -1, -65], 56],
+    [0.93, [-14.7, -2.4, -62.5], [-21.8, 0, -74], 56],
+    [1, [-18.5, -1.9, -73], [-26.6, 1.5, -84.4], 55],
   ]),
 };
 
@@ -120,17 +138,22 @@ export const buildFootprint: SceneBuilder = ({
     pose(progress, aspect) {
       const pose = travel(progress);
       // En una ventana angosta el texto tapa la pradera: la cámara mira más arriba y cabe la cumbre.
-      const narrow = clamp((1.5 - aspect) / 0.6, 0, 1) * easeBetween(progress, 0.6, 1);
-      if (!upright) pose.target.y += 0.4 * narrow;
+      const narrow = clamp((1.5 - aspect) / 0.6, 0, 1);
+      const standing =
+        easeBetween(progress, 0.25, TAKEOFF) * (1 - easeBetween(progress, 0.45, 0.6));
+      if (!upright) pose.target.y += 0.4 * narrow * standing;
       return pose;
     },
 
-    update({ progress, now }) {
+    update({ progress: travelled, now }) {
+      const progress = Math.min(travelled / TAKEOFF, 1);
       const day = easeBetween(progress, 0.2, 0.58);
       const dawn = easeBetween(progress, 0.28, 0.5);
       const morning = easeBetween(progress, 0.64, 0.86);
       // Mientras la cámara mira al suelo, el paisaje no se dibuja.
       for (const piece of landscape) piece.visible = progress > 0.28;
+      // Y cuando ya va sobre el agua, la pradera quedó atrás.
+      for (const piece of field) piece.visible = travelled < 0.72;
       uniforms.time.value = still ? 2 : now;
       uniforms.progress.value = progress;
       uniforms.day.value = day;

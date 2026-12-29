@@ -101,7 +101,7 @@ export const footprintCase = {
   captions: [
     {
       from: 0,
-      to: 0.2,
+      to: 0.085,
       title: both("No toda huella hace daño", "Not every footprint does harm"),
       text: both(
         "Baja y camina. Donde pisas, crece.",
@@ -109,8 +109,8 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.22,
-      to: 0.5,
+      from: 0.095,
+      to: 0.21,
       title: "Huella Verde SAS",
       text: both(
         "Una empresa de servicios sociales y ambientales que necesitaba explicar lo que hace.",
@@ -118,8 +118,8 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.52,
-      to: 0.8,
+      from: 0.225,
+      to: 0.52,
       title: both("Le hice su página", "I built their website"),
       text: both(
         "Con dominio propio y preparada para que Google la entienda.",
@@ -127,7 +127,7 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.82,
+      from: 0.88,
       to: 2,
       title: both("Está en línea hoy", "It’s live today"),
       text: both(

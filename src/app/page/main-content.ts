@@ -121,7 +121,7 @@ const storeSection = (t: Translator): Markup =>
 
 const footprintSection = (t: Translator): Markup =>
   html`${sceneSection(
-    { scene: "footprint", screens: 3.2, poster: { src: t(posters.footprint), alt: "" } },
+    { scene: "footprint", screens: 6.2, poster: { src: t(posters.footprint), alt: "" } },
     captionList(footprintCase.captions, t),
   )}${caseStudySection(footprintCase.study, "stacked", site.labels, t)}`;
 
