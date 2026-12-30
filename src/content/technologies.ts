@@ -121,13 +121,68 @@ export const technologyAreas: readonly TechnologyArea[] = [
   },
   {
     id: "ai",
-    name: both("IA y datos", "AI and data"),
+    name: both("Desarrollo con IA", "AI-assisted development"),
     text: both(
-      "Modelos que responden o predicen, y hojas de cálculo para poner los números en orden.",
-      "Models that answer or predict, and spreadsheets to put the numbers in order.",
+      "Uso agentes para planear, escribir y revisar código. Las decisiones y la revisión final son mías.",
+      "I use agents to plan, write and review code. The decisions and the final review are mine.",
     ),
     technologies: [
-      { id: "gemini", name: "Gemini", icon: "gemini" },
+      {
+        id: "claude-code",
+        name: "Claude Code",
+        icon: "claudecode",
+        note: both(
+          "Mi agente principal, con skills, plugins y conexiones a mis herramientas.",
+          "My main agent, set up with skills, plugins and connections to my tools.",
+        ),
+      },
+      {
+        id: "codex",
+        name: "Codex",
+        icon: "codex",
+        note: both(
+          "Tareas con especificación escrita y revisión del resultado.",
+          "Tasks with a written spec and a review of the result.",
+        ),
+      },
+      {
+        id: "mcp",
+        name: "MCP",
+        icon: "mcp",
+        note: both(
+          "Conecto los agentes con las herramientas, los datos y los servicios de cada proyecto.",
+          "I connect agents to each project’s tools, data and services.",
+        ),
+      },
+      {
+        id: "agent-skills",
+        name: both("Skills y plugins", "Skills and plugins"),
+        icon: "puzzle",
+        note: both(
+          "Uso muchos, instalados y propios, según lo que pide cada tarea.",
+          "I use many, installed and my own, depending on what each task needs.",
+        ),
+      },
+      {
+        id: "subagents",
+        name: both("Orquestación de agentes", "Agent orchestration"),
+        icon: "graph",
+        note: both(
+          "Reparto el trabajo entre varios agentes y reviso lo que entrega cada uno.",
+          "I split the work across several agents and review what each one delivers.",
+        ),
+      },
+      { id: "gemini", name: "Gemini API", icon: "gemini" },
+    ],
+  },
+  {
+    id: "data",
+    name: both("Datos y oficina", "Data and office"),
+    text: both(
+      "Modelos que predicen, y hojas de cálculo para poner los números en orden.",
+      "Models that predict, and spreadsheets that put the numbers in order.",
+    ),
+    technologies: [
       { id: "scikit-learn", name: "scikit-learn", icon: "scikit-learn" },
       { id: "excel", name: "Excel", icon: "excel" },
       { id: "word", name: "Word", icon: "word" },
@@ -156,10 +211,11 @@ export const technologyAreas: readonly TechnologyArea[] = [
 export const skills: SkillsContent = {
   title: both("Con qué trabajo", "What I work with"),
   lead: both(
-    "Toca cualquiera y te muestro en qué proyecto la usé.",
-    "Tap any of them and I’ll show you the project I used it in.",
+    "Toca cualquiera y te muestro dónde la usé, o cómo.",
+    "Tap any of them and I’ll show you where I used it, or how.",
   ),
   usedIn: both("La usé en", "I used it in"),
+  designedWith: both("La usé para diseñar", "I used it to design"),
   studiedIn: both("La estudié en", "I studied it in"),
   withoutProject: both(
     "La manejo, pero todavía no tengo un proyecto público que la muestre.",

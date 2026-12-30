@@ -8,6 +8,31 @@ test("cada tecnología muestra dónde la usé y lleva al proyecto", async ({ pag
   await expect(page.locator("#proyecto-tienda > summary")).toBeInViewport();
 });
 
+test("las herramientas de IA dicen en una línea cómo las manejo, sin adjudicarles proyectos", async ({
+  page,
+}) => {
+  await page.goto("/#area-ai");
+  const open = page.locator(".evidence:popover-open");
+  for (const [tool, use] of [
+    ["Claude Code", "My main agent"],
+    ["Codex", "written spec"],
+    ["MCP", "tools, data and services"],
+    ["Skills and plugins", "I use many"],
+    ["Agent orchestration", "several agents"],
+  ] as const) {
+    await page.getByRole("button", { name: tool, exact: true }).click();
+    await expect(open).toContainText(use);
+    await expect(open.getByRole("link")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("lo que solo está en planos dice que se usó para diseñar", async ({ page }) => {
+  await page.goto("/#tecnologias");
+  await page.getByRole("button", { name: "AWS" }).click();
+  await expect(page.locator(".evidence:popover-open")).toContainText("I used it to design");
+});
+
 test("una tecnología en aprendizaje lo dice, en vez de darse por sabida", async ({ page }) => {
   await page.goto("/#tecnologias");
   await page.getByRole("button", { name: "Power BI Learning" }).click();

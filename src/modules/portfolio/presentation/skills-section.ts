@@ -5,12 +5,18 @@ import { html, type Markup } from "@/shared/ui/html";
 
 import { certificatesFor, type Certificate } from "../domain/certificate";
 import { projectHref, type Project } from "../domain/project";
-import { projectsUsing, type Technology, type TechnologyArea } from "../domain/technology";
+import {
+  onlyOnPaper,
+  projectsUsing,
+  type Technology,
+  type TechnologyArea,
+} from "../domain/technology";
 
 export interface SkillsContent {
   readonly title: Text;
   readonly lead: Text;
   readonly usedIn: Text;
+  readonly designedWith: Text;
   readonly studiedIn: Text;
   readonly withoutProject: Text;
   readonly learning: Text;
@@ -24,16 +30,16 @@ const flipDisc = (iconId: string): Markup =>
     ><span class="flip__face flip__face--lit">${icon(iconId)}</span></span
   >`;
 
-/** Los proyectos donde se usó. Si no hay, los certificados donde se estudió. */
+/** Los proyectos donde se usó. Si no hay, los certificados donde se estudió. Una nota basta sola. */
 function evidence(
-  { learning }: Technology,
+  { learning, note }: Technology,
   projects: readonly Project[],
   certificates: readonly Certificate[],
   content: SkillsContent,
   t: Translator,
 ): Markup {
   if (projects.length > 0)
-    return html`<p>${t(content.usedIn)}</p>
+    return html`<p>${t(onlyOnPaper(projects) ? content.designedWith : content.usedIn)}</p>
       <ul>
         ${projects.map(
           (project) => html`<li><a href="${projectHref(project)}">${t(project.name)}</a></li>`,
@@ -47,6 +53,7 @@ function evidence(
             html`<li><a href="${file}" target="_blank" rel="noopener">${name}</a></li>`,
         )}
       </ul>`;
+  if (note) return html``;
   return html`<p>${t(learning ? content.learningNote : content.withoutProject)}</p>`;
 }
 
@@ -65,13 +72,14 @@ export function skillsSection(
   const { areas, projects, certificates, content } = deps;
 
   const tile = (technology: Technology, index: number): Markup => {
-    const { id, name, icon: iconId, learning } = technology;
+    const { id, name, icon: iconId, note, learning } = technology;
     return html`<li style="--i: ${index}">
       <button type="button" class="technology" popovertarget="tech-${id}">
         ${flipDisc(iconId)}${t(name)} ${learning ? html`<small>${t(content.learning)}</small>` : ""}
       </button>
       <div popover id="tech-${id}" class="evidence">
         <h4>${t(name)}</h4>
+        ${note ? html`<p class="evidence__note">${t(note)}</p>` : ""}
         ${evidence(
           technology,
           projectsUsing(projects, id),

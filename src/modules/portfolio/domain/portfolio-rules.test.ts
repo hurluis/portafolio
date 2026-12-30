@@ -4,7 +4,7 @@ import { describeElapsed, latestWork, type Repository } from "./activity";
 import { certificatesFor, type Certificate } from "./certificate";
 import { findInconsistencies, type Portfolio } from "./consistency";
 import { projectHref, type Project } from "./project";
-import { projectsUsing } from "./technology";
+import { onlyOnPaper, projectsUsing } from "./technology";
 
 const project = (overrides: Partial<Project> = {}): Project => ({
   id: "tienda",
@@ -58,6 +58,13 @@ describe("tecnologías", () => {
   it("encuentra los proyectos que son su evidencia", () => {
     expect(projectsUsing(projects, "react").map(({ id }) => id)).toEqual(["a", "b"]);
     expect(projectsUsing(projects, "oracle")).toEqual([]);
+  });
+
+  it("distingue lo que se usó de lo que solo se diseñó", () => {
+    const design = project({ status: "on-paper", kinds: ["design"] });
+    expect(onlyOnPaper([design])).toBe(true);
+    expect(onlyOnPaper([design, project()])).toBe(false);
+    expect(onlyOnPaper([project({ status: "on-paper", kinds: ["data"] })])).toBe(false);
   });
 
   it("encuentra los certificados que la respaldan", () => {

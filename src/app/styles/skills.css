@@ -144,6 +144,10 @@ li:has(:popover-open) .flip {
     opacity: 0;
     translate: 0 0.4rem;
   }
+  .evidence .evidence__note {
+    margin: 0.3rem 0 0.8rem;
+    color: var(--text-soft);
+  }
 }
 .evidence p {
   color: var(--text-quiet);

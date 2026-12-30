@@ -229,8 +229,8 @@ export const projects: readonly Project[] = [
       "The page you’re looking at, with its 3D scenes, its architecture rules and its tests.",
     ),
     role: both(
-      "La idea, el contenido, el diseño y las decisiones. El código se escribió con ayuda de Claude.",
-      "The idea, the content, the design and the decisions. The code was written with help from Claude.",
+      "La idea, el contenido, el diseño y las decisiones, con Claude como asistente.",
+      "The idea, the content, the design and the decisions, with Claude as an assistant.",
     ),
     technologies: [
       "typescript",
