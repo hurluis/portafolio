@@ -14,6 +14,7 @@ import { volumetricClouds } from "./clouds";
 import { sky } from "./horizon";
 import { lake } from "./lake";
 import { mountains } from "./mountains";
+import { ripples } from "./ripples";
 import { flowers, grass, pollen, spikes, type Garden } from "./plants";
 import { scatter } from "./scatter";
 import { skyLight } from "./sky-light";
@@ -120,13 +121,14 @@ export const buildFootprint: SceneBuilder = ({
     compact,
   });
   fjord.stamp([town, bushes, stones]);
+  const swell = ripples(renderer, garden.random, compact);
   const landscape = [
     sky(uniforms),
     mountains(uniforms, compact),
     town,
     bushes,
     stones,
-    lake(uniforms, compact, [...field, birds, bushes, stones]),
+    lake(uniforms, swell.map, compact, [...field, birds, bushes, stones]),
     birds,
   ];
   scene.add(...landscape, ...field);
@@ -168,6 +170,7 @@ export const buildFootprint: SceneBuilder = ({
       air.update(lerp(lerp(-0.06, 0.12, day), 0.13, late), day);
       if (progress > 0.28) {
         fjord.shine(sun.direction);
+        swell.update(uniforms.time.value);
         if (!still) clouds.update(now);
       }
       sun.strength = 0.8 * easeBetween(progress, 0.4, 0.58) * (1 - late);
@@ -192,6 +195,7 @@ export const buildFootprint: SceneBuilder = ({
       air.dispose();
       fjord.dispose();
       skins.dispose();
+      swell.dispose();
       clouds.dispose();
     },
   };
