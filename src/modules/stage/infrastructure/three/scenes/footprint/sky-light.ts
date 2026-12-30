@@ -10,7 +10,7 @@ const FULL_SCREEN = /* glsl */ `
 const SCATTER = /* glsl */ `
   varying vec2 vUv;
   uniform vec3 sun;
-  uniform float climb;
+  uniform float climb, ember;
   const float EARTH = 6360., EDGE = 6460., PI = 3.14159265;
   const vec3 RAYLEIGH = vec3(5.802, 13.558, 33.1) * 1e-3, OZONE = vec3(.650, 1.881, .085) * 1e-3;
   const float MIE = 6.5e-3;
@@ -58,14 +58,20 @@ const SCATTER = /* glsl */ `
     }
     // Al amanecer, lejos del sol, el aire húmedo del mar lo vuelve todo verde azulado.
     float teal = smoothstep(.0, .10, climb) * smoothstep(.36, .16, climb) * smoothstep(1., .45, mu);
-    light *= mix(vec3(1.), vec3(.50, 1.02, .98), teal);
+    light *= mix(vec3(1.), vec3(.50, 1.02, .98), teal * (1. - ember));
+    // Al caer la tarde el polvo del aire tiñe el horizonte de rojo, y arriba queda un malva apagado.
+    vec3 dusk = mix(vec3(2.05, .72, .40), vec3(1.62, .84, .64), smoothstep(.02, .42, up));
+    light *= mix(vec3(1.), dusk, ember);
     gl_FragColor = vec4(light * 11. + vec3(.0045, .0075, .0150), 1.);
   }`;
 
 export interface SkyLight {
   readonly map: THREE.Texture;
-  /** Vuelve a calcular el cielo si el sol cambió de altura (el seno; bajo cero es de noche). */
-  update(climb: number): void;
+  /**
+   * Vuelve a calcular el cielo si el sol cambió de altura (el seno; bajo cero es de noche). `ember` es
+   * cuánto se enciende de rojo.
+   */
+  update(climb: number, ember: number): void;
   dispose(): void;
 }
 
@@ -76,18 +82,20 @@ export function skyLight(renderer: THREE.WebGLRenderer, sun: THREE.Vector3): Sky
     depthBuffer: false,
   });
   const climb = { value: Number.NaN };
+  const ember = { value: 0 };
   const quad = new FullScreenQuad(
     new THREE.ShaderMaterial({
-      uniforms: { sun: { value: sun }, climb },
+      uniforms: { sun: { value: sun }, climb, ember },
       vertexShader: FULL_SCREEN,
       fragmentShader: SCATTER,
     }),
   );
   return {
     map: target.texture,
-    update(height) {
-      if (Math.abs(height - climb.value) < 0.0004) return;
+    update(height, red) {
+      if (Math.abs(height - climb.value) + Math.abs(red - ember.value) < 0.0004) return;
       climb.value = height;
+      ember.value = red;
       renderer.setRenderTarget(target);
       quad.render(renderer);
     },

@@ -27,11 +27,11 @@ const SUN = {
   trail: { turn: -0.29, height: 0.19 },
   /** Asoma entre los cerros de la izquierda. */
   sunrise: { turn: -0.6, height: 0.125 },
-  /** Ya alto y de lado: enciende las laderas y deja sombra en las cárcavas. */
-  morning: { turn: 1.7, height: 0.47 },
+  /** Bajo y de lado: enciende de rojo las cumbres y deja sombra en las cárcavas. */
+  evening: { turn: 1.55, height: 0.26 },
 } as const;
 const GOLD = new THREE.Color(1, 0.66, 0.38);
-const DAYLIGHT = new THREE.Color(1, 0.9, 0.74);
+const EMBER = new THREE.Color(1, 0.5, 0.26);
 
 /** Hasta aquí se camina sobre la tierra; de aquí en adelante la cámara vuela por el fiordo. */
 const TAKEOFF = 0.42;
@@ -149,7 +149,7 @@ export const buildFootprint: SceneBuilder = ({
       const progress = Math.min(travelled / TAKEOFF, 1);
       const day = easeBetween(progress, 0.2, 0.58);
       const dawn = easeBetween(progress, 0.28, 0.5);
-      const morning = easeBetween(progress, 0.64, 0.86);
+      const late = easeBetween(progress, 0.64, 0.86);
       // Mientras la cámara mira al suelo, el paisaje no se dibuja.
       for (const piece of landscape) piece.visible = progress > 0.28;
       // Y cuando ya va sobre el agua, la pradera quedó atrás.
@@ -158,19 +158,19 @@ export const buildFootprint: SceneBuilder = ({
       uniforms.progress.value = progress;
       uniforms.day.value = day;
       uniforms.haze.value = lerp(1.3, 0.8, day);
-      const { trail, sunrise, morning: high } = SUN;
-      const turn = lerp(lerp(trail.turn, sunrise.turn, dawn), high.turn, morning);
-      const height = lerp(lerp(trail.height, sunrise.height, dawn), high.height, morning);
+      const { trail, sunrise, evening } = SUN;
+      const turn = lerp(lerp(trail.turn, sunrise.turn, dawn), evening.turn, late);
+      const height = lerp(lerp(trail.height, sunrise.height, dawn), evening.height, late);
       const flat = Math.sqrt(1 - height * height);
       sun.direction.set(Math.sin(turn) * flat, height, -Math.cos(turn) * flat);
-      uniforms.sunlight.value.lerpColors(GOLD, DAYLIGHT, morning);
+      uniforms.sunlight.value.lerpColors(GOLD, EMBER, late);
       // En el cielo el sol viene de más abajo: empieza bajo el horizonte y de ahí sale el dorado.
-      air.update(lerp(lerp(-0.06, 0.12, day), high.height, morning));
+      air.update(lerp(lerp(-0.06, 0.12, day), 0.13, late), day);
       if (progress > 0.28) {
         fjord.shine(sun.direction);
         if (!still) clouds.update(now);
       }
-      sun.strength = 0.8 * easeBetween(progress, 0.4, 0.58) * (1 - morning);
+      sun.strength = 0.8 * easeBetween(progress, 0.4, 0.58) * (1 - late);
       STEPS.forEach(({ at }, i) => {
         uniforms.pressed.value[i] = easeBetween(progress, at - 0.03, at + 0.015);
       });
@@ -179,11 +179,12 @@ export const buildFootprint: SceneBuilder = ({
       const fieldFocus = upright ? 3.6 : 3.4;
       finish.focus.value = lerp(trailFocus, fieldFocus, easeBetween(progress, 0.55, 0.8));
       finish.aperture.value = lerp(0.9, 0, easeBetween(progress, 0.35, 0.72));
-      finish.vignette.value = lerp(0.6, 0.4, morning);
+      finish.vignette.value = lerp(0.6, 0.4, late);
       finish.bloom.value = 0.05;
       finish.occlusion.value = 0.4;
-      finish.exposure.value = lerp(lerp(1, 0.66, day), 0.6, morning);
+      finish.exposure.value = lerp(lerp(1, 0.66, day), 0.88, late);
       finish.filmic.value = 1;
+      finish.warmth.value = 0.75 * day;
       finish.steady.value = 1;
     },
     dispose() {
