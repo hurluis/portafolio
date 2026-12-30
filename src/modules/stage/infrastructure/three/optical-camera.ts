@@ -19,11 +19,11 @@ import {
 /** Tiempo de obturador del cine: 24 cuadros por segundo a 180 grados. */
 const SHUTTER_SECONDS = 1 / 48;
 /** Obturador corto para un vuelo largo: se siente el movimiento y las cosas se siguen viendo nítidas. */
-const CRISP_SHUTTER_SECONDS = 1 / 220;
+const CRISP_SHUTTER_SECONDS = 1 / 500;
 /** Cuántos corrimientos distintos, menores que un píxel, se reparten entre cuadros. */
 const JITTERS = 32;
-/** Al juntar cuadros basta dibujar la mitad de los puntos: los demás los ponen los cuadros anteriores. */
-const GATHERED_SHARE = 0.7;
+/** Al juntar cuadros no hace falta dibujar todos los puntos: los demás los ponen los cuadros anteriores. */
+const GATHERED_SHARE = 0.85;
 /** Si pasó más tiempo entre dos cuadros, la cámara no se movió: cambió de escena o estaba quieta. */
 const LONGEST_SWEEP = 0.12;
 
@@ -65,8 +65,8 @@ export interface Sun {
 
 export interface OpticalCamera {
   readonly finish: FinishUniforms;
-  /** Destino con el que se compilan los materiales antes de mostrar una escena. */
-  readonly target: THREE.WebGLRenderTarget;
+  /** Compila los materiales de una escena y la dibuja en chiquito, para que no entre a tirones. */
+  rehearse(scene: THREE.Scene, camera: THREE.Camera, steady: boolean): Promise<void>;
   resize(width: number, height: number, pixelRatio: number): void;
   shoot(scene: THREE.Scene, camera: THREE.PerspectiveCamera, now: number, sun?: Sun): void;
 }
@@ -80,12 +80,15 @@ export function createOpticalCamera(
   { compact, still }: { compact: boolean; still: boolean },
 ): OpticalCamera {
   const light = { type: THREE.HalfFloatType, depthBuffer: false };
-  const samples = compact ? 2 : 4;
-  const exposure = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
-    samples,
-    depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
-  });
+  /** Los bordes también salen de juntar cuadros: suavizarlos dos veces es trabajo perdido. */
+  const samplesFor = (steady: boolean) => (steady ? 0 : compact ? 2 : 4);
+  const plate = (steady: boolean) =>
+    new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: samplesFor(steady),
+      depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
+    });
+  const exposure = plate(false);
   const film = new THREE.WebGLRenderTarget(1, 1, light);
   const developed = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const shade = new THREE.WebGLRenderTarget(1, 1, light);
@@ -220,17 +223,36 @@ export function createOpticalCamera(
     const share = steady ? GATHERED_SHARE : 1;
     const [w, h] = [Math.round(asked.x * share), Math.round(asked.y * share)];
     if (uniforms.size.value.x === w && uniforms.size.value.y === h) return;
-    // Los bordes también salen de juntar cuadros: suavizarlos dos veces es trabajo perdido.
-    exposure.samples = steady ? 0 : samples;
+    exposure.samples = samplesFor(steady);
     for (const target of [exposure, film, developed]) target.setSize(w, h);
-    for (const target of [shade, corners, half, soft, glow]) target.setSize(w >> 1, h >> 1);
+    for (const target of [shade, corners, half, soft]) target.setSize(w >> 1, h >> 1);
+    glow.setSize(w >> 2, h >> 2);
     uniforms.size.value.set(w, h);
     uniforms.blurRadius.value = Math.max(3, h * 0.5 * (compact ? 0.013 : 0.017));
   }
 
   return {
     finish: uniforms,
-    target: exposure,
+    async rehearse(scene, camera, steady) {
+      const target = plate(steady);
+      renderer.setRenderTarget(target);
+      const compiled = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await compiled;
+      // Lo que aparece a mitad del recorrido también se dibuja una vez, para que ya esté en la tarjeta.
+      const waiting: (readonly [THREE.Object3D, visible: boolean, culled: boolean])[] = [];
+      scene.traverse((piece) => {
+        waiting.push([piece, piece.visible, piece.frustumCulled]);
+        piece.visible = true;
+        piece.frustumCulled = false;
+      });
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      for (const [piece, visible, culled] of waiting)
+        Object.assign(piece, { visible, frustumCulled: culled });
+      target.dispose();
+    },
     resize(width, height, pixelRatio) {
       asked.set(width, height).multiplyScalar(pixelRatio);
       const { x, y } = uniforms.paper.value;

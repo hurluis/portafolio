@@ -18,7 +18,8 @@ export const OCCLUDE = /* glsl */ `
   varying vec2 vUv;
   uniform mat4 lens;
   uniform vec2 size;
-  uniform float focus, occlusion;
+  uniform vec2 jitter;
+  uniform float focus, occlusion, steady;
   ${DEPTH_GLSL}
   const float HALF_PI = 1.5707963;
   vec3 pointAt(vec2 uv) {
@@ -41,10 +42,13 @@ export const OCCLUDE = /* glsl */ `
     float worth = smoothstep(4., 14., onScreen * size.y);
     if (worth <= 0.) return;
     vec3 p = pointAt(vUv), v = normalize(-p), n = normalAt(p);
-    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+    // Si la escena junta cuadros, cada uno mira hacia un lado distinto y entre todos completan la vuelta.
+    vec2 spot = gl_FragCoord.xy + steady * floor(jitter * 97.);
+    float noise = fract(52.9829189 * fract(dot(spot, vec2(.06711056, .00583715))));
     float open = 0.;
-    for (int s = 0; s < SLICES; s++) {
-      float turn = (float(s) + noise) * 3.14159265 / float(SLICES);
+    int slices = steady > 0. ? 1 : SLICES;
+    for (int s = 0; s < slices; s++) {
+      float turn = (float(s) + noise) * 3.14159265 / float(slices);
       vec3 along = vec3(cos(turn), sin(turn), 0.), axis = normalize(cross(along, v));
       vec3 flat_ = n - axis * dot(n, axis);
       float weight = max(length(flat_), 1e-4), cosine = clamp(dot(flat_, v) / weight, 0., 1.);
@@ -63,7 +67,7 @@ export const OCCLUDE = /* glsl */ `
         open += weight * .25 * (cosine + 2. * h * sin(lean) - cos(2. * h - lean));
       }
     }
-    gl_FragColor.r = mix(1., clamp(open / float(SLICES), 0., 1.), worth);
+    gl_FragColor.r = mix(1., clamp(open / float(slices), 0., 1.), worth);
   }`;
 
 // Quita el ruido de la oclusión sin pasar por encima de los bordes.
@@ -127,11 +131,13 @@ export const DOWNSAMPLE = /* glsl */ `
 export const BLUR = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D half_;
-  uniform vec2 size;
-  uniform float blurRadius;
+  uniform vec2 size, jitter;
+  uniform float blurRadius, steady;
   void main() {
     vec4 center = texture2D(half_, vUv);
-    float own = abs(center.a) * blurRadius, r = STEP, front = 0., n = 1., angle = 0.;
+    // Si la escena junta cuadros, la espiral gira en cada uno y basta con la mitad de las muestras.
+    float step_ = STEP * (1. + steady), turned = steady * (jitter.x * 13. + jitter.y * 29.);
+    float own = abs(center.a) * blurRadius, r = step_, front = 0., n = 1., angle = turned;
     vec3 sum = center.rgb;
     vec2 pixel = 2. / size;
     for (int i = 0; i < 160; i++) {
@@ -144,7 +150,7 @@ export const BLUR = /* glsl */ `
       sum += mix(sum / n, tap.rgb, m);
       front += m * step(tap.a, center.a - .03) * step(tap.a, 0.);
       n += 1.;
-      r += STEP / r;
+      r += step_ / r;
     }
     gl_FragColor = vec4(sum / n, max(smoothstep(.35, 1.5, own), clamp(front / n * 2.4, 0., 1.)));
   }`;
@@ -207,9 +213,11 @@ export const EXPOSE = /* glsl */ `
       if (pixels > 1.) {
         path *= min(1., longest / pixels);
         float start = random(vUv) - .5;
-        for (int i = 0; i < SWEEP; i++)
-          color += through(vUv + path * ((float(i) + .5 + start) / float(SWEEP) - .5));
-        color /= float(SWEEP) + 1.;
+        // Tantas muestras como puntos recorre: en un barrido corto las demás caerían en el mismo sitio.
+        int taps = min(SWEEP, int(ceil(pixels)));
+        for (int i = 0; i < taps; i++)
+          color += through(vUv + path * ((float(i) + .5 + start) / float(taps) - .5));
+        color /= float(taps) + 1.;
       }
     }
     gl_FragColor = vec4(color, 1.);
@@ -246,8 +254,8 @@ export const DEVELOP = /* glsl */ `
     vec3 halo = vec3(0.);
     float turn = random(vUv) * 6.283;
     for (int i = 0; i < 5; i++) {
-      float level = 1.5 + float(i);
-      vec2 r = vec2(cos(turn + level * 2.4), sin(turn + level * 2.4)) * exp2(level) * 2. / size;
+      float level = .5 + float(i);
+      vec2 r = vec2(cos(turn + level * 2.4), sin(turn + level * 2.4)) * exp2(level) * 4. / size;
       vec3 ring = textureLod(glow, vUv + r, level).rgb + textureLod(glow, vUv - r, level).rgb;
       halo += ring * mix(vec3(1.), vec3(1.16, .97, .82), float(i) * .25);
     }
@@ -324,6 +332,8 @@ export const STEADY = /* glsl */ `
     if (outside > 1.) kept = mean + (kept - mean) / outside;
     // Lo que se mueve solo, como el agua, trae su propia medida de cuánto se puede juntar.
     float longest = mix(1.5, 9., texelFetch(sharp, clamp(ivec2(mid), ivec2(0), edge), 0).a);
+    // Lo cercano, que pasa rápido, se queda con lo recién dibujado: arrastrarlo lo ablanda.
+    longest *= mix(1., .3, smoothstep(2., 14., length((vUv - back) * paper)));
     float had = min(old.a, longest) * mix(1., .45, clamp(outside - 1., 0., 1.));
     gl_FragColor = vec4(join(mix(kept, now, worth / (had + worth))), had + worth);
   }`;
@@ -350,7 +360,7 @@ export const PRINT = /* glsl */ `
       top = max(top, tap);
       around += tap;
     }
-    vec3 pull = -sqrt(clamp(min(low, 1. - top) / max(top, 1e-3), 0., 1.)) * .15;
+    vec3 pull = -sqrt(clamp(min(low, 1. - top) / max(top, 1e-3), 0., 1.)) * .19;
     return clamp((c + around * pull) / (1. + 4. * pull), 0., 1.);
   }
   void main() {

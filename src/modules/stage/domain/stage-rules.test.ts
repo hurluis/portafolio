@@ -130,22 +130,22 @@ describe("resolución", () => {
   };
 
   it("baja solo si el equipo va lento de forma sostenida", () => {
-    expect(after(0.3, drawing(0.03)).ratio).toBe(2);
-    expect(after(0.5, drawing(0.03)).ratio).toBeCloseTo(1.52);
+    expect(after(0.3, drawing(0.035)).ratio).toBe(2);
+    expect(after(0.5, drawing(0.035)).ratio).toBeCloseTo(1.6);
     expect(after(40, drawing(1)).ratio).toBe(0.8);
-    expect(after(20, drawing(0.07)).ratio).toBeLessThan(1.4);
+    expect(after(20, drawing(0.09)).ratio).toBeLessThan(1.4);
     const hiccup = adjustPixelRatio(after(0.25, 0.016), 0.1, 2);
     expect(after(5, 0.016, hiccup).ratio).toBe(2);
   });
 
   it("si bajar no hizo más rápido al equipo, devuelve la nitidez", () => {
-    expect(after(0.7, 0.03).ratio).toBeLessThan(2);
-    expect(after(5, 0.03).ratio).toBe(2);
-    expect(after(5, 0.034).ratio).toBe(2);
+    expect(after(0.7, 0.037).ratio).toBeLessThan(2);
+    expect(after(5, 0.037).ratio).toBe(2);
+    expect(after(5, 0.042).ratio).toBe(2);
   });
 
   it("si lo que cambia es el paisaje, no concluye que bajar no sirve", () => {
-    const heavier = (ratio: number, now: number) => drawing(0.028 + 0.02 * now)(ratio);
+    const heavier = (ratio: number, now: number) => drawing(0.036 + 0.02 * now)(ratio);
     for (const seconds of [1.5, 2, 2.5, 3]) expect(after(seconds, heavier).ratio).toBeLessThan(1.7);
   });
 
@@ -157,7 +157,7 @@ describe("resolución", () => {
   it("se recupera en una pantalla de 60 Hz, sin pasar del máximo", () => {
     expect(after(1, 1 / 60, startingPixelRatio(1)).ratio).toBeCloseTo(1.15);
     expect(after(20, 1 / 60, startingPixelRatio(1)).ratio).toBe(2);
-    expect(after(20, 0.021, startingPixelRatio(1)).ratio).toBe(1);
+    expect(after(20, 0.026, startingPixelRatio(1)).ratio).toBe(1);
   });
 
   it("si subió y no aguantó, espera más antes de volver a intentarlo", () => {
@@ -166,8 +166,13 @@ describe("resolución", () => {
     expect(after(1, 1 / 60, tired).ratio).toBe(tired.ratio);
   });
 
+  it("en movimiento no sacrifica la definición mientras no vaya a tirones", () => {
+    expect(after(5, drawing(0.053), startingPixelRatio(1.6)).ratio).toBe(1.6);
+    expect(after(5, drawing(0.12), startingPixelRatio(1.6)).ratio).toBeLessThan(1.2);
+  });
+
   it("con la página quieta acepta cuadros más lentos a cambio de nitidez", () => {
-    const steady = drawing(0.03);
+    const steady = drawing(0.034);
     expect(after(5, steady, startingPixelRatio(2), SLOWEST_FRAME.resting).ratio).toBe(2);
     expect(after(5, steady, startingPixelRatio(2), SLOWEST_FRAME.moving).ratio).toBeLessThan(2);
   });

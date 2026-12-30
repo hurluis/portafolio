@@ -13,10 +13,10 @@ export interface PixelRatioState {
 }
 
 /**
- * Lo más que puede tardar un cuadro. Con la página en movimiento manda la fluidez; cuando la persona se
- * queda mirando manda la nitidez, hasta unos 28 cuadros por segundo.
+ * Lo más que puede tardar un cuadro. Con la página en movimiento, unos 33 por segundo: por debajo se nota
+ * el salto, y por encima se nota más la imagen borrosa. Quieta manda la nitidez, hasta unos 28.
  */
-export const SLOWEST_FRAME = { moving: 0.024, resting: 0.036 } as const;
+export const SLOWEST_FRAME = { moving: 0.03, resting: 0.036 } as const;
 const MEASURE = { seconds: 0.4, frames: 6 };
 /** Un tirón suelto no dice que el equipo sea lento: cuenta, como mucho, por este múltiplo del límite. */
 const STALL = 1.5;
@@ -26,6 +26,8 @@ const STALL = 1.5;
  */
 const WORTH_IT = { pixels: 0.5, share: 0.3 };
 const MIN_RATIO = 0.8;
+/** Por encima de esta parte de los puntos la imagen se ve definida: de ahí solo baja si va a tirones. */
+const STILL_SHARP = 0.8;
 const LONGEST_PATIENCE = 64;
 
 export const startingPixelRatio = (ratio: number): PixelRatioState => ({
@@ -62,11 +64,13 @@ export function adjustPixelRatio(
     const helped = before && before.mean - mean > before.mean * saved * WORTH_IT.share;
     if (before && known && !helped && saved > WORTH_IT.pixels)
       return { ...measured, ratio: before.ratio, calm: 0, before: null, tolerated: mean * 1.3 };
+    const floor = mean > SLOWEST_FRAME.resting ? MIN_RATIO : maxRatio * STILL_SHARP;
+    if (ratio <= floor) return { ...measured, calm: 0 };
     // El costo crece con el área: baja de una vez a lo que el equipo sí alcanza, porque cada cambio de
     // tamaño es un tirón. Si no aguantó, la próxima espera más: la imagen no va y viene.
     const fits = ratio * Math.max(0.6, Math.sqrt((slowest * 0.72) / mean));
     const patience = Math.min(LONGEST_PATIENCE, state.patience * 2);
-    const lower = Math.max(MIN_RATIO, fits);
+    const lower = Math.max(floor, fits);
     return {
       ...measured,
       ratio: lower,

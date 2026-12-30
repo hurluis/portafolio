@@ -26,6 +26,8 @@ export interface SceneContext extends OpenSceneOptions {
 /** Lo que cada escena devuelve: su cámara y cómo cambia en cada cuadro. */
 export interface SceneView {
   readonly animated: boolean;
+  /** Junta varios cuadros en uno: para paisajes con mucho detalle fino. */
+  readonly steady?: boolean;
   /** Cuánto se mueve la cámara con el puntero, en unidades de la escena. */
   readonly sway?: number;
   pose(progress: number, aspect: number): CameraPose;
