@@ -40,23 +40,25 @@ export const SKIN_GLSL = /* glsl */ `
 
 // Granito: placas partidas a tres tamaños, fisuras largas casi verticales, repisas y grano.
 const ROCK = /* glsl */ `
-  float fissure(vec2 p, vec2 period, float seed, float sharp) {
-    return pow(1. - abs(grain(p, period, seed) * 2. - 1.), sharp);
+  // Grieta recta entre placas alargadas, más honda en unas partes que en otras.
+  float fissure(vec2 p, vec2 period, float seed, float wide) {
+    Cell plate = cellAt(p, period, seed);
+    return (1. - smoothstep(0., wide, plate.edge)) * roll(plate.id, seed + 2.);
   }
   vec2 skin(vec2 uv) {
     vec2 bend = vec2(grains(uv * 5., vec2(5.), 1.), grains(uv * 5., vec2(5.), 21.)) - .5;
     Cell big = cellAt(uv * vec2(6., 4.) + bend * 2.2, vec2(6., 4.), 3.);
-    Cell mid = cellAt(uv * vec2(17., 10.) + bend * 5., vec2(17., 10.), 5.);
-    Cell small_ = cellAt(uv * vec2(47., 31.) + bend * 11., vec2(47., 31.), 7.);
+    Cell mid = cellAt(uv * vec2(17., 10.) + bend * 2.6, vec2(17., 10.), 5.);
+    Cell small_ = cellAt(uv * vec2(47., 31.) + bend * 4., vec2(47., 31.), 7.);
     float body = grains(uv * 7., vec2(7.), 40.), worn = grain(uv * 6., vec2(6.), 60.);
-    float height = facet(big, 11.) * .42 + facet(mid, 14.) * .20 + facet(small_, 17.) * .085 + body * .55;
-    height -= (1. - smoothstep(0., .05, big.edge)) * .16 * worn;
-    height -= (1. - smoothstep(0., .07, mid.edge)) * .09 * smoothstep(.35, .7, worn);
+    float height = facet(big, 11.) * .46 + facet(mid, 14.) * .27 + facet(small_, 17.) * .12 + body * .42;
+    height -= (1. - smoothstep(0., .05, big.edge)) * .075 * worn;
+    height -= (1. - smoothstep(0., .07, mid.edge)) * .055 * smoothstep(.35, .7, worn);
     height -= (1. - smoothstep(0., .10, small_.edge)) * .030;
-    vec2 long_ = uv + bend * .10;
-    height -= fissure(long_ * vec2(13., 3.), vec2(13., 3.), 71., 16.) * .15;
-    height -= fissure(long_ * vec2(31., 7.), vec2(31., 7.), 73., 14.) * .075;
-    height -= fissure(long_ * vec2(4., 15.), vec2(4., 15.), 75., 18.) * .07;
+    vec2 long_ = uv + bend * .045;
+    height -= fissure(long_ * vec2(13., 3.), vec2(13., 3.), 71., .05) * .028;
+    height -= fissure(long_ * vec2(31., 7.), vec2(31., 7.), 73., .07) * .014;
+    height -= fissure(long_ * vec2(4., 15.), vec2(4., 15.), 75., .06) * .035;
     height += grains(uv * 96., vec2(96.), 80.) * .05;
     float tint = grains(uv * 4., vec2(4.), 90.) * .6 + roll(mid.id, 95.) * .2 + grains(uv * 40., vec2(40.), 97.) * .3;
     return vec2(height, tint);
@@ -98,7 +100,10 @@ const FINISH = /* glsl */ `
       around += AT(ivec2(vec2(cos(turn), sin(turn)) * away));
     }
     float high = .5 + (here.x - around / 24.) * 3.4;
-    gl_FragColor = vec4(clamp(fall * slope, -1., 1.) * .5 + .5, clamp(high, 0., 1.), clamp(here.y, 0., 1.));
+    // Los escalones entre bloques se suavizan: si no, con luz rasante parecen raíces.
+    vec2 lean = fall * slope;
+    lean /= 1. + length(lean) * 1.9;
+    gl_FragColor = vec4(lean * .5 + .5, clamp(high, 0., 1.), clamp(here.y, 0., 1.));
   }`;
 
 /** Texturas de piedra y pasto que se tejen una vez y se repiten sin costura. */
@@ -127,7 +132,7 @@ export function weaveSkins(
     bake(renderer, target, FINISH, { raw: { value: raw.texture }, slope: { value: slope } });
     return target;
   };
-  const rock = weave(ROCK, 0.11);
+  const rock = weave(ROCK, 0.18);
   const turf = weave(TURF, 0.07);
   raw.dispose();
   return {

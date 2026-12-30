@@ -6,14 +6,22 @@ import type { Random } from "@/shared/kernel/random";
 import { NOISE_GLSL } from "../../noise.glsl";
 import { ATMOSPHERE_GLSL } from "./atmosphere.glsl";
 import { fieldMaterial, type FieldUniforms } from "./field";
-import { BRIDGE, FJORD_GLSL, HAMLETS, PLACED_GLSL, sunRays, WATER_LEVEL } from "./fjord";
+import {
+  BRIDGE,
+  BRIDGE_PILLARS,
+  FJORD_GLSL,
+  HAMLETS,
+  PLACED_GLSL,
+  sunRays,
+  WATER_LEVEL,
+} from "./fjord";
 
 const colors = (...list: string[]): THREE.Color[] => list.map((color) => new THREE.Color(color));
 /** Rojo de óxido, blanco y ocre: los colores de las cabañas de pescadores. */
 const PAINTS = colors("#8a1c12", "#8a1c12", "#7a1a12", "#d8d4c8", "#cfcabd", "#b98527");
 /** Pizarra, zinc y el techo de pasto de las casas viejas. */
 const ROOFS = colors("#26282c", "#26282c", "#3a3d40", "#4b2a22", "#3d4a1c");
-const CONCRETE = new THREE.Color("#b4b2ab");
+const CONCRETE = new THREE.Color("#a09d95");
 const STONE = new THREE.Color("#5d5750");
 const TRIM = new THREE.Color("#d9d6cc");
 
@@ -169,7 +177,7 @@ function bridge(): THREE.BufferGeometry[] {
       curved(new THREE.BoxGeometry(0.012, 0.09, 0.012).translate(x, 0.09, z)),
     ),
   );
-  const pillars = [0.32, 0.68].flatMap((k) => [
+  const pillars = BRIDGE_PILLARS.flatMap((k) => [
     new THREE.BoxGeometry(0.12, 3, 0.22).translate((k - 0.5) * length, arch(k) - 1.5, 0),
     new THREE.BoxGeometry(0.34, 0.7, 0.42).translate((k - 0.5) * length, -1, 0),
   ]);
@@ -278,11 +286,24 @@ export function village(uniforms: FieldUniforms, random: Random, compact: boolea
             float rows = smoothstep(.34, .5, abs(fract(at.y * 24.) - .5)) * (1. - smoothstep(.2, .7, fwidth(at.y) * 24.));
             color *= mix(1. - .45 * rows, .5 + 1.1 * noise(at * 60.), sod);
           }
+          if (vPart < .5) {
+            // Concreto: poros, manchas que escurren y las juntas que dejó la formaleta.
+            vec2 on = abs(n.y) > .6 ? mat2(.911, -.413, .413, .911) * vWorld.xz : vec2(dot(vWorld.xz, vec2(-n.z, n.x)), vWorld.y);
+            float near_ = 1. - smoothstep(.004, .03, fwidth(on.x) + fwidth(on.y));
+            float stain = noise(on * vec2(9., 1.3)) * .6 + noise(on * vec2(31., 4.)) * .4, pore = noise(on * 64.) * .6 + noise(on * 140.) * .4;
+            vec2 seam = smoothstep(.006, .002, abs(fract(on / vec2(.46, .23)) - .5) * vec2(.46, .23));
+            color *= (.62 + .62 * stain) * mix(1., .72 + .56 * pore, near_) * (1. - .45 * max(seam.x, seam.y) * near_);
+            // La pata queda oscura y verdosa hasta donde sube la marea.
+            color *= mix(vec3(.24, .25, .18), vec3(1.), smoothstep(.05, .55, vWorld.y - (${WATER_LEVEL.toFixed(2)}) + worn * .12));
+          }
           open *= texture2D(openSky, fjordUv(vWorld.xz)).r * .4 + .6;
 
           float light = sunReaches(vWorld + n * .03, .10), high = smoothstep(.2, .45, sun.y);
-          vec3 lit = sunlight * mix(5., 7.4, high) * max(dot(n, sun), 0.) * light * day;
-          lit += skyBase(normalize(n + vec3(0., .7, 0.))) * mix(vec3(2.5, 1.75, 1.15), vec3(1.9, 1.7, 1.5), high) * open;
+          vec3 lit = sunlight * mix(3.2, 7.4, high) * max(dot(n, sun), 0.) * light * day;
+          // Lo que mira hacia abajo no ve el cielo sino el agua, que devuelve poca luz.
+          vec3 toSky = normalize(n + vec3(0., .7, 0.));
+          open *= mix(1., .30, smoothstep(0., -.8, n.y));
+          lit += skyBase(vec3(toSky.x, abs(toSky.y), toSky.z)) * mix(vec3(2.5, 1.75, 1.15), vec3(1.9, 1.7, 1.5), high) * open;
           lit += sunlight * .22 * day * open;
           color *= lit;
           // El vidrio refleja el cielo de día y deja ver la lámpara de noche.

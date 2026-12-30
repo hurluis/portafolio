@@ -92,7 +92,7 @@ export const buildFootprint: SceneBuilder = ({
   const fjord = carveFjord(renderer, compact);
   const skins = weaveSkins(renderer, compact);
   const clouds = volumetricClouds(renderer, sun.direction, { compact, upright });
-  const uniforms = fieldUniforms(sun.direction, {
+  const uniforms = fieldUniforms(sun.direction, finish.detail, {
     ground: ground.texture,
     sky: air.map,
     clouds,
@@ -166,7 +166,10 @@ export const buildFootprint: SceneBuilder = ({
       uniforms.sunlight.value.lerpColors(GOLD, DAYLIGHT, morning);
       // En el cielo el sol viene de más abajo: empieza bajo el horizonte y de ahí sale el dorado.
       air.update(lerp(lerp(-0.06, 0.12, day), high.height, morning));
-      if (!still && progress > 0.28) clouds.update(now);
+      if (progress > 0.28) {
+        fjord.shine(sun.direction);
+        if (!still) clouds.update(now);
+      }
       sun.strength = 0.8 * easeBetween(progress, 0.4, 0.58) * (1 - morning);
       STEPS.forEach(({ at }, i) => {
         uniforms.pressed.value[i] = easeBetween(progress, at - 0.03, at + 0.015);
@@ -181,6 +184,7 @@ export const buildFootprint: SceneBuilder = ({
       finish.occlusion.value = 0.4;
       finish.exposure.value = lerp(lerp(1, 0.66, day), 0.6, morning);
       finish.filmic.value = 1;
+      finish.steady.value = 1;
     },
     dispose() {
       ground.dispose();

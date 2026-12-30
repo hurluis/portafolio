@@ -1,5 +1,6 @@
 import * as THREE from "three";
 
+import type { Fjord } from "./fjord";
 import { STEP_COUNT } from "./trail";
 
 /** Valores que comparten todos los sombreadores del campo. */
@@ -23,17 +24,22 @@ export interface FieldUniforms {
   /** Lo que hace sombra y cuánto cielo ve cada punto del fiordo. */
   readonly tops: THREE.IUniform<THREE.Texture>;
   readonly openSky: THREE.IUniform<THREE.Texture>;
+  /** Dónde pega el sol. */
+  readonly sunMap: THREE.IUniform<THREE.Texture>;
+  /** Cuánto más fino se leen las texturas. */
+  readonly detail: THREE.IUniform<number>;
   readonly rockSkin: THREE.IUniform<THREE.Texture>;
   readonly turfSkin: THREE.IUniform<THREE.Texture>;
 }
 
 export const fieldUniforms = (
   sun: THREE.Vector3,
+  detail: THREE.IUniform<number>,
   maps: {
     ground: THREE.Texture;
     sky: THREE.Texture;
     clouds: { map: THREE.Texture; span: number };
-    fjord: { relief: THREE.Texture; tops: THREE.Texture; openSky: THREE.Texture };
+    fjord: Pick<Fjord, "relief" | "tops" | "openSky" | "sunMap">;
     skins: { rock: THREE.Texture; turf: THREE.Texture };
   },
 ): FieldUniforms => ({
@@ -51,6 +57,8 @@ export const fieldUniforms = (
   fjord: { value: maps.fjord.relief },
   tops: { value: maps.fjord.tops },
   openSky: { value: maps.fjord.openSky },
+  sunMap: maps.fjord.sunMap,
+  detail,
   rockSkin: { value: maps.skins.rock },
   turfSkin: { value: maps.skins.turf },
 });

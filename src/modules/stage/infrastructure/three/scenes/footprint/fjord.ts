@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { bake, CELLS_GLSL } from "../../bake";
+import { bake, baker, CELLS_GLSL } from "../../bake";
 import { NOISE_GLSL } from "../../noise.glsl";
 
 /** El agua queda más abajo que la pradera: se mira desde lo alto de una loma. */
@@ -52,6 +52,8 @@ export const HAMLETS = [
   { x: -22, z: -61.6, spread: 2.8, cabins: 6 },
 ] as const;
 export const BRIDGE = { from: [-19.4, -61.4], to: [-8.8, -56.6] } as const;
+/** En qué parte del puente va cada pata. */
+export const BRIDGE_PILLARS = [0.32, 0.68] as const;
 
 const float = (value: number): string => value.toFixed(3);
 const SECTOR_GLSL = /* glsl */ `
@@ -87,14 +89,18 @@ export const sunRays = (steps: number): string => /* glsl */ `
   float sunReaches(vec3 at, float start) {
     vec2 toSun = normalize(sun.xz);
     float climb = sun.y / length(sun.xz), light = 1.;
-    float jitter = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))));
     for (int i = 0; i < ${steps}; i++) {
-      float k = (float(i) + .4 + jitter * .2) / ${float(steps)}, away = start + k * k * 70.;
+      float k = (float(i) + .5) / ${float(steps)}, away = start + k * k * 70.;
       float above = textureLod(tops, fjordUv(at.xz + toSun * away), k * 3.5).r - (at.y - ${float(WATER_LEVEL)} + away * climb);
       light = min(light, clamp(.5 - above / (.015 + away * .035), 0., 1.));
     }
     return light;
   }`;
+
+/** Lee la sombra ya calculada sobre el terreno y el agua. */
+export const SUN_MAP_GLSL = /* glsl */ `
+  uniform sampler2D sunMap;
+  float sunHere(vec2 at) { return texture2D(sunMap, fjordUv(at)).r; }`;
 
 // Montañas de glaciar: picos con aristas, y encima los surcos que el agua abre pendiente abajo.
 const CARVE = /* glsl */ `
@@ -222,12 +228,41 @@ const OPEN_SKY = /* glsl */ `
     gl_FragColor = vec4(1. - closed / 12., 0., 0., 1.);
   }`;
 
+// Un rayo hacia el sol por cada punto del mapa: la sombra se calcula una vez y no en cada cuadro.
+const SUN_MAP = /* glsl */ `
+  uniform sampler2D fjord, tops;
+  uniform vec3 sun;
+  uniform float steps;
+  varying vec2 vUv;
+  ${SECTOR_GLSL}
+  void main() {
+    vec2 at = fjordAt(vUv), toSun = normalize(sun.xz);
+    vec4 land = textureLod(fjord, vUv, 0.);
+    float grain = length(at) * .0011, climb = sun.y / length(sun.xz), light = 1.;
+    float from = max(land.b, 0.) + grain * 1.5;
+    at += land.rg * grain * step(0., land.b);
+    for (float i = .5; i < steps; i++) {
+      float k = i / steps, away = grain * 2. + k * k * 80.;
+      float above = textureLod(tops, fjordUv(at + toSun * away), k * 3.).r - (from + away * climb);
+      light = min(light, clamp(.5 - above / (.015 + away * .035), 0., 1.));
+    }
+    gl_FragColor = vec4(light, 0., 0., 1.);
+  }`;
+/** Cuánto se tiene que mover el sol para volver a calcular las sombras. */
+const SUN_STEP = 0.002;
+/** Cuadros sin moverse para calcularlas finas. */
+const CALM = 5;
+
 export interface Fjord {
   readonly relief: THREE.Texture;
   /** Altura de todo lo que hace sombra: terreno, casas y arbustos. */
   readonly tops: THREE.Texture;
   /** Cuánto cielo ve cada punto. */
   readonly openSky: THREE.Texture;
+  /** Dónde pega el sol, sobre el terreno y sobre el agua. */
+  readonly sunMap: THREE.IUniform<THREE.Texture>;
+  /** Vuelve a calcular las sombras si el sol se movió. */
+  shine(sun: THREE.Vector3): void;
   /** Suma a las sombras lo que está parado sobre el terreno. */
   stamp(meshes: readonly THREE.Mesh[]): void;
   dispose(): void;
@@ -256,6 +291,27 @@ export function carveFjord(renderer: THREE.WebGLRenderer, compact: boolean): Fjo
     type: THREE.UnsignedByteType,
     format: THREE.RedFormat,
   });
+  const shadows = (size: number) =>
+    new THREE.WebGLRenderTarget(size, size, {
+      ...smooth,
+      type: THREE.UnsignedByteType,
+      format: THREE.RedFormat,
+      anisotropy: 8,
+    });
+  // Con el sol en movimiento basta un mapa chico; el fino se calcula cuando se detiene.
+  const quick = shadows(768);
+  const fine = shadows(compact ? 1024 : 2048);
+  const sunMap = { value: quick.texture };
+  const steps = { value: 24 };
+  const shone = new THREE.Vector3();
+  const last = new THREE.Vector3();
+  let quiet = 0;
+  const shading = baker(renderer, SUN_MAP, {
+    fjord: { value: relief.texture },
+    tops: { value: tops.texture },
+    sun: { value: shone },
+    steps,
+  });
   bake(renderer, raw, CARVE);
   bake(renderer, relief, TILT, { raw: { value: raw.texture } });
   raw.dispose();
@@ -264,6 +320,18 @@ export function carveFjord(renderer: THREE.WebGLRenderer, compact: boolean): Fjo
     relief: relief.texture,
     tops: tops.texture,
     openSky: openSky.texture,
+    sunMap,
+    shine(sun) {
+      quiet = last.equals(sun) ? quiet + 1 : 0;
+      last.copy(sun);
+      const moved = shone.distanceTo(sun) > SUN_STEP;
+      if (!moved && (quiet !== CALM || sunMap.value === fine.texture)) return;
+      const target = moved ? quick : fine;
+      shone.copy(sun);
+      steps.value = moved ? 24 : 48;
+      shading.paint(target);
+      sunMap.value = target.texture;
+    },
     stamp(meshes) {
       bake(renderer, tops, HEIGHT, { fjord: { value: relief.texture } });
       const scene = new THREE.Scene();
@@ -295,7 +363,8 @@ export function carveFjord(renderer: THREE.WebGLRenderer, compact: boolean): Fjo
       bake(renderer, openSky, OPEN_SKY, { tops: { value: tops.texture } });
     },
     dispose() {
-      for (const target of [relief, tops, openSky]) target.dispose();
+      for (const target of [relief, tops, openSky, quick, fine]) target.dispose();
+      shading.dispose();
     },
   };
 }

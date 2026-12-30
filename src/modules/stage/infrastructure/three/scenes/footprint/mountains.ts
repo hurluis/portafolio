@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { NOISE_GLSL } from "../../noise.glsl";
 import { ATMOSPHERE_GLSL } from "./atmosphere.glsl";
 import { fieldMaterial, type FieldUniforms } from "./field";
-import { FJORD_GLSL, SECTOR, sunRays, WATER_LEVEL } from "./fjord";
+import { FJORD_GLSL, SECTOR, SUN_MAP_GLSL, WATER_LEVEL } from "./fjord";
 import { SKIN_GLSL } from "./surfaces";
 
 /** Abanico de terreno frente a la cámara. Va de cerca a lejos, para que lo tapado no se pinte. */
@@ -34,12 +34,12 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
       fragmentShader: /* glsl */ `
         varying vec3 vWorld;
         uniform sampler2D openSky;
-        uniform float time;
+        uniform float time, detail;
         ${NOISE_GLSL}
         ${ATMOSPHERE_GLSL}
         ${FJORD_GLSL}
         ${SKIN_GLSL}
-        ${sunRays(compact ? 14 : 28)}
+        ${SUN_MAP_GLSL}
         const float WATER = ${WATER_LEVEL.toFixed(2)};
         void main() {
           vec2 uv = fjordUv(vWorld.xz);
@@ -51,7 +51,7 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           vec3 ground = vec3(land.r, sqrt(max(1. - dot(land.rg, land.rg), .01)), land.g);
 
           // La misma piedra a tres tamaños: paredes, bloques y grano.
-          mat2x3 walk = mat2x3(dFdx(vWorld), dFdy(vWorld));
+          mat2x3 walk = mat2x3(dFdx(vWorld), dFdy(vWorld)) * detail;
           // En un acantilado manda la cara real de la malla: con la normal del mapa la piedra se estiraría.
           vec3 face = normalize(cross(walk[0], walk[1]));
           face *= sign(dot(face, -dir));
@@ -60,7 +60,11 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           Skin wall = skinAt(rockSkin, vWorld, walk, sides, 29.), block = skinAt(rockSkin, vWorld + 5., walk, sides, 7.3);
           Skin grit = skinAt(rockSkin, vWorld + 11., walk, sides, 1.9);
           Skin sward = skinAt(turfSkin, vWorld, walk, sides, 6.), tuft = Skin(vec3(0.), .5, .5);
-          float relief = wall.high * .40 + block.high * .38 + grit.high * .22;
+          // De cerca aparece el grano fino, el que se alcanza a tocar.
+          float close_ = smoothstep(${compact ? "9., 4." : "24., 9."}, distance_);
+          Skin dust = Skin(vec3(0.), .5, .5);
+          if (close_ > 0.) dust = skinAt(rockSkin, vWorld + 3., walk, sides, .53);
+          float relief = wall.high * .40 + block.high * .38 + grit.high * .22 + (dust.high - .5) * .30 * close_;
 
           float patches = fbm(vWorld.xz * .20 + 3.), spots = noise(vWorld.xz * 1.3);
           // El pasto entra por las grietas y las repisas, y se rinde donde la pared se para.
@@ -82,8 +86,11 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           lush *= .22 + 1.5 * (sward.high * .5 + tuft.high * .5);
           vec3 color = mix(rock, lush, grass);
 
-          vec3 bump = mix(wall.bump * 1.05 + block.bump * .90 + grit.bump * .55, sward.bump * .95 + tuft.bump * .95, grass);
-          vec3 n = normalize(ground + bump);
+          vec3 bump = mix(wall.bump * 1.1 + block.bump * mix(.95, 1.35, close_) + grit.bump * mix(.6, 1.2, close_) + dust.bump * .9 * close_, sward.bump * .95 + tuft.bump * .95, grass);
+          // En la pared parada el mapa solo cambia hacia los lados y dibujaría rayas de arriba abajo.
+          vec3 base = normalize(mix(ground, face, smoothstep(.62, .25, face.y) * .8));
+          // Con el sol de refilón cada filo se encendería como un hilo: ahí el relieve pesa menos.
+          vec3 n = normalize(base + bump * mix(.42, 1., smoothstep(-.05, .55, dot(base, sun))));
 
           // La nieve que queda en verano: lenguas al fondo de las cárcavas.
           float cold = height * .55 + patches * 7. - gully * 15. + (.5 - relief) * 5.;
@@ -95,14 +102,12 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           color *= mix(.22, 1., smoothstep(.0, .15, above + (block.high - .5) * .10));
 
           float high = smoothstep(.2, .45, sun.y);
-          // El rayo sale del mapa y no de la malla, que lejos es más gruesa y se haría sombra a sí misma.
-          vec3 from = vec3(vWorld.x, WATER + height, vWorld.z) + ground * (.07 + distance_ * .0016);
-          float light = dot(ground, sun) > -.25 ? sunReaches(from, .05 + distance_ * .001) : 0.;
+          float light = texture2D(sunMap, uv).r;
           float open = texture2D(openSky, uv).r, hollow = mix(relief, sward.high * .5 + tuft.high * .5, grass);
           open *= mix(.55, 1., open) * mix(.45, 1.15, smoothstep(.15, .65, hollow));
-          float wrap = .22 * grass, facing = max((dot(n, sun) + wrap) / (1. + wrap), 0.);
+          float wrap = .10 + .12 * grass, facing = max((dot(n, sun) + wrap) / (1. + wrap), 0.);
           // El grano hondo se queda en sombra cuando la luz llega rasante.
-          facing *= smoothstep(-.12, .30, dot(n, sun) + (hollow - .42) * 1.1);
+          facing *= smoothstep(-.12, .30, dot(n, sun) + (hollow - .42) * .8);
           vec3 lit = sunlight * mix(5.4, 8.2, high) * facing * light * day;
           lit += skyBase(normalize(n + vec3(0., .7, 0.))) * mix(2.8, 3.1, high) * open;
           // El agua devuelve el cielo sobre la piedra de la orilla.
