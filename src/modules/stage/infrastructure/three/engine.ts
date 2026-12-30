@@ -41,6 +41,7 @@ export function createThreeEngine(options: ThreeEngineOptions): StageEngine {
   const optics = createOpticalCamera(renderer, options);
   const loader = new THREE.TextureLoader();
   const viewport = { width: 1, height: 1 };
+  let paper = "";
 
   async function loadTexture(url: string): Promise<THREE.Texture> {
     const texture = await loader.loadAsync(url);
@@ -58,11 +59,14 @@ export function createThreeEngine(options: ThreeEngineOptions): StageEngine {
   }
 
   return {
-    resize({ width, height, pixelRatio }) {
+    resize({ width, height, pixelRatio, drawnRatio }) {
       Object.assign(viewport, { width, height });
-      renderer.setPixelRatio(pixelRatio);
-      renderer.setSize(width, height, false);
-      optics.resize(width, height, pixelRatio);
+      if (`${width}x${height}@${pixelRatio}` !== paper) {
+        paper = `${width}x${height}@${pixelRatio}`;
+        renderer.setPixelRatio(pixelRatio);
+        renderer.setSize(width, height, false);
+      }
+      optics.resize(width, height, drawnRatio);
     },
 
     async open(name, sceneOptions) {
@@ -140,6 +144,8 @@ export function createThreeEngine(options: ThreeEngineOptions): StageEngine {
       },
       render(frame) {
         frameCamera(frame);
+        // Lo que solo usa alguna escena vuelve a cero, para que no se le pegue a la siguiente.
+        optics.finish.warmth.value = optics.finish.steady.value = 0;
         view.update(frame);
         optics.finish.fade.value = frame.fade;
         optics.shoot(scene, camera, frame.now, scene.userData["sun"] as Sun | undefined);

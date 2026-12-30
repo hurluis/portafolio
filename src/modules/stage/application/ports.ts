@@ -87,7 +87,10 @@ export interface OpenScene {
 export interface StageSize {
   readonly width: number;
   readonly height: number;
+  /** Nitidez del lienzo. No cambia mientras se usa la página, porque cada cambio es un tirón. */
   readonly pixelRatio: number;
+  /** Nitidez con la que se dibuja, que baja si el equipo no alcanza. La imagen se amplía al lienzo. */
+  readonly drawnRatio: number;
 }
 
 /** El motor que dibuja. Hoy es Three.js; las reglas del escenario no lo saben. */

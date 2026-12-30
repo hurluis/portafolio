@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
-/** Pinta un mapa completo en la tarjeta gráfica, una sola vez. */
-export function bake(
+/** Pinta mapas completos en la tarjeta gráfica. Se guarda el sombreador, para los que se rehacen seguido. */
+export function baker(
   renderer: THREE.WebGLRenderer,
-  target: THREE.WebGLRenderTarget,
   fragmentShader: string,
   uniforms: Record<string, THREE.IUniform> = {},
-): void {
+): { paint(target: THREE.WebGLRenderTarget): void; dispose(): void } {
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: /* glsl */ `
@@ -19,11 +18,29 @@ export function bake(
     blending: THREE.NoBlending,
   });
   const quad = new FullScreenQuad(material);
-  renderer.setRenderTarget(target);
-  quad.render(renderer);
-  renderer.setRenderTarget(null);
-  material.dispose();
-  quad.dispose();
+  return {
+    paint(target) {
+      renderer.setRenderTarget(target);
+      quad.render(renderer);
+      renderer.setRenderTarget(null);
+    },
+    dispose() {
+      material.dispose();
+      quad.dispose();
+    },
+  };
+}
+
+/** Pinta un mapa una sola vez. */
+export function bake(
+  renderer: THREE.WebGLRenderer,
+  target: THREE.WebGLRenderTarget,
+  fragmentShader: string,
+  uniforms: Record<string, THREE.IUniform> = {},
+): void {
+  const once = baker(renderer, fragmentShader, uniforms);
+  once.paint(target);
+  once.dispose();
 }
 
 /**

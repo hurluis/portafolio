@@ -14,7 +14,12 @@ if (!canvas) throw new Error("Falta el lienzo");
 const { innerWidth: width, innerHeight: height } = window;
 const compact = query.has("compact");
 const engine = await loadThreeEngine({ canvas, compact, still: false });
-engine.resize({ width, height, pixelRatio: devicePixelRatio });
+engine.resize({
+  width,
+  height,
+  pixelRatio: devicePixelRatio,
+  drawnRatio: number("ratio", devicePixelRatio),
+});
 
 const scene = await engine.open((query.get("scene") ?? "wall") as SceneName, {
   upright: width / height < 0.85,
@@ -29,7 +34,8 @@ let now = 0;
 const step = () => {
   now += FRAME;
   scene.render({
-    progress: number("p"),
+    // Con `speed` llega a ese punto en movimiento, para ver la imagen como se ve al bajar.
+    progress: number("p") + number("speed") * Math.min(now - number("seconds", 3), 0),
     now,
     elapsed: FRAME,
     pointer,

@@ -130,7 +130,7 @@ export function createStageDirector(deps: {
     const next = `${width}x${height}@${ratio}`;
     if (next === size) return;
     size = next;
-    engine.resize({ width, height, pixelRatio: ratio });
+    engine.resize({ width, height, pixelRatio: maxPixelRatio, drawnRatio: ratio });
     wake(now, WAKE.resize);
   }
 
