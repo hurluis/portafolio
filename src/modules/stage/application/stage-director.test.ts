@@ -11,14 +11,8 @@ const LABELS: SceneLabels = {
   sales: {
     ad: [],
     sponsored: "",
-    product: {
-      name: "",
-      price: "",
-      reasons: [],
-      option: { name: "", values: [] },
-      addToCart: "",
-      buyNow: "",
-    },
+    products: [],
+    catalog: { title: "", active: "", filters: [] },
     buy: "",
     store: "",
     shopifyIcon: "",

@@ -5,7 +5,16 @@ import { progressIn } from "@/shared/kernel/interpolation";
 import type { SalesLabels } from "../../../../application/ports";
 import { canvasTexture } from "../../textures";
 import { currentHour, ordersSoFar } from "./orders-by-hour";
-import { drawBox, drawIcon, HEIGHT, LINES, WIDTH, write } from "./screen-canvas";
+import {
+  drawBox,
+  drawIcon,
+  drawStatus,
+  drawTabs,
+  HEIGHT,
+  LINES,
+  WIDTH,
+  write,
+} from "./screen-canvas";
 
 /** Colores de la gráfica real del panel. */
 const BLUE = "#21a2db";
@@ -52,9 +61,7 @@ export function sellerApp(labels: SalesLabels): SellerApp {
   const mostOrders = Math.max(...ordersPerHour);
 
   function drawHeader(pen: CanvasRenderingContext2D, clock: string): void {
-    write(pen, clock, INSIDE, 56, { size: 32, weight: 600 });
-    drawBox(pen, [WIDTH - INSIDE - 52, 42, 46, 26], 8, { line: "#1a1a1a" });
-    drawBox(pen, [WIDTH - INSIDE - 47, 47, 30, 16], 4, { fill: "#1a1a1a" });
+    drawStatus(pen, clock);
     drawIcon(pen, labels.shopifyIcon, INSIDE + 26, 136, 60, { color: GREEN, filled: true });
     write(pen, labels.store, INSIDE + 76, 139, { size: 42, weight: 650 });
     drawIcon(pen, LINES.bell, WIDTH - INSIDE - 24, 137, 48);
@@ -176,14 +183,6 @@ export function sellerApp(labels: SalesLabels): SellerApp {
       });
   }
 
-  function drawTabs(pen: CanvasRenderingContext2D): void {
-    pen.fillStyle = "#ffffff";
-    pen.fillRect(0, 1424, WIDTH, HEIGHT - 1424);
-    [LINES.home, LINES.orders, LINES.product, LINES.chart].forEach((tab, i) =>
-      drawIcon(pen, tab, 108 + i * 168, 1478, 52, { color: i === 0 ? "#1a1a1a" : "#8a8f94" }),
-    );
-  }
-
   return {
     texture,
     draw(arrived, hour) {
@@ -193,7 +192,7 @@ export function sellerApp(labels: SalesLabels): SellerApp {
       drawHeader(canvas, hours[currentHour(soFar)] ?? "");
       drawOrders(canvas, arrived, soFar, hour);
       drawBusiest(canvas, soFar, hour);
-      drawTabs(canvas);
+      drawTabs(canvas, "home");
       texture.needsUpdate = true;
     },
   };

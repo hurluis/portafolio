@@ -1,18 +1,24 @@
 import type { SceneName, ScenePointer, SceneSignal, CaptionRange } from "../domain/scene";
 import type { SectionBounds } from "../domain/focus";
 
-/** El anuncio, la página, la app de quien vende y los pedidos que cuenta la escena de ventas. */
+/** Los productos de la tienda que la escena de ventas tiene en 3D. */
+export type ProductId = "spray" | "collagen" | "gel" | "serum" | "vitamins" | "mask";
+
+/** El anuncio, los productos, la app de quien vende y los pedidos que cuenta la escena de ventas. */
 export interface SalesLabels {
   /** Frases del anuncio, una después de otra. */
   readonly ad: readonly string[];
   readonly sponsored: string;
-  readonly product: {
+  /** El primero es el del anuncio. */
+  readonly products: readonly {
+    readonly id: ProductId;
     readonly name: string;
     readonly price: string;
-    readonly reasons: readonly string[];
-    readonly option: { readonly name: string; readonly values: readonly string[] };
-    readonly addToCart: string;
-    readonly buyNow: string;
+  }[];
+  readonly catalog: {
+    readonly title: string;
+    readonly active: string;
+    readonly filters: readonly string[];
   };
   readonly buy: string;
   readonly store: string;

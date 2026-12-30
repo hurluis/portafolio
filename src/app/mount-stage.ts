@@ -24,7 +24,7 @@ export interface MountedStage {
 
 export function sceneLabels(language: Language): SceneLabels {
   const t = translatorFor(language);
-  const { screen, ordersPerHour, hours } = sales;
+  const { screen, products, ordersPerHour, hours } = sales;
   const { modules, services, messages, chat } = orderJourney;
   return {
     greetings: wall.greetings[language],
@@ -33,16 +33,11 @@ export function sceneLabels(language: Language): SceneLabels {
     sales: {
       ad: screen.ad[language],
       sponsored: t(screen.sponsored),
-      product: {
-        name: t(screen.product.name),
-        price: screen.product.price,
-        reasons: screen.product.reasons[language],
-        option: {
-          name: t(screen.product.option.name),
-          values: screen.product.option.values[language],
-        },
-        addToCart: t(screen.product.addToCart),
-        buyNow: t(screen.product.buyNow),
+      products: products.map(({ id, name, price }) => ({ id, name: t(name), price })),
+      catalog: {
+        title: t(screen.catalog.title),
+        active: t(screen.catalog.active),
+        filters: screen.catalog.filters[language],
       },
       buy: t(screen.buy),
       store: t(screen.store),

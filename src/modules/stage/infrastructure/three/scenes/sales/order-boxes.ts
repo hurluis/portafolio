@@ -5,14 +5,12 @@ import { clamp, damping, lerp } from "@/shared/kernel/interpolation";
 import type { Random } from "@/shared/kernel/random";
 
 import { canvasTexture, cardboard, labelTexture } from "../../textures";
+import { dropHeight, FALL, fallClock } from "./falling";
 import { drawBox, write } from "./screen-canvas";
 
 const BOX = { width: 0.39, height: 0.2, depth: 0.39 } as const;
 const COLUMN_STEP = 0.46;
 const DROP_HEIGHT = 9;
-/** Segundos que tarda en caer una caja, y hasta que deja de rebotar. */
-const FALL = 0.5;
-const SETTLED = FALL + 0.45;
 /** Segundos que se mueve una pila cuando la tocan. */
 const POKE = 1.1;
 /** Brillo de una pila señalada y de las demás. */
@@ -138,15 +136,10 @@ export function orderBoxes(
   function putBox(box: (typeof boxes)[number], i: number): void {
     const { hour, level, time } = box;
     const falling = clamp(time / FALL);
-    const bounce = Math.max(0, time - FALL);
     const sinceTouch = poked[hour] ?? POKE;
     const shake = sinceTouch < POKE ? Math.exp(-sinceTouch * 4.5) : 0;
     const hop = Math.abs(Math.sin(sinceTouch * 12)) * shake * (level + 0.5) * BOX.height * 0.09;
-    const y =
-      box.y +
-      (1 - falling * falling) * DROP_HEIGHT +
-      Math.abs(Math.sin(bounce * 15)) * Math.exp(-bounce * 9) * 0.09 +
-      hop;
+    const y = box.y + dropHeight(time, DROP_HEIGHT) + hop;
     const twist = Math.sin(sinceTouch * 10) * shake * (level % 2 ? 0.3 : -0.3);
     euler.set(box.tumble * (1 - falling), box.turn + twist, box.tumble * (falling - 1));
     rotation.setFromEuler(euler);
@@ -177,11 +170,7 @@ export function orderBoxes(
       poked.forEach((seconds, i) => (poked[i] = Math.min(POKE, seconds + elapsed)));
       let moved = !calm;
       boxes.forEach((box, i) => {
-        // Al devolverse, la caja sube por donde bajó.
-        const time =
-          i < arrived
-            ? Math.min(SETTLED, box.time + elapsed)
-            : Math.max(0, Math.min(FALL, box.time) - elapsed * 1.4);
+        const time = fallClock(box.time, i < arrived, elapsed);
         if (time === box.time && calm) return;
         box.time = time;
         putBox(box, i);

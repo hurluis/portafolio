@@ -8,21 +8,23 @@ const hoursOfSale = (am: string, pm: string): readonly string[] => [
   ...Array.from({ length: 11 }, (_, i) => `${i + 1} ${pm}`),
 ];
 
-/** La tienda es real. El producto que muestra la escena es un ejemplo. */
+const STORE = "Mercado Fijo";
+
+/** La tienda, los productos, sus precios y sus páginas son los de verdad. */
 export const sales = {
   captions: [
     {
       from: 0,
-      to: 0.19,
-      title: both("También vendo", "I also sell"),
+      to: 0.13,
+      title: STORE,
       text: both(
-        "Desde enero de 2026 tengo mi propia tienda en Shopify. Así se consigue una venta, con un producto de ejemplo.",
-        "Since January 2026 I’ve run my own Shopify store. This is how a sale happens, with a sample product.",
+        "Mi tienda en Shopify, desde enero de 2026. Así llega una venta, de principio a fin.",
+        "My Shopify store, since January 2026. This is how a sale comes in, from start to finish.",
       ),
     },
     {
-      from: 0.2,
-      to: 0.37,
+      from: 0.14,
+      to: 0.27,
       title: both("Un anuncio que detiene el dedo", "An ad that stops the scroll"),
       text: both(
         "Escribo el guion, grabo y edito el video. Luego lo pongo en Meta, TikTok o Google y mido cuál funciona.",
@@ -30,16 +32,25 @@ export const sales = {
       ),
     },
     {
-      from: 0.38,
-      to: 0.62,
+      from: 0.28,
+      to: 0.415,
       title: both("Una página que convence", "A page that convinces"),
       text: both(
-        "El anuncio lleva a una página hecha para ese producto: qué resuelve, cuánto cuesta y un botón claro.",
-        "The ad leads to a page made for that product: what it solves, what it costs and a clear button.",
+        "El anuncio lleva a una página hecha para ese producto: qué resuelve, cuánto cuesta, cómo se usa y un botón claro.",
+        "The ad leads to a page made for that product: what it solves, what it costs, how to use it and a clear button.",
       ),
     },
     {
-      from: 0.64,
+      from: 0.43,
+      to: 0.765,
+      title: both("Cada producto, su propia página", "Every product, its own page"),
+      text: both(
+        "Spray, colágeno, gel, sérum, vitaminas y mascarilla: los publico en Shopify y cada uno lleva su diseño, sus textos y sus colores. Toca uno para abrir su página.",
+        "Spray, collagen, gel, serum, vitamins and face mask: I list them on Shopify and give each one its own design, copy and colors. Tap one to open its page.",
+      ),
+    },
+    {
+      from: 0.785,
       to: 2,
       title: both("171 pedidos en un solo día", "171 orders in a single day"),
       text: both(
@@ -48,28 +59,28 @@ export const sales = {
       ),
     },
   ],
+  /** Precios del catálogo exportado de Shopify. El primero es el del anuncio. */
+  products: [
+    { id: "spray", name: both("Spray depilador", "Hair removal spray"), price: "$ 89.900" },
+    { id: "collagen", name: both("Colágeno en polvo", "Collagen powder"), price: "$ 89.900" },
+    { id: "gel", name: both("Gel para músculos", "Muscle gel"), price: "$ 79.900" },
+    { id: "serum", name: both("Sérum facial", "Face serum"), price: "$ 79.900" },
+    { id: "vitamins", name: both("Vitaminas en gotas", "Vitamin drops"), price: "$ 89.900" },
+    { id: "mask", name: both("Mascarilla de noche", "Night face mask"), price: "$ 69.900" },
+  ],
   screen: {
     ad: both(
-      ["¿Lees de noche?", "Esta luz no despierta a nadie", "Se carga y va contigo"],
-      ["Reading at night?", "This light wakes no one up", "Charge it and take it along"],
+      ["Piel suave sin cuchilla", "Sin dolor, sin cortes", "Pagas al recibir"],
+      ["Smooth skin, no razor", "No pain, no cuts", "Pay on delivery"],
     ),
     sponsored: both("Publicidad", "Sponsored"),
-    product: {
-      name: both("Lámpara Luna", "Luna lamp"),
-      price: "$ 129.900",
-      reasons: both(
-        ["Tres tonos de luz", "Batería recargable", "Pagas al recibir"],
-        ["Three light tones", "Rechargeable battery", "Pay on delivery"],
-      ),
-      option: {
-        name: both("Tono de luz", "Light tone"),
-        values: both(["Cálido", "Neutro", "Frío"], ["Warm", "Neutral", "Cool"]),
-      },
-      addToCart: both("Agregar al carrito", "Add to cart"),
-      buyNow: both("Comprar ahora", "Buy it now"),
-    },
     buy: both("Comprar", "Buy"),
-    store: both("Mi tienda", "My store"),
+    catalog: {
+      title: both("Productos", "Products"),
+      active: both("Activo", "Active"),
+      filters: both(["Todos", "Activos", "Borradores"], ["All", "Active", "Drafts"]),
+    },
+    store: STORE,
     /** Lo que ve quien vende en la app de Shopify. */
     seller: {
       orders: both("Pedidos", "Orders"),

@@ -6,10 +6,8 @@ export const HEIGHT = Math.round((WIDTH * PHONE_SCREEN.height) / PHONE_SCREEN.wi
 
 /** Dibujos de una línea, en una cuadrícula de 24 × 24. */
 export const LINES = {
-  menu: "M4 7h16M4 12h16M4 17h16",
   search: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20",
-  cart: "M3 5h2.2l2.4 10.5h9.8L20 8H6M9 19.4v.1M16.5 19.4v.1",
-  check: "M5 12.5l4.5 4.5L19 7.5",
+  plus: "M12 5v14M5 12h14",
   bell: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.2H4.4zM10 21h4",
   home: "M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.6v-5.6H9.6V20H5a1 1 0 0 1-1-1z",
   orders:
@@ -79,4 +77,28 @@ export function drawBox(
     canvas.lineWidth = 2;
     canvas.stroke();
   }
+}
+
+/** La barra de arriba del teléfono: la hora y la batería. */
+export function drawStatus(
+  canvas: CanvasRenderingContext2D,
+  clock = "9:41",
+  color = "#1a1a1a",
+): void {
+  write(canvas, clock, 56, 56, { size: 32, weight: 600, color });
+  drawBox(canvas, [WIDTH - 108, 42, 46, 26], 8, { line: color });
+  drawBox(canvas, [WIDTH - 103, 47, 30, 16], 4, { fill: color });
+}
+
+const TABS = ["home", "orders", "product", "chart"] as const;
+
+/** Las pestañas de abajo de la app de Shopify. */
+export function drawTabs(canvas: CanvasRenderingContext2D, current: (typeof TABS)[number]): void {
+  canvas.fillStyle = "#ffffff";
+  canvas.fillRect(0, 1424, WIDTH, HEIGHT - 1424);
+  TABS.forEach((tab, i) =>
+    drawIcon(canvas, LINES[tab], 108 + i * 168, 1478, 52, {
+      color: tab === current ? "#1a1a1a" : "#8a8f94",
+    }),
+  );
 }

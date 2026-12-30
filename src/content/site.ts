@@ -60,7 +60,7 @@ export const posters = {
   store: "images/scene-store.jpg",
   footprint: "images/scene-footprint.jpg",
   tests: "images/scene-tests.jpg",
-  sales: both("images/scene-sales-es.jpg", "images/scene-sales-en.jpg"),
+  sales: "images/scene-sales.jpg",
   systems: both("images/scene-systems-es.jpg", "images/scene-systems-en.jpg"),
 } as const;
 
@@ -104,7 +104,7 @@ export const doors: DoorsContent = {
     {
       title: both("Lo vendo", "I sell it"),
       text: both("Shopify, pauta en redes y videos.", "Shopify, social media ads and videos."),
-      image: both("images/door-sell-es.jpg", "images/door-sell-en.jpg"),
+      image: "images/door-sell.jpg",
       anchor: "ventas",
     },
   ],

@@ -130,7 +130,7 @@ const salesSection = (t: Translator): Markup =>
     {
       scene: "sales",
       id: "ventas",
-      screens: 3.6,
+      screens: 5.6,
       align: "middle",
       poster: { src: t(posters.sales), alt: "" },
     },
