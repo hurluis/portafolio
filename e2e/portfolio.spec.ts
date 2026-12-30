@@ -85,6 +85,8 @@ test("el encabezado dice en qué sección se va", async ({ page, isMobile }) => 
   for (const [section, name] of [
     [".checks", "Testing"],
     ["#ventas", "Commerce"],
+    ["#landingforge", "Work"],
+    ['[data-scene="footprint"]', "Work"],
     ["#planos", "Architecture"],
   ] as const) {
     await page.locator(section).evaluate((element) => element.scrollIntoView());
@@ -94,13 +96,18 @@ test("el encabezado dice en qué sección se va", async ({ page, isMobile }) => 
   }
 });
 
-test("filtra los proyectos por tipo", async ({ page }) => {
+test("muestra ocho proyectos, y los filtros buscan también en los plegados", async ({ page }) => {
   await page.goto("/#proyectos");
   const visible = page.locator(".project:visible");
-  const total = await visible.count();
-  await page.locator("[data-filters]").getByRole("button", { name: "Mobile" }).click();
-  expect(await visible.count()).toBeLessThan(total);
-  await expect(visible.first()).toHaveAttribute("data-kinds", /mobile/);
+  const filters = page.locator("[data-filters]");
+  await expect(visible).toHaveCount(8);
+  await filters.getByRole("button", { name: "Design" }).click();
+  await expect(page.locator("#proyecto-centro-medico")).toBeVisible();
+  await expect(visible.first()).toHaveAttribute("data-kinds", /design/);
+  await filters.getByRole("button", { name: "All" }).click();
+  await expect(visible).toHaveCount(8);
+  await page.locator(".more > summary").click();
+  expect(await visible.count()).toBeGreaterThan(8);
 });
 
 test("el viaje del pedido lleva al plano, que se abre dentro de su proyecto", async ({ page }) => {

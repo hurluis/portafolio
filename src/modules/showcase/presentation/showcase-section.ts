@@ -29,7 +29,7 @@ export function showcaseSection(
   t: Translator,
 ): Markup {
   const { width, height, poster } = content;
-  return html`<section class="solid showcase" id="landingforge">
+  return html`<section class="solid showcase" id="landingforge" data-chapter="trabajo">
     <div class="wide">
       <h2>${t(content.title)}</h2>
       <p class="lead">${t(content.lead)}</p>

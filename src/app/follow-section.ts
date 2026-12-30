@@ -9,12 +9,12 @@ export function followSection(header: HTMLElement, main: HTMLElement, signal: Ab
   const here = find("[data-here]", header);
   const names = new Map(links.map(({ hash, textContent }) => [hash.slice(1), textContent]));
 
-  // Una sección sin entrada en el menú hace parte de la última que sí la tiene.
+  // Una sección sin entrada en el menú hace parte de la última que sí la tiene, si no dice otra.
   const chapters = new Map<Element, string>();
   let chapter = "";
   for (const section of main.children) {
     const listed = [section, ...findAll("[id]", section)].find(({ id }) => names.has(id));
-    chapter = listed?.id ?? chapter;
+    chapter = section.getAttribute("data-chapter") ?? listed?.id ?? chapter;
     chapters.set(section, chapter);
   }
 

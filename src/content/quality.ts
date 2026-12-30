@@ -288,8 +288,8 @@ export const testRun = {
       to: 0.46,
       title: both("Las rápidas van primero", "Fast ones go first"),
       text: both(
-        "388 revisan la interfaz pieza por pieza, en medio segundo. Otras 79 abren la página y la usan como una persona.",
-        "388 check the interface piece by piece, in half a second. Another 79 open the page and use it like a person.",
+        "388 revisan la interfaz pieza por pieza, en medio segundo. Otras 79 corren en el navegador: pantallas, API, seguridad y accesibilidad.",
+        "388 check the interface piece by piece, in half a second. Another 79 run in the browser: screens, API, security and accessibility.",
       ),
     },
     {
@@ -341,7 +341,7 @@ export const quality: ChecksContent = {
       ),
       marks: [[21.2, 1.2, 43.2, 6.2]],
       cases: [
-        both("Busca «Tacos» y solo salen tacos", "Search “Tacos” and only tacos come up"),
+        both("Una búsqueda trae solo lo que corresponde", "A search returns only what matches"),
         both("Busca algo que no existe y lo dice", "Search for nothing real and it says so"),
         both("Un diagrama y todos sus caminos", "One diagram, and every path through it"),
       ],

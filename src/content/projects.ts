@@ -183,24 +183,6 @@ export const projects: readonly Project[] = [
     links: [github("andresmendoza59/veterinaria-flutter")],
   },
   {
-    id: "mi-boleta",
-    name: "Mi Boleta",
-    status: "open-source",
-    kinds: ["web"],
-    date: both("may 2026", "May 2026"),
-    summary: both(
-      "Gestor de boletas de rifas y sorteos, con búsqueda y panel de próximos sorteos.",
-      "Raffle ticket manager with search and a dashboard of upcoming draws.",
-    ),
-    role: both(
-      "Toda la interfaz, organizada por capas sobre una API REST.",
-      "The whole front end, organized in layers on top of a REST API.",
-    ),
-    team: "solo",
-    technologies: ["nextjs", "react", "typescript", "vitest", "clean-architecture"],
-    links: [github("hurluis/mi-boleta-web")],
-  },
-  {
     id: "reservas",
     name: both("Reservas de alojamiento", "Accommodation bookings"),
     status: "open-source",
@@ -217,6 +199,24 @@ export const projects: readonly Project[] = [
     team: [TEAMMATES.juliana, TEAMMATES.eritz],
     technologies: ["python", "fastapi", "docker", "kubernetes", "prometheus", "grafana"],
     links: [github("JULILYHERRERA/AIRBNB_GESTION")],
+  },
+  {
+    id: "mi-boleta",
+    name: "Mi Boleta",
+    status: "open-source",
+    kinds: ["web"],
+    date: both("may 2026", "May 2026"),
+    summary: both(
+      "Gestor de boletas de rifas y sorteos, con búsqueda y panel de próximos sorteos.",
+      "Raffle ticket manager with search and a dashboard of upcoming draws.",
+    ),
+    role: both(
+      "Toda la interfaz, organizada por capas sobre una API REST.",
+      "The whole front end, organized in layers on top of a REST API.",
+    ),
+    team: "solo",
+    technologies: ["nextjs", "react", "typescript", "vitest", "clean-architecture"],
+    links: [github("hurluis/mi-boleta-web")],
   },
   {
     id: "portafolio",
@@ -466,6 +466,7 @@ export const projectsContent: ProjectsContent = {
     { kind: "data", label: both("Datos", "Data") },
     { kind: "design", label: both("Diseño y requisitos", "Design and requirements") },
   ],
+  more: both("más, entre prácticas y diseños", "more, from coursework to designs"),
   role: both("Mi parte", "My part"),
   team: both("Equipo", "Team"),
   solo: both("Individual", "Solo"),

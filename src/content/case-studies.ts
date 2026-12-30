@@ -101,7 +101,7 @@ export const footprintCase = {
   captions: [
     {
       from: 0,
-      to: 0.085,
+      to: 0.2,
       title: both("No toda huella hace daño", "Not every footprint does harm"),
       text: both(
         "Baja y camina. Donde pisas, crece.",
@@ -109,21 +109,12 @@ export const footprintCase = {
       ),
     },
     {
-      from: 0.095,
-      to: 0.21,
+      from: 0.22,
+      to: 0.54,
       title: "Huella Verde SAS",
       text: both(
-        "Una empresa de servicios sociales y ambientales que necesitaba explicar lo que hace.",
-        "A social and environmental services company that needed to explain what it does.",
-      ),
-    },
-    {
-      from: 0.225,
-      to: 0.52,
-      title: both("Le hice su página", "I built their website"),
-      text: both(
-        "Con dominio propio y preparada para que Google la entienda.",
-        "With its own domain, and set up so Google understands it.",
+        "Una empresa de servicios sociales y ambientales. Le hice su página para explicar lo que hace, con dominio propio.",
+        "A social and environmental services company. I built the website that explains what it does, on its own domain.",
       ),
     },
     {
@@ -183,42 +174,11 @@ export const footprintCase = {
   } satisfies CaseStudy,
 } as const;
 
-export const luckyFragance: CaseStudy = {
-  heading: {
-    title: "Lucky Fragance",
-    lead: both(
-      "Prototipo de una tienda de perfumes. La interfaz está completa. Falta la parte de atrás, así que no recibe pedidos.",
-      "Prototype of a perfume store. The interface is complete. The back end isn’t built, so it takes no orders.",
-    ),
-  },
-  clip: {
-    video: "video/lucky-fragance.mp4",
-    poster: "images/lucky-fragance-poster.jpg",
-    width: 1120,
-    height: 700,
-    description: both("Recorrido por el prototipo", "A walk through the prototype"),
-  },
-  points: [
-    {
-      title: both("Una entrada que se recorre", "An entrance you scroll through"),
-      text: both(
-        "Los frascos aparecen uno a uno mientras bajas, y cada perfume cambia la luz de la página.",
-        "Bottles appear one by one as you scroll, and each perfume changes the light on the page.",
-      ),
-    },
-    {
-      title: both("El catálogo entero", "The full catalog"),
-      text: both(
-        "Ofertas, categorías, buscador y carrito, en computador y en celular.",
-        "Deals, categories, search and cart, on desktop and on mobile.",
-      ),
-    },
-    {
-      title: both("Una propuesta", "A proposal"),
-      text: both(
-        "Es un diseño para mostrar, no la tienda oficial de la marca.",
-        "It’s a design to show, not the brand’s official store.",
-      ),
-    },
-  ],
+/** Se ve dentro de su proyecto. */
+export const luckyFragance: CaseStudy["clip"] = {
+  video: "video/lucky-fragance.mp4",
+  poster: "images/lucky-fragance-poster.jpg",
+  width: 1120,
+  height: 700,
+  description: both("Recorrido por el prototipo", "A walk through the prototype"),
 };

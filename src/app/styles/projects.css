@@ -39,7 +39,8 @@
   border-top: 1px solid var(--line);
   scroll-margin-top: calc(var(--bar) + 1rem);
 }
-.project:last-child {
+.project:last-child,
+.more {
   border-bottom: 1px solid var(--line);
 }
 .project summary {
@@ -86,13 +87,13 @@
     linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
   transition: rotate 0.28s var(--ease-out);
 }
-[open] .project__mark {
+[open] > summary > .project__mark {
   rotate: 135deg;
 }
 .project .status {
   transition: rotate 0.5s var(--ease-out);
 }
-[open] .status {
+[open] > summary > .status {
   rotate: 1 1 0 180deg;
 }
 .project__body {
@@ -105,8 +106,30 @@
 .project__body .tags {
   margin-top: 1.3rem;
 }
-.project__body .row {
+.project__body :is(.row, figure) {
   margin-top: 1.4rem;
+}
+/* Los demás, a un toque. */
+.more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.3rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  list-style: none;
+  cursor: pointer;
+}
+.more > summary[hidden] {
+  display: none;
+}
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+.more > summary > .project__mark {
+  flex: none;
+  margin-top: 0;
 }
 .project::details-content {
   overflow: clip;

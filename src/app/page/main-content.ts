@@ -27,7 +27,8 @@ import { showcaseSection } from "@/modules/showcase";
 import { caption, captionList, fixedPanel, sceneSection } from "@/modules/stage";
 import { blueprintDetails, drawingsSection } from "@/modules/systems";
 import { translatorFor, type Language, type Translator } from "@/shared/kernel/language";
-import { buttonLink } from "@/shared/ui/elements";
+import { clipFigure } from "@/shared/ui/clip";
+import { buttonLink, icon } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 const links = channels(contact, site.labels.email);
@@ -52,16 +53,24 @@ function heroSection(t: Translator): Markup {
               <a
                 class="button button--primary"
                 href="#contacto"
-                data-inquiry="business"
-                data-wall="${t(wall.answers.business)}"
-                >${t(hero.business)}</a
+                data-inquiry="team"
+                data-wall="${t(wall.answers.team)}"
+                >${t(hero.team)}</a
+              >
+              <a
+                class="button"
+                href="${t(resume.file)}"
+                target="_blank"
+                rel="noopener"
+                data-wall="${t(wall.answers.resume)}"
+                >${icon("file")}${t(hero.resume)}</a
               >
               <a
                 class="button"
                 href="#contacto"
-                data-inquiry="team"
-                data-wall="${t(wall.answers.team)}"
-                >${t(hero.team)}</a
+                data-inquiry="business"
+                data-wall="${t(wall.answers.business)}"
+                >${t(hero.business)}</a
               >
             </div>
           </div>
@@ -87,7 +96,7 @@ const profileSection = (t: Translator): Markup =>
     {
       scene: "portrait",
       id: "perfil",
-      screens: 3.2,
+      screens: 2.3,
       align: "middle",
       poster: { src: "images/portrait.jpg", alt: t(site.portraitAlt) },
     },
@@ -121,7 +130,7 @@ const storeSection = (t: Translator): Markup =>
 
 const footprintSection = (t: Translator): Markup =>
   html`${sceneSection(
-    { scene: "footprint", screens: 6.2, poster: { src: t(posters.footprint), alt: "" } },
+    { scene: "footprint", screens: 3.2, poster: { src: t(posters.footprint), alt: "" } },
     captionList(footprintCase.captions, t),
   )}${caseStudySection(footprintCase.study, "stacked", site.labels, t)}`;
 
@@ -178,6 +187,7 @@ const workSection = (t: Translator): Markup =>
         ...(projectId === medicalCenter.projectId
           ? [html`<p><a href="#planos">${t(medicalCenter.see)}</a></p>`]
           : []),
+        ...(projectId === "lucky-fragance" ? [clipFigure(luckyFragance, site.labels, t)] : []),
       ],
     },
     t,
@@ -204,10 +214,10 @@ const closingSection = (t: Translator): Markup =>
 export function renderMain(language: Language): Markup {
   const t = translatorFor(language);
   const { labels } = site;
-  return html`${heroSection(t)} ${profileSection(t)} ${doorsSection(doors, t)}
+  return html`${heroSection(t)} ${profileSection(t)} ${doorsSection(doors, t)} ${storeSection(t)}
+  ${qualitySection(t)} ${salesSection(t)} ${showcaseSection(landingforge, labels, t)}
+  ${footprintSection(t)}
   ${skillsSection({ areas: technologyAreas, projects, certificates, content: skills }, t)}
-  ${storeSection(t)} ${footprintSection(t)} ${showcaseSection(landingforge, labels, t)}
-  ${caseStudySection(luckyFragance, "beside", labels, t)} ${qualitySection(t)} ${salesSection(t)}
   ${architectureSection(t)} ${workSection(t)}
   ${educationSection({ courses, certificates, projects, content: education, resume }, t)}
   ${contactSection(contact, contactContent, t)} ${closingSection(t)}`;

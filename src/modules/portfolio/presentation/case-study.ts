@@ -4,8 +4,6 @@ import { buttonLink, pointList, type Point } from "@/shared/ui/elements";
 import { html, type Markup } from "@/shared/ui/html";
 
 export interface CaseStudy {
-  /** Solo cuando no viene de una escena que ya lo presentó. */
-  readonly heading?: { readonly title: Text; readonly lead: Text };
   readonly clip: Clip;
   readonly points: readonly Point[];
   readonly site?: string;
@@ -44,14 +42,5 @@ export function caseStudySection(
           <div class="points">${points}</div>
           ${clip} ${links(study, labels, t)}
         </div>`;
-  return html`<section class="solid">
-    ${
-      study.heading &&
-      html`<div class="wide case__heading">
-        <h2>${t(study.heading.title)}</h2>
-        <p class="lead">${t(study.heading.lead)}</p>
-      </div>`
-    }
-    ${body}
-  </section>`;
+  return html`<section class="solid">${body}</section>`;
 }

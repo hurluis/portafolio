@@ -16,10 +16,10 @@ export const site = {
   ),
   menu: [
     { anchor: "perfil", label: both("Perfil", "Profile") },
-    { anchor: "tecnologias", label: both("Habilidades", "Skills") },
     { anchor: "trabajo", label: both("Trabajo", "Work") },
     { anchor: "pruebas", label: both("Pruebas", "Testing") },
     { anchor: "ventas", label: both("Ventas", "Commerce") },
+    { anchor: "tecnologias", label: both("Habilidades", "Skills") },
     { anchor: "arquitectura", label: both("Arquitectura", "Architecture") },
     { anchor: "proyectos", label: both("Proyectos", "Projects") },
     { anchor: "hoja-de-vida", label: both("Hoja de vida", "Résumé") },
@@ -50,6 +50,7 @@ export const wall = {
   answers: {
     business: both("TU PÁGINA", "YOUR SITE"),
     team: both("HABLEMOS", "LET'S TALK"),
+    resume: both("MI CV", "MY CV"),
     email: both("ESCRÍBEME", "WRITE ME"),
   },
 } as const;
@@ -66,11 +67,12 @@ export const posters = {
 
 export const hero = {
   lead: both(
-    "Desarrollo páginas y aplicaciones web completas, y automatizo las pruebas que las cuidan.",
-    "I build complete websites and web apps, and I automate the tests that look after them.",
+    "Desarrollo full stack y automatización de pruebas (QA). Estudio Ingeniería de Sistemas y busco un equipo para trabajar en remoto.",
+    "Full-stack development and QA automation. I study Systems Engineering and I’m looking for a team to work with remotely.",
   ),
   business: both("Quiero una página", "I need a website"),
   team: both("Quiero contratarte", "I want to hire you"),
+  resume: both("Hoja de vida", "Résumé"),
   discs: {
     title: both("1.400 discos", "1,400 discs"),
     text: both(

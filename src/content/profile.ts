@@ -9,11 +9,8 @@ export const profile: ProfileContent = {
   ),
   facts: [
     {
-      label: both("Qué hago", "What I do"),
-      value: both(
-        "Desarrollo full stack y automatización de pruebas (QA)",
-        "Full-stack development and QA automation",
-      ),
+      label: both("Con qué", "Main tools"),
+      value: "TypeScript, React, Next.js, Python, PostgreSQL, Docker, Playwright, Cypress",
     },
     {
       label: both("Qué busco", "What I’m looking for"),

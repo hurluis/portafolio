@@ -17,6 +17,8 @@ export interface ProjectsContent {
   readonly lead: Text;
   readonly statuses: Readonly<Record<ProjectStatus, Text>>;
   readonly filters: readonly { readonly kind: ProjectKind | "all"; readonly label: Text }[];
+  /** Va después de cuántos quedan plegados. */
+  readonly more: Text;
   readonly role: Text;
   readonly team: Text;
   readonly solo: Text;
@@ -27,6 +29,9 @@ export interface ProjectLabels {
   readonly viewCode: Text;
   readonly viewDiagram: Text;
 }
+
+/** Los que se ven sin pedirlos. Los demás quedan plegados debajo. */
+const IN_SIGHT = 8;
 
 const statusDisc = (status: ProjectStatus): Markup =>
   html`<i class="status status--${status}" aria-hidden="true"></i>`;
@@ -141,7 +146,16 @@ export function projectsSection(
             (status) => html`<li>${statusDisc(status)}${t(content.statuses[status])}</li>`,
           )}
         </ul>
-        <div>${projects.map(row)}</div>
+        <div>
+          ${projects.slice(0, IN_SIGHT).map(row)}
+          <details class="more">
+            <summary>
+              ${projects.length - IN_SIGHT} ${t(content.more)}
+              <i class="project__mark" aria-hidden="true"></i>
+            </summary>
+            ${projects.slice(IN_SIGHT).map(row)}
+          </details>
+        </div>
       </div>
     </div>
   </section>`;
@@ -151,6 +165,7 @@ export function projectsSection(
 export function mountProjects(root: ParentNode, signal: AbortSignal): void {
   const section = find("#proyectos", root);
   const rows = findAll<HTMLDetailsElement>(".project", section);
+  const more = find<HTMLDetailsElement>(".more", section);
   const buttons = findAll("[data-kind]", section);
 
   function filter(kind: string): void {
@@ -160,15 +175,25 @@ export function mountProjects(root: ParentNode, signal: AbortSignal): void {
     rows.forEach((row) => {
       row.hidden = kind !== "all" && !row.dataset["kinds"]?.split(" ").includes(kind);
     });
+    // Un filtro busca en todos, también en los plegados.
+    more.open = kind !== "all";
+    find("summary", more).hidden = kind !== "all";
   }
 
   function openFrom(hash: string): void {
-    const target = findAll("details[id]", section).find(({ id }) => hash === `#${id}`);
+    const target: HTMLDetailsElement | undefined = findAll<HTMLDetailsElement>(
+      "details[id]",
+      section,
+    ).find(({ id }) => hash === `#${id}`);
     if (!target) return;
     const row = target.closest<HTMLElement>(".project");
     if (row?.hidden) filter("all");
-    row?.toggleAttribute("open", true);
-    target.toggleAttribute("open", true);
+    for (
+      let fold: HTMLDetailsElement | null = target;
+      fold;
+      fold = fold.parentElement?.closest("details") ?? null
+    )
+      fold.open = true;
     target.scrollIntoView({ block: "start" });
   }
 
