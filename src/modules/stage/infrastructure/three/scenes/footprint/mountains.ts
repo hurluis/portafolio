@@ -6,23 +6,51 @@ import { fieldMaterial, type FieldUniforms } from "./field";
 import { FJORD_GLSL, SECTOR, SUN_MAP_GLSL, WATER_LEVEL } from "./fjord";
 import { SKIN_GLSL } from "./surfaces";
 
-/** Abanico de terreno frente a la cámara. Va de cerca a lejos, para que lo tapado no se pinte. */
-function fan(columns: number, rows: number): THREE.BufferGeometry {
-  const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
-  const position = geometry.getAttribute("position");
-  for (let i = 0; i < position.count; i++) {
-    const turn = SECTOR.to - (position.getX(i) + 0.5) * (SECTOR.to - SECTOR.from);
-    const away = SECTOR.far * (SECTOR.near / SECTOR.far) ** (position.getY(i) + 0.5);
-    position.setXYZ(i, Math.sin(turn) * away, 0, -Math.cos(turn) * away);
-  }
-  return geometry;
+/** Pedazos en que se parte el terreno, a lo ancho y a lo hondo. */
+const PIECES = { across: 8, deep: 4 } as const;
+/** Alturas entre las que cabe todo el relieve: sirven para saber si un pedazo se alcanza a ver. */
+const SPAN = { middle: 17, half: 25 } as const;
+
+/**
+ * Abanico de terreno frente a la cámara, en pedazos: el que queda fuera de cuadro ni se calcula, y los
+ * demás se pintan de cerca a lejos, para no gastar en lo tapado.
+ */
+function fan(columns: number, rows: number): THREE.BufferGeometry[] {
+  const [wide, deep] = [columns / PIECES.across, rows / PIECES.deep];
+  return Array.from({ length: PIECES.across * PIECES.deep }, (_, piece) => {
+    const [left, front] = [
+      (piece % PIECES.across) * wide,
+      Math.floor(piece / PIECES.across) * deep,
+    ];
+    const geometry = new THREE.PlaneGeometry(1, 1, wide, deep);
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const across = (left + (i % (wide + 1))) / columns;
+      const along = (front + Math.floor(i / (wide + 1))) / rows;
+      const turn = SECTOR.to - across * (SECTOR.to - SECTOR.from);
+      const away = SECTOR.near * (SECTOR.far / SECTOR.near) ** along;
+      position.setXYZ(i, Math.sin(turn) * away, 0, -Math.cos(turn) * away);
+    }
+    // La altura la pone el sombreador: aquí se deja el espacio.
+    geometry.computeBoundingSphere();
+    const room = geometry.boundingSphere as THREE.Sphere;
+    room.center.y = SPAN.middle;
+    room.radius = Math.hypot(room.radius, SPAN.half);
+    return geometry;
+  });
 }
 
-/** Roca, pasto y nieve: cada uno donde la pendiente, la altura y las grietas lo dejan estar. */
-export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh {
-  const mesh = new THREE.Mesh(
-    compact ? fan(420, 240) : fan(900, 520),
-    fieldMaterial(uniforms, {
+/**
+ * Roca, pasto y nieve: cada uno donde la pendiente, la altura y las grietas lo dejan estar. Las que se ven
+ * en el agua (`mirrored`) van con menos malla y sin el grano fino, que las olas borran.
+ */
+export function mountains(
+  uniforms: FieldUniforms,
+  { compact, mirrored = false }: { compact: boolean; mirrored?: boolean },
+): THREE.Group {
+  const material = fieldMaterial(
+    uniforms,
+    {
       vertexShader: /* glsl */ `
         varying vec3 vWorld;
         ${FJORD_GLSL}
@@ -58,8 +86,10 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           vec3 sides = sidesOf(normalize(ground * .35 + face));
           float upright_ = min(ground.y, face.y + .12);
           Skin wall = skinAt(rockSkin, vWorld, walk, sides, 29.), block = skinAt(rockSkin, vWorld + 5., walk, sides, 7.3);
-          Skin grit = skinAt(rockSkin, vWorld + 11., walk, sides, 1.9);
-          Skin sward = skinAt(turfSkin, vWorld, walk, sides, 6.), tuft = Skin(vec3(0.), .5, .5);
+          Skin sward = skinAt(turfSkin, vWorld, walk, sides, 6.), tuft = Skin(vec3(0.), .5, .5), grit = tuft;
+          #if !MIRRORED
+            grit = skinAt(rockSkin, vWorld + 11., walk, sides, 1.9);
+          #endif
           // De cerca aparece el grano fino, el que se alcanza a tocar.
           float close_ = smoothstep(${compact ? "9., 4." : "24., 9."}, distance_);
           Skin dust = Skin(vec3(0.), .5, .5);
@@ -73,7 +103,7 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           grows += (sward.high - .5) * .22 - smoothstep(.55, .12, above + distance_ * .0022) * .9;
           grows -= smoothstep(.50, .72, noise(vWorld.xz * .34 + 30.) * .7 + spots * .3) * .42 * smoothstep(18., 8., height);
           float grass = smoothstep(-.05, .07, grows);
-          if (grass > 0.) tuft = skinAt(turfSkin, vWorld + 7., walk, sides, 1.5);
+          if (grass > 0. && MIRRORED == 0) tuft = skinAt(turfSkin, vWorld + 7., walk, sides, 1.5);
 
           vec3 rock = mix(vec3(.052, .047, .046), vec3(.205, .180, .158), smoothstep(.25, .85, wall.tint * .55 + block.tint * .45));
           rock *= .34 + 1.32 * relief;
@@ -123,8 +153,12 @@ export function mountains(uniforms: FieldUniforms, compact: boolean): THREE.Mesh
           float mist = exp(-max(low, 0.) * .55) * mix(.72, .22, high) * smoothstep(75., 150., distance_);
           gl_FragColor = vec4(fjordAir(color, vWorld, mist), 1.);
         }`,
-    }),
+    },
+    { defines: { MIRRORED: mirrored ? 1 : 0 } },
   );
-  mesh.frustumCulled = false;
-  return mesh;
+  const [columns, rows] = compact ? [416, 240] : [896, 520];
+  const less = mirrored ? 2 : 1;
+  const group = new THREE.Group();
+  group.add(...fan(columns / less, rows / less).map((piece) => new THREE.Mesh(piece, material)));
+  return group;
 }

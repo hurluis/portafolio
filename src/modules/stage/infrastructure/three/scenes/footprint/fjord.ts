@@ -49,11 +49,16 @@ const PEAKS: readonly (readonly [x: number, z: number, height: number, reach: nu
 export const HAMLETS = [
   { x: -4.5, z: -55, spread: 5.4, cabins: 20 },
   { x: 1.5, z: -50.5, spread: 5, cabins: 13 },
-  { x: -22, z: -61.6, spread: 2.8, cabins: 6 },
+  { x: -28.4, z: -61.9, spread: 2.8, cabins: 6 },
 ] as const;
-export const BRIDGE = { from: [-19.4, -61.4], to: [-8.8, -56.6] } as const;
+/** De la meseta de roca al pueblo: cada extremo va a la altura del terreno donde se apoya. */
+export const BRIDGE = {
+  from: [-26.1, -62.3],
+  to: [-6.2, -56.5],
+  heights: [2.56, 2.04],
+} as const;
 /** En qué parte del puente va cada pata. */
-export const BRIDGE_PILLARS = [0.32, 0.68] as const;
+export const BRIDGE_PILLARS = [0.25, 0.5, 0.75] as const;
 
 const float = (value: number): string => value.toFixed(3);
 const SECTOR_GLSL = /* glsl */ `

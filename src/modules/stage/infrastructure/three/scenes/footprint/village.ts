@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
+import { lerp } from "@/shared/kernel/interpolation";
 import type { Random } from "@/shared/kernel/random";
 
 import { NOISE_GLSL } from "../../noise.glsl";
@@ -17,11 +18,12 @@ import {
 } from "./fjord";
 
 const colors = (...list: string[]): THREE.Color[] => list.map((color) => new THREE.Color(color));
+const RED = new THREE.Color("#6b1a12");
 /** Rojo de óxido, blanco y ocre: los colores de las cabañas de pescadores. */
 const PAINTS = colors("#8a1c12", "#8a1c12", "#7a1a12", "#d8d4c8", "#cfcabd", "#b98527");
 /** Pizarra, zinc y el techo de pasto de las casas viejas. */
 const ROOFS = colors("#26282c", "#26282c", "#3a3d40", "#4b2a22", "#3d4a1c");
-const CONCRETE = new THREE.Color("#a09d95");
+const CONCRETE = new THREE.Color("#85817a");
 const STONE = new THREE.Color("#5d5750");
 const TRIM = new THREE.Color("#d9d6cc");
 
@@ -145,7 +147,9 @@ function cabin(random: Random, root: readonly [number, number]): THREE.BufferGeo
     deep: 0.46 + random() * 0.12,
     tall: random() < 0.4 ? 0.46 : 0.27,
   };
-  const finish = { paint: pick(PAINTS, random), roof: pick(ROOFS, random), root };
+  // En la otra orilla el sol pega de frente: las blancas se quemarían, así que todas van de rojo.
+  const paint = pick(PAINTS, random);
+  const finish = { paint: root[0] < -20 ? RED : paint, roof: pick(ROOFS, random), root };
   const parts = house(main, finish);
   if (random() < 0.45) {
     const wing = { long: main.deep * 0.9, deep: 0.34, tall: 0.23 };
@@ -158,12 +162,13 @@ function cabin(random: Random, root: readonly [number, number]): THREE.BufferGeo
   return parts.map((part) => part.applyMatrix4(turn));
 }
 
-/** El puente que une el pueblo con el islote: un arco largo, con barandas, sobre dos pilares. */
+/** El puente que une el pueblo con la otra orilla: un arco largo, con barandas, de roca a roca. */
 function bridge(): THREE.BufferGeometry[] {
-  const from = new THREE.Vector3(BRIDGE.from[0], 0.78, BRIDGE.from[1]);
-  const to = new THREE.Vector3(BRIDGE.to[0], 0.78, BRIDGE.to[1]);
+  const from = new THREE.Vector3(BRIDGE.from[0], 0, BRIDGE.from[1]);
+  const to = new THREE.Vector3(BRIDGE.to[0], 0, BRIDGE.to[1]);
   const length = from.distanceTo(to);
-  const arch = (k: number): number => Math.sin(k * Math.PI) * 0.85;
+  const arch = (k: number): number =>
+    lerp(BRIDGE.heights[0], BRIDGE.heights[1], k) + Math.sin(k * Math.PI) * 0.95;
   const curved = (geometry: THREE.BufferGeometry): THREE.BufferGeometry => {
     const position = geometry.getAttribute("position");
     for (let i = 0; i < position.count; i++)
@@ -171,16 +176,20 @@ function bridge(): THREE.BufferGeometry[] {
     return geometry;
   };
   const beam = (tall: number, deep: number, y: number, z: number) =>
-    curved(new THREE.BoxGeometry(length, tall, deep, 40, 1, 1).translate(0, y, z));
-  const posts = Array.from({ length: 41 }, (_, i) => (i / 40 - 0.5) * length).flatMap((x) =>
+    curved(new THREE.BoxGeometry(length, tall, deep, 72, 1, 1).translate(0, y, z));
+  const posts = Array.from({ length: 73 }, (_, i) => (i / 72 - 0.5) * length).flatMap((x) =>
     [-0.15, 0.15].map((z) =>
       curved(new THREE.BoxGeometry(0.012, 0.09, 0.012).translate(x, 0.09, z)),
     ),
   );
   const pillars = BRIDGE_PILLARS.flatMap((k) => [
-    new THREE.BoxGeometry(0.12, 3, 0.22).translate((k - 0.5) * length, arch(k) - 1.5, 0),
-    new THREE.BoxGeometry(0.34, 0.7, 0.42).translate((k - 0.5) * length, -1, 0),
+    new THREE.BoxGeometry(0.15, 4, 0.24).translate((k - 0.5) * length, arch(k) - 2, 0),
+    new THREE.BoxGeometry(0.4, 0.7, 0.5).translate((k - 0.5) * length, -0.22, 0),
   ]);
+  // Los estribos: donde el puente deja de volar y se apoya en la roca.
+  const landings = [0, 1].map((k) =>
+    new THREE.BoxGeometry(1.1, 1.6, 0.4).translate((k - 0.5) * length, arch(k) - 0.8, 0),
+  );
   const place = new THREE.Matrix4()
     .makeRotationY(-Math.atan2(to.z - from.z, to.x - from.x))
     .setPosition(from.clone().lerp(to, 0.5));
@@ -191,6 +200,7 @@ function bridge(): THREE.BufferGeometry[] {
     beam(0.014, 0.016, 0.135, 0.15),
     ...posts,
     ...pillars,
+    ...landings,
   ].map((part) => finished(part.applyMatrix4(place), { paint: CONCRETE, part: PART.plain }));
 }
 
@@ -211,12 +221,17 @@ function streets(random: Random): (readonly [number, number])[] {
   return roots;
 }
 
+const TIP = [-8.8, -56.6] as const;
+/** La otra orilla también tiene casas, pero ninguna en la salida del puente. */
+const onBridge = ([x, z]: readonly [number, number]): boolean =>
+  Math.hypot(x - BRIDGE.from[0], z - BRIDGE.from[1]) < 1.3;
+
 /** El pueblo de pescadores, con las ventanas encendidas hasta que aclara. */
 export function village(uniforms: FieldUniforms, random: Random, compact: boolean): THREE.Mesh {
   const cabins = streets(random).flatMap((root) => {
     const parts = cabin(random, root);
-    // La punta donde arranca el puente cae al agua: ahí una casa quedaría en zancos.
-    return Math.hypot(root[0] - BRIDGE.to[0], root[1] - BRIDGE.to[1]) < 3.6 ? [] : parts;
+    // La punta por donde entra el puente cae al agua: ahí una casa quedaría en zancos.
+    return Math.hypot(root[0] - TIP[0], root[1] - TIP[1]) < 3.6 || onBridge(root) ? [] : parts;
   });
   const mesh = new THREE.Mesh(
     mergeGeometries([...cabins, ...bridge()]),
@@ -239,6 +254,10 @@ export function village(uniforms: FieldUniforms, random: Random, compact: boolea
           vPaint = paint;
           vFace = face;
           vPart = root.z;
+          #ifdef STAMP
+            // El mapa de sombras solo sabe de alturas: ahí el puente sería un muro macizo.
+            vWorld.y -= 99. * (1. - root.w);
+          #endif
           gl_Position = placed(vWorld);
         }`,
       fragmentShader: /* glsl */ `

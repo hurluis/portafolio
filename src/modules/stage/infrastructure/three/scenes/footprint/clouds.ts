@@ -8,7 +8,7 @@ const FULL_SCREEN = /* glsl */ `
 /** Lado del cubo de ruido con el que se tallan las nubes. */
 const CUBE = 64;
 /** El mapa se pinta por franjas, una por cuadro: así las nubes cuestan casi nada. */
-const STRIPS = 8;
+const STRIPS = 16;
 /** Pasadas que se promedian al abrir, y cuánto pesa cada una después: así se borra el grano. */
 const FIRST_PASSES = 6;
 const LATER_WEIGHT = 0.14;

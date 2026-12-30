@@ -22,25 +22,26 @@ export const GROUND_GLSL = /* glsl */ `
     int step_ = at.x > 0.
       ? int(floor((1.1 - at.y) / 2.9 + .5)) * 2
       : int(floor((-.35 - at.y) / 2.9 + .5)) * 2 + 1;
-    for (int i = 0; i < ${STEP_COUNT}; i++) if (i == step_) return pressed[i];
-    return 0.;
+    return step_ >= 0 && step_ < ${STEP_COUNT} ? pressed[step_] : 0.;
   }
   vec2 groundUv(vec2 at) {
     return (at - ${vec2(TILE.x, TILE.z)}) / ${vec2(TILE.width, TILE.length)};
   }
   float footDepth(vec2 at, vec4 soil) {
-    bool onTrail = abs(at.x) < 1.6 && at.y > -8.4 && at.y < 2.4;
-    return onTrail ? soil.g * pressAt(at) : 0.;
+    if (abs(at.x) > 1.6 || at.y < -8.4 || at.y > 2.4) return 0.;
+    return soil.g * pressAt(at);
   }
   // La pradera se ondula al alejarse del camino y sube hacia la derecha.
   float rise(vec2 at) {
+    if (at.y > -3.) return 0.;
     float away = smoothstep(-3., -11., at.y);
     return away * (.34 * sin(at.x * .37 + 1.2) * sin(at.x * .13 + at.y * .22) + .08 * max(at.x - 1., 0.) + .03 * max(-6. - at.x, 0.) - .25);
   }
-  float groundHeight(vec2 at, vec4 soil) {
+  float reliefHeight(vec2 at, vec4 soil) {
     float foot = footDepth(at, soil);
-    return rise(at) + soil.r * mix(1., .3, smoothstep(-.01, -.06, foot)) + foot;
-  }`;
+    return soil.r * mix(1., .3, smoothstep(-.01, -.06, foot)) + foot;
+  }
+  float groundHeight(vec2 at, vec4 soil) { return rise(at) + reliefHeight(at, soil); }`;
 
 // Piedras: bultos sueltos, por grupos, cada una con su forma. El mismo cálculo talla el relieve, que
 // les da sombra, y las dibuja al detalle de cada píxel, que les da un borde limpio.
@@ -49,9 +50,12 @@ const STONES_GLSL = /* glsl */ `
   Stone stonesOf(vec2 at, float scale, float amount) {
     vec2 c = at * scale, cell = floor(c), f = fract(c);
     Stone found = Stone(0., 0., 0., vec3(0., 1., 0.));
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      vec2 o = vec2(x, y), id = cell + o;
-      if (hash21(id + 2.3) > amount * smoothstep(.36, .74, noise(id * .21 + scale))) continue;
+    // Ninguna piedra pasa de media celda: solo pueden llegar hasta aquí las cuatro más cercanas.
+    vec2 side = step(.5, f) - 1.;
+    for (int y = 0; y <= 1; y++) for (int x = 0; x <= 1; x++) {
+      vec2 o = side + vec2(x, y), id = cell + o;
+      float chance = hash21(id + 2.3);
+      if (chance > amount || chance > amount * smoothstep(.36, .74, noise(id * .21 + scale))) continue;
       float turn = hash21(id + 1.7) * 6.28, radius = .15 + .27 * hash21(id + 6.1);
       mat2 spin = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
       vec2 v = spin * (f - o - vec2(hash21(id), hash21(id + 4.4)));
@@ -154,6 +158,7 @@ export function sculptGround(
 const SOIL_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
   uniform sampler2D turfSkin;
+  uniform float time;
   ${GROUND_GLSL}
   ${NOISE_GLSL}
   ${STONES_GLSL}
@@ -171,15 +176,19 @@ const SOIL_FRAGMENT = /* glsl */ `
     return normalize(n + vec3(grain.x, 0., grain.y) * .35 * closeUp);
   }
 
-  // Sombra propia del relieve: camina hacia el sol y mira si algo lo tapa.
+  // Sombra propia del relieve: camina hacia el sol y mira si algo lo tapa. Los pasos cambian de sitio en
+  // cada cuadro, y al juntarlos la sombra sale lisa.
   float selfShadow(vec2 at, float height, float distance_) {
     if (distance_ >= 14.) return 1.;
-    float light = 1., jitter = hash21(gl_FragCoord.xy * .37);
+    float light = 1., jitter = hash21(gl_FragCoord.xy * .37 + fract(time * 7.3));
     vec2 toSun = normalize(sun.xz);
-    float climb = sun.y / length(sun.xz);
-    for (int i = 0; i < 18; i++) {
-      float k = (float(i) + jitter) / 18., d = .006 + k * k * .75;
-      float above = heightAt(at + toSun * d) - (height + d * climb + .001);
+    // La loma cabe en una pendiente; lo que hace sombra es el relieve chico.
+    float climb = sun.y / length(sun.xz) - (rise(at + toSun * .3) - rise(at)) / .3;
+    float level = max(log2(distance_ * .12), 0.);
+    for (int i = 0; i < 9; i++) {
+      float k = (float(i) + jitter) / 9., d = .006 + k * k * .75;
+      vec2 there = at + toSun * d;
+      float above = reliefHeight(there, textureLod(ground, groundUv(there), level)) - (height + d * climb + .001);
       light = min(light, 1. - smoothstep(0., .016 + d * .075, above));
     }
     return light;
@@ -192,16 +201,18 @@ const SOIL_FRAGMENT = /* glsl */ `
     float foot = footDepth(at, soil), height = groundHeight(at, soil);
     vec3 n = surfaceNormal(at, distance_, closeUp);
 
-    Stone rock = stonesAt(at);
+    float green = smoothstep(.40, .58, progress - length(at - vec2(0., -2.5)) * .009);
+    // Debajo del pasto crecido, y de lejos, las piedras no se ven: ahí ni se calculan.
+    Stone rock = Stone(0., 0., 0., vec3(0., 1., 0.));
+    if (green < 1. && distance_ < 12.) rock = stonesAt(at);
     float stone = smoothstep(0., .07 * distance_, rock.inside) * (1. - soil.b);
-    stone *= (1. - smoothstep(-.004, -.03, foot)) * (1. - smoothstep(7., 12., distance_));
+    stone *= (1. - smoothstep(-.004, -.03, foot)) * (1. - smoothstep(7., 12., distance_)) * (1. - green);
     vec2 chips = vec2(noise(at * 46.), noise(at * 46. + 9.)) + vec2(noise(at * 130.), noise(at * 130. + 5.)) * .6 - .8;
     n = normalize(mix(n, normalize(normalize(rock.normal) + vec3(chips.x, 0., chips.y) * .55), stone));
-    float light = selfShadow(at, height + stone * .006, distance_);
+    float light = selfShadow(at, height - rise(at) + stone * .006, distance_);
     float hollow = textureLod(ground, groundUv(at), 5.).r - soil.r - min(foot, 0.) * .8;
     float open = clamp(1. - hollow * 7., .16, 1.15);
 
-    float green = smoothstep(.40, .58, progress - length(at - vec2(0., -2.5)) * .009);
     float wet = smoothstep(-.008, -.035, foot);
     float tone = soil.a, stain = fbm(at * 2.3 + 4.);
 

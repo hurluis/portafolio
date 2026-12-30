@@ -34,13 +34,14 @@ const SWELL_GLSL = /* glsl */ `
 
 /**
  * El fiordo: oleaje que se mueve de verdad, reflejo con rugosidad, el fondo que se alcanza a ver en la
- * orilla con su red de luz, espuma, y las chispas del sol. `near` es lo que no hace falta reflejar.
+ * orilla con su red de luz, espuma, y las chispas del sol. `hidden` es lo que no hace falta reflejar y `mirrored`, lo que solo se ve
+ * en el reflejo.
  */
 export function lake(
   uniforms: FieldUniforms,
   swell: THREE.Texture,
   compact: boolean,
-  near: readonly THREE.Object3D[],
+  { hidden, mirrored }: { hidden: readonly THREE.Object3D[]; mirrored: THREE.Object3D },
 ): THREE.Mesh {
   const resolution = compact ? 896 : 1536;
   const water = new Reflector(
@@ -177,15 +178,19 @@ export function lake(
         // El mapa del fondo es bajito; en la mitad del canal se hunde mucho más de lo que dice.
         float deep = 1. + 7. * smoothstep(.16, .52, sunk);
         vec3 sky = skyBase(vec3(0., 1., 0.)), beam = sunlight * mix(5.4, 8.2, smoothstep(.2, .45, sun.y)) * day * sunny * max(sun.y, 0.);
-        vec4 pebbles = texture2D(rockSkin, bed.xz / 1.3), slabs = texture2D(rockSkin, bed.xz / 5.1 + .3);
-        vec3 floor_ = mix(vec3(.10, .088, .058), vec3(.34, .30, .22), pebbles.a * .6 + slabs.a * .4) * (.25 + 1.1 * pebbles.b * slabs.b * 2.);
+        vec3 clear_ = exp(-ABSORB * (path + sunk * .5) * deep), floor_ = vec3(0.);
+        vec2 stones = bed.xz, along = dFdx(stones), across = dFdy(stones);
+        // Donde ya no llega la luz no hay fondo que dibujar.
+        if (clear_.b > .004) {
+        vec4 pebbles = textureGrad(rockSkin, stones / 1.3, along / 1.3, across / 1.3), slabs = textureGrad(rockSkin, stones / 5.1 + .3, along / 5.1, across / 5.1);
+        floor_ = mix(vec3(.10, .088, .058), vec3(.34, .30, .22), pebbles.a * .6 + slabs.a * .4) * (.25 + 1.1 * pebbles.b * slabs.b * 2.);
         floor_ = mix(floor_, vec3(.040, .062, .020), smoothstep(.50, .70, noise(bed.xz * 1.7) * .6 + slabs.a * .4) * .8);
         // Red de luz: cada ola es un lente, y donde su curvatura enfoca, el fondo brilla.
         vec2 lens = bed.xz + sun.xz * sunk * .7;
         float focus_ = textureLod(ripples, TURN_B * lens / 2.1 + time * .012, 1.6).a + textureLod(ripples, TURN_C * lens / 1.7 - time * .014, 1.6).a;
         float net = clamp(.30 / max(abs(1. - focus_ * .034), .11), .25, 2.7);
         floor_ *= sky * 2.2 + beam * mix(1., net * 1.5, smoothstep(.01, .10, sunk));
-        vec3 clear_ = exp(-ABSORB * (path + sunk * .5) * deep);
+        }
         // El agua también brilla por dentro: verde claro donde es bajita y en las crestas a contraluz.
         vec3 glow = vec3(.022, .150, .150) * (dot(sky, vec3(.33)) * 4.6 + dot(beam, vec3(.33)) * 1.2);
         glow += vec3(.02, .16, .12) * sunlight * day * sunny * max(vHigh * 5., 0.) * pow(max(dot(-view, sun), 0.) * .5 + .5, 4.);
@@ -201,17 +206,21 @@ export function lake(
 
         // Destellos: crestas chiquitas que por un instante quedan de cara al sol.
         vec4 chop = texture2D(ripples, TURN_C * at / .52 + time * vec2(.09, -.05));
-        float tilt = dot(chop.rg, sun.xz) * .16 + dot(slope, sun.xz) * 1.6;
-        float glint = smoothstep(.44, .70, tilt + noise(at * vec2(11., 30.) - time * 1.7) * .36) * smoothstep(46., 6., distance_);
-        color += sunlight * vec3(1., .92, .72) * glint * 2.2 * day * sunny;
+        if (distance_ < 46.) {
+          float tilt = dot(chop.rg, sun.xz) * .16 + dot(slope, sun.xz) * 1.6;
+          float glint = smoothstep(.44, .70, tilt + noise(at * vec2(11., 30.) - time * 1.7) * .36) * smoothstep(46., 6., distance_);
+          color += sunlight * vec3(1., .92, .72) * glint * 2.2 * day * sunny;
+        }
 
         // --- Orilla: el agua lame la piedra, deja un hilo de espuma y se devuelve.
+        if (depth < .12 && distance_ < 90.) {
         float edge = depth + (noise(at * 3.1 + time * .12) - .5) * .05;
         float lap = edge - .035 - .030 * sin(time * .9 + noise(at * .7) * 9.);
         // Burbujas: huecos redondos que se abren y se cierran con las olas.
         float lace = noise(at * 13. + slope * 4. + time * .2) * .45 + noise(at * 37. - time * .3) * .35 + noise(at * 83. + time * .4) * .2;
         float foam = smoothstep(.020, .0, abs(lap)) * smoothstep(.48, .62, lace) + smoothstep(.020, .0, edge) * smoothstep(.44, .60, lace);
         color = mix(color, vec3(.78, .80, .80) * (sky * 2.2 + beam * 1.1), clamp(foam, 0., 1.) * .8 * smoothstep(90., 30., distance_));
+        }
         // El alfa le dice a la cámara que esto se mueve solo, y que no junte tantos cuadros.
         gl_FragColor = vec4(mix(color, throughAir(color, vWorld), .4), .25);
       }`,
@@ -228,9 +237,11 @@ export function lake(
   water.onBeforeRender = (...frame) => {
     fresh = !fresh;
     if (!fresh) return;
-    for (const mesh of near) mesh.visible = false;
+    for (const piece of hidden) piece.visible = false;
+    mirrored.visible = true;
     reflect(...frame);
-    for (const mesh of near) mesh.visible = true;
+    mirrored.visible = false;
+    for (const piece of hidden) piece.visible = true;
   };
   water.rotation.x = -Math.PI / 2;
   water.position.set(0, WATER_LEVEL, 0);

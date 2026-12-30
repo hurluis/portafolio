@@ -34,7 +34,7 @@ export const SKIN_GLSL = /* glsl */ `
   }
   vec3 sidesOf(vec3 n) {
     vec3 sides = pow(abs(n), vec3(6.));
-    sides = max(sides / (sides.x + sides.y + sides.z) - .06, 0.);
+    sides = max(sides / (sides.x + sides.y + sides.z) - .10, 0.);
     return sides / (sides.x + sides.y + sides.z);
   }`;
 
@@ -126,7 +126,7 @@ export function weaveSkins(
       minFilter: THREE.LinearMipmapLinearFilter,
       wrapS: THREE.RepeatWrapping,
       wrapT: THREE.RepeatWrapping,
-      anisotropy: compact ? 4 : 16,
+      anisotropy: compact ? 4 : 8,
     });
     bake(renderer, raw, height(skin));
     bake(renderer, target, FINISH, { raw: { value: raw.texture }, slope: { value: slope } });

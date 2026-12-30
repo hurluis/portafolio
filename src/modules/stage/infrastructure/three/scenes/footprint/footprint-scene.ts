@@ -11,7 +11,7 @@ import { carveFjord } from "./fjord";
 import { sculptGround, soil } from "./ground";
 import { gulls } from "./gulls";
 import { volumetricClouds } from "./clouds";
-import { sky } from "./horizon";
+import { cirrus, sky } from "./horizon";
 import { lake } from "./lake";
 import { mountains } from "./mountains";
 import { ripples } from "./ripples";
@@ -93,6 +93,7 @@ export const buildFootprint: SceneBuilder = ({
   const fjord = carveFjord(renderer, compact);
   const skins = weaveSkins(renderer, compact);
   const clouds = volumetricClouds(renderer, sun.direction, { compact, upright });
+  const veil = cirrus(renderer, compact);
   const uniforms = fieldUniforms(sun.direction, finish.detail, {
     ground: ground.texture,
     sky: air.map,
@@ -122,20 +123,30 @@ export const buildFootprint: SceneBuilder = ({
   });
   fjord.stamp([town, bushes, stones]);
   const swell = ripples(renderer, garden.random, compact);
+  // La primera sombra y la primera ola se hacen aquí: si no, el paisaje entraría con un tirón.
+  fjord.shine(sun.direction);
+  swell.update(0);
+  const slopes = mountains(uniforms, { compact });
+  const mirrored = mountains(uniforms, { compact, mirrored: true });
+  mirrored.visible = false;
   const landscape = [
-    sky(uniforms),
-    mountains(uniforms, compact),
+    sky(uniforms, veil.texture),
+    slopes,
     town,
     bushes,
     stones,
-    lake(uniforms, swell.map, compact, [...field, birds, bushes, stones]),
+    lake(uniforms, swell.map, compact, {
+      hidden: [...field, birds, bushes, stones, slopes],
+      mirrored,
+    }),
     birds,
   ];
-  scene.add(...landscape, ...field);
+  scene.add(...landscape, mirrored, ...field);
   const travel = TRAVEL[upright ? "upright" : "landscape"];
 
   return {
     animated: !still,
+    steady: true,
     sway: 0.12,
     pose(progress, aspect) {
       const pose = travel(progress);
@@ -188,7 +199,6 @@ export const buildFootprint: SceneBuilder = ({
       finish.exposure.value = lerp(lerp(1, 0.66, day), 0.88, late);
       finish.filmic.value = 1;
       finish.warmth.value = 0.75 * day;
-      finish.steady.value = 1;
     },
     dispose() {
       ground.dispose();
@@ -197,6 +207,7 @@ export const buildFootprint: SceneBuilder = ({
       skins.dispose();
       swell.dispose();
       clouds.dispose();
+      veil.dispose();
     },
   };
 };
